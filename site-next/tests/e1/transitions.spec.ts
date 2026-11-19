@@ -34,10 +34,21 @@ test('forward: a water blob (not a circle) reveals the new page, covering the wh
   await page.waitForURL('**/journal/');
 });
 
-test('back: no custom reveal (the droplets were removed): the default cross-fade, no blob and no mask', async ({ page }) => {
+test('back: two droplets (the upper-right one bigger, starting first) reveal the parent; they cover the viewport at the end', async ({ page }) => {
   await open(page, '/journal/'); await page.keyboard.press('Escape');
+  await waitAnims(page);
+  expect(await page.evaluate(() => document.documentElement.dataset.vt)).toBe('back');
+  const anims = await pseudoAnims(page);
+  const d1 = anims.find((a) => '--d1' in a.kf[0])!, d2 = anims.find((a) => '--d2' in a.kf[0])!;
+  expect(d1 && d2).toBeTruthy();
+  expect(d2.delay).toBeLessThan(d1.delay);                                    // bigger droplet starts first
+  const px = (v: string) => parseFloat(v);
+  for (let i = 0; i < d1.kf.length; i++) expect(px(d2.kf[i]['--d2'])).toBeGreaterThanOrEqual(px(d1.kf[i]['--d1']) - 1e-6);   // upper-right is never smaller
+  const geo = await page.evaluate(() => { const s = document.documentElement.style; return { x1: parseFloat(s.getPropertyValue('--x1')), y1: parseFloat(s.getPropertyValue('--y1')), x2: parseFloat(s.getPropertyValue('--x2')), y2: parseFloat(s.getPropertyValue('--y2')) }; });
+  expect(geo.x1).toBeLessThan(geo.x2); expect(geo.y1).toBeGreaterThan(geo.y2);   // small one lower-left, big one upper-right
+  const R1 = px(d1.kf[d1.kf.length - 1]['--d1']), R2 = px(d2.kf[d2.kf.length - 1]['--d2']);
+  for (const [x, y] of [[0, 0], [1280, 0], [0, 720], [1280, 720]]) expect(Math.hypot(x - geo.x1, y - geo.y1) < R1 || Math.hypot(x - geo.x2, y - geo.y2) < R2).toBe(true);
   await page.waitForURL((u) => u.pathname === '/');
-  expect(await page.evaluate(() => document.documentElement.dataset.vt ?? null)).toBeNull();
 });
 
 test('no view-transition animation is left behind (a stale blot would clip the next transition)', async ({ page }) => {
@@ -47,10 +58,10 @@ test('no view-transition animation is left behind (a stale blot would clip the n
   expect((await pseudoAnims(page)).length).toBe(0);
 });
 
-test('the browser back button also returns without a custom reveal', async ({ page }) => {
+test('the browser back button also uses the droplets', async ({ page }) => {
   await open(page); await page.keyboard.press('Enter'); await page.waitForURL('**/journal/'); await page.waitForTimeout(800);
-  await page.goBack(); await page.waitForURL((u) => u.pathname === '/');
-  expect(await page.evaluate(() => document.documentElement.dataset.vt ?? null)).toBeNull();
+  await page.goBack(); await waitAnims(page);
+  expect(await page.evaluate(() => document.documentElement.dataset.vt)).toBe('back');
 });
 
 test('reduced motion: no custom reveal is applied', async ({ page }) => {

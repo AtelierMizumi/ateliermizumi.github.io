@@ -1,6 +1,4 @@
-# E5: chuyển cảnh (blot khi vào; hai giọt khi về ĐÃ BỎ)
-
-> **2026-11-20:** theo yêu cầu của bạn, hiệu ứng hai giọt đã gỡ. Quay về dùng chuyển mặc định của trình duyệt. Các đoạn nói về hai giọt dưới đây là lịch sử.
+# E5: chuyển cảnh (blot khi vào, hai giọt khi về)
 
 Ngày: 2026-11-20. Làm sớm hơn lộ trình theo yêu cầu của bạn. Mã trong `site-next/` (chưa commit).
 

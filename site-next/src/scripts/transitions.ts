@@ -1,12 +1,12 @@
 // E5: screen transitions. The NEW page is already rendered inside the view-transition snapshot; we only choose how much of it to show.
 //   going deeper  -> a viscous water blob (not a circle) grows from the character's head and reveals the new page inside it
-//   going back    -> nothing custom: the browser's default short cross-fade (the droplet reveal was removed on the author's request)
-// The blob uses velocity ease-in-out, baked into the keyframes (a per-segment easing would restart the curve every keyframe).
+//   going back    -> two round droplets (smaller lower-left, bigger upper-right) reveal the new (parent) page inside them
+// Both use velocity ease-in-out, baked into the keyframes (a per-segment easing would restart the curve every keyframe).
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const inOut = (u: number) => (u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
-export const BLOB_MS = 520;
+export const BLOB_MS = 520, DROP_MS = 560;
 
 /** Water blob outline as a polygon: a circle with a few low harmonics (never a perfect circle). Same point count in every keyframe so it interpolates. */
 export function blobPolygon(cx: number, cy: number, R: number, t: number, N = 72): string {
@@ -18,8 +18,13 @@ export function blobPolygon(cx: number, cy: number, R: number, t: number, N = 72
   }
   return `polygon(${pts.join(',')})`;
 }
-/** Where the blob starts (the character's head, left of centre), as fractions of the viewport. */
+/** Where the blob starts (the character's head, left of centre) and the droplet centres/radii, as fractions of the viewport. */
 export const HEAD = [.22, .24] as const;
+export const droplets = (w: number, h: number) => {
+  const far = (x: number, y: number) => Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
+  const a = { x: .24 * w, y: .80 * h }, b = { x: .74 * w, y: .22 * h };
+  return { a: { ...a, R: far(a.x, a.y) * 1.08 }, b: { ...b, R: far(b.x, b.y) * 1.22 } };   // upper-right ends larger
+};
 
 /** Demo aid: open the home with ?slow=0.25 to play every transition at a quarter speed (remembered for the session). */
 const readSlow = () => { try { const q = new URLSearchParams(location.search).get('slow'); if (q) sessionStorage.setItem('vtSlow', q); } catch { /* storage may be blocked */ } };
@@ -37,17 +42,30 @@ function forward(vt: ViewTransition) {
   vt.ready.then(() => keep(document.documentElement.animate(frames, { duration: BLOB_MS, easing: 'linear', fill: 'both', pseudoElement: '::view-transition-new(root)' }))).catch(() => {});
 }
 
-let dir: 'forward' | null = null;
+function back(vt: ViewTransition) {
+  const w = innerWidth, h = innerHeight, d = droplets(w, h), N = 24;
+  pendingVars = { '--x1': `${d.a.x}px`, '--y1': `${d.a.y}px`, '--x2': `${d.b.x}px`, '--y2': `${d.b.y}px` };   // applied after the swap: Astro rewrites <html style> while swapping
+  const kf = (name: string, R: number) => Array.from({ length: N + 1 }, (_, k) => ({ [name]: `${(lerp(0, R, inOut(k / N))).toFixed(1)}px`, offset: k / N }));
+  vt.ready.then(() => {
+    const o = { easing: 'linear', fill: 'both' as const, pseudoElement: '::view-transition-new(root)' };
+    keep(document.documentElement.animate(kf('--d2', d.b.R), { ...o, duration: DROP_MS - 30 }));                 // the bigger droplet starts first
+    keep(document.documentElement.animate(kf('--d1', d.a.R), { ...o, duration: DROP_MS - 30, delay: 30 }));
+  }).catch(() => {});
+}
+
+let dir: 'forward' | 'back' | null = null;
+let pendingVars: Record<string, string> = {};
 document.addEventListener('astro:before-swap', (e: any) => {
   cancelAll();
   if (reduce()) { dir = null; return; }
-  const goingBack = new URL(e.to).pathname === '/' && new URL(e.from).pathname !== '/';
-  if (goingBack) { dir = null; return; }                                   // back: default cross-fade
-  dir = 'forward'; forward(e.viewTransition);
-  e.viewTransition.finished.finally(() => { cancelAll(); document.documentElement.removeAttribute('data-vt'); });
+  pendingVars = {};
+  dir = new URL(e.to).pathname === '/' && new URL(e.from).pathname !== '/' ? 'back' : 'forward';
+  if (dir === 'forward') forward(e.viewTransition); else back(e.viewTransition);
+  e.viewTransition.finished.finally(() => { cancelAll(); document.documentElement.removeAttribute('data-vt'); ['--x1', '--y1', '--x2', '--y2'].forEach((p) => document.documentElement.style.removeProperty(p)); });
 });
 // Astro rewrites the root attributes during the swap, so the flag is set after it
 document.addEventListener('astro:after-swap', () => {
   if (!dir) return;
   document.documentElement.setAttribute('data-vt', dir);
+  for (const [k, v] of Object.entries(pendingVars)) document.documentElement.style.setProperty(k, v);
 });
