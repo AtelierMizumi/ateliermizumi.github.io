@@ -57,7 +57,7 @@ The user accepted the proposals without judging each in the abstract ("I don't k
 | Q7 | Portfolio = one specs sheet (role, stack, 3-4 highlights, CV). Projects = case studies. |
 | Q8 | Big menu on home only; inner pages use a compact HUD (clock, breadcrumb, mini player), Esc/Back returns. |
 | Q9 | UI Vietnamese, section names English, per-post `lang`. |
-| Q10 | Intro only on first visit to `/`; deep links skip it; later navigations ≤ 400 ms. |
+| Q10 | **Revised 2026-11-19:** the clock loading screen plays on **every full page load** (consistency), never on client-side navigations (those use the ≤ 400 ms slash). Decided 2026-11-19: full length (about 3.5 s, skippable) on `/`, short (about 1 s, content already in the DOM beneath it, skippable) on other routes. |
 | Q11 | Reading page: single column ≤ 70ch, sticky TOC, fixed visual components (figure, quote, callout, chart); character docks small and never covers text. Design-formula rule 10 changes from "0 KB 3D" to "calm". |
 | Q12 | Port 14 posts as Markdown; new posts MDX with only the Q11 components. |
 | Q13 | Keep `_drafts/`, `docs/editorial/`, publication plan; map to a `draft` flag; keep `future: true`. |
@@ -79,6 +79,19 @@ The user accepted the proposals without judging each in the abstract ("I don't k
 | Q29 | Global stage; each route declares a zone (`data-stage-zone`); events `menu:select/confirm/back`, `hero:ready`, new `page:enter {type}`; placeholders until the character exists. |
 | Q30 | Vendor `atelier-ds/dist` into the repo with a sync script; reuse `home-motion.html` as the home base. |
 | Q31 | Character identity is undecided; first an original abstract character with clear rights. Never Atlus/Azur Lane. Not blocking. |
+
+## Target to reach (S2 acceptance), from the user's reference screenshot (2026-11-19)
+
+The state we reached before the rebuild: the home hero of the private prototype (`Experiments/atelier-hero-l2d/hero2.html` with the `atelier-ds` `ambient` module). S2 reproduces everything except the character, which stays a placeholder until the overlay layer:
+
+- Full-bleed scene: blue water gradient with caustics and bubbles; a white layer on the left with the giant vertical name `MINH THUAN`; the character zone left of centre (post-processed in 5 flat tones, thin ink lines, hard cast shadow, rim light).
+- Menu on the right: six words tilted -9° in the cascade, each with its tint; the selected word on a white slanted wedge with a pink edge and a red cursor; a description line bottom-right (e.g. "Mình là ai" with its path) plus the three round prompts (Chọn / Mở / Về).
+- HUD top-right: round clock, date (`11/18 WED`), time and "Midnight Atelier", with a red underline.
+- Count box top-left ("14 bài", "journal · 4 dự án"; real counts from content).
+- Utility bottom-left: "Xem lại loading" (replay) and "Dừng nước" (pause water).
+- The screenshot also shows live tuning sliders for the ambient parameters (`t1..t4`, `light`, lines, `rim`, `caus`, `shadow`, `scale`, `tilt`) with a "Copy cfg" button. Keep that as a dev-only panel, not shipped.
+- Differences to decide, not copy: the menu labels (the screenshot has PROJECTS, JOURNAL, ARCHIVE, TAGS, ABOUT, CONTACT; the plan has JOURNAL, PROJECTS, PORTFOLIO, LOUNGE, ARCHIVE, CONTACT), and the character itself (the one in the screenshot is third-party art and never ships; Q31).
+- Loading screen: plays on every full load. Decided: full-length (about 3.5 s, skippable) on `/`, and a short version (about 1 s, content already in the DOM beneath it, skippable) on other routes so reading is not delayed.
 
 ## File structure (`site-next/`)
 

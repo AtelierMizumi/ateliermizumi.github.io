@@ -10,7 +10,7 @@ Last updated: 2026-11-19. Update at the end of every slice and paste the output 
 | Workspace consolidation, phases 0-3 | done; docs committed on `rebuild/midnight-atelier` (`e2677c6`) |
 | S0 spike (persisted canvas + audio) | done: 10/10 tests pass, also confirmed in real Chrome, see `evidence/2026-11-19-spike.md`; code in `site-next/spike/` (uncommitted) |
 | S1 scaffold, `atelier-ds` vendor, 14-post port | not started |
-| S1.5 visual gate | desktop wireframes drafted (`prototypes/section-wireframes.html`); mobile 390 not drawn |
+| S1.5 visual gate | wireframes drawn: Home, six sections and post on desktop and mobile 390 (`prototypes/section-wireframes.html`); six layout findings in `site/2026-11-19-section-structure.md`, none resolved yet |
 | S2 to S6 | not started |
 
 ## Inputs only the user can provide

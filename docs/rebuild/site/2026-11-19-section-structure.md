@@ -59,3 +59,14 @@ Status: accepted by the user on 2026-11-19 as proposed, provisional until the wi
 - Do the six frames read as one family, with the menu's slant and cascade carried into each page?
 - Is the character zone ever in the way of content at 1440 and 390?
 - Does PORTFOLIO (9 letters) fit the menu zone with the cascade offsets? (Check in S2.)
+
+## Findings from the wireframe render (2026-11-19, `prototypes/section-wireframes.html`)
+
+Drawn: Home (desktop and mobile) from the reference screenshot, six sections plus the post page on desktop, and the same eight on mobile 390 × 844. Checked by headless Chrome screenshots, not on a device.
+
+1. **Mobile selected state collides with the white layer.** The selected item is a white wedge, and on mobile it sits over the narrow white layer, so it disappears (white on white). Mobile needs a different selected treatment (pink edge plus a cyan or deep-blue fill, red cursor). To settle in S2.
+2. **Long labels still graze the content edge on desktop** (PORTFOLIO, PROJECTS) even after scaling the title by length. The title needs a hard width clamp tied to the white layer, tested with the real Barlow Condensed (the render used a wider fallback font).
+3. **Home desktop: the vertical name `MINH THUAN` still runs into the bottom-left utility buttons** at 92 px. Shorten it, shrink it, or move the utility buttons.
+4. **Home mobile: the vertical name and the poster overlap** in the left strip. The poster zone must stay clear of the name.
+5. Mobile menu words fit at 34-38 px with the cascade offsets reduced to 0-14 px. The desktop offsets (0-1.6 em) do not fit on mobile; use smaller offsets.
+6. The count box (top-left) and the character zone need a defined stacking order so the box never hides the character's head.
