@@ -1,5 +1,7 @@
 # Lộ trình theo trải nghiệm (bản viết lại, để duyệt)
 
+> **Sửa 2026-11-20 (theo yêu cầu của bạn):** (1) **Bỏ hai giọt khi quay về**; quay về dùng chuyển mặc định của trình duyệt, không hiệu ứng riêng. (2) **Bỏ hệ "sáu cảnh"** (đổi màu nước, chữ nền, đạo cụ, tư thế hoặc khung nhân vật theo từng mục): game gốc không có phần đó, không đổi pose hay cảnh khi đổi mục. Menu chỉ có một nền nước, một vùng nhân vật cố định; việc chọn mục chỉ đổi mục được chọn (nêm trắng, chữ đỏ, câu hỏi và hướng dẫn). Mục B và E4 dưới đây giữ lại để tham khảo nhưng **không làm**.
+
 Ngày lập: 2026-11-19 (viết lại sau khi bạn chỉ ra mục tiêu là trải nghiệm thị giác kiểu Persona 3 Reload). Trạng thái: **chờ bạn duyệt**.
 Đọc cùng: `2026-11-19-menu-output-standard.md` (chuẩn đầu ra, danh sách tương đương game gốc, số đo thời gian, ổ cắm cho nhân vật), `2026-11-19-experience-north-star.md` (tinh thần và bảy tiêu chí trải nghiệm), `2026-11-19-section-structure.md` (nội dung từng mục), `prototypes/section-wireframes.html`, `../hero/2026-11-18-p3r-menu-teardown.md` (phân tích menu gốc).
 
@@ -13,9 +15,9 @@ Bạn mở `blog.minhthuan.dev` và:
 
 1. **Màn loading đồng hồ** hiện ra: cây kim phút và kim giây quét tới đúng giờ hiện tại, kim giây gạt qua mở màn hình ra menu. Mỗi lần tải trang đầy đủ đều có (dài khoảng 3,5 giây ở `/`, khoảng 1 giây ở trang khác).
 2. **Menu hiện ra giữa thế giới dưới nước màu xanh:** sáu chữ khổng lồ nghiêng −9°, mỗi chữ một góc, một độ lệch, chồng lên nhau, ba sắc cyan, chữ có gợn sóng và lấp lánh. Nền có caustics hai lớp, bong bóng, gradient độ sâu, biến dạng như cờ vẫy.
-3. **Di chuột hoặc bấm phím qua từng mục thì cả cảnh đổi theo ngay,** đúng như menu P3R: mục được chọn phóng to theo lò xo, chuyển đen, tam giác trắng và hồng trượt vào, bên trong có bản sao chữ màu đỏ bị che, tam giác hồng đập nhịp. Sáu mục là sáu cảnh nhìn là nhận ra (mục B4).
-4. **Bấm chọn thì cảnh chuyển bằng một vật mang cả chuyển cảnh,** không cross-fade: nét "blot cut" mở ra từ chính chữ vừa chọn; quay về menu thì hai vòng tròn mở rộng và bong bóng nổi lên.
-5. **Bên trong mỗi mục** (Journal, Projects, Portfolio, Lounge, Archive, Contact) vẫn là cùng một thế giới: tiêu đề nghiêng, nước, con trỏ, hạt trôi, màu đại diện của mục. Chữ thân bài nằm trên một tấm nền đọc được, nhưng khung quanh không bao giờ trông như một blog thường.
+3. **Di chuột hoặc bấm phím qua từng mục thì mục được chọn đổi ngay (không đổi cả cảnh),** đúng như menu P3R: mục được chọn phóng to theo lò xo, chuyển đen, tam giác trắng và hồng trượt vào, bên trong có bản sao chữ màu đỏ bị che, tam giác hồng đập nhịp. Sáu mục là sáu cảnh nhìn là nhận ra (mục B4).
+4. **Bấm chọn thì cảnh chuyển bằng một vật mang cả chuyển cảnh,** không cross-fade: nét "blot cut" mở ra từ chính chữ vừa chọn; quay về menu dùng chuyển mặc định (hai giọt đã bỏ), bong bóng nổi lên.
+5. **Bên trong mỗi mục** (Journal, Projects, Portfolio, Lounge, Archive, Contact) vẫn là cùng một thế giới: tiêu đề nghiêng, nước, con trỏ, hạt trôi, màu đại diện của mục. Chữ thân bài nằm trên một tấm nền đọc được, nhưng khung quanh không bao giờ trông như một blog thường.  *(Sửa 2026-11-20: không có màu hay cảnh riêng theo mục; mọi trang dùng cùng một nền nước.)*
 6. **Mọi thao tác có phản hồi hình ảnh trong chưa tới 100 ms,** kèm âm thanh tick/bloop/thud (tắt mặc định, bật bằng một nút).
 7. **Luôn có cảm giác có ai đó ở đó:** mỗi cảnh chừa sẵn vùng cho nhân vật, có chuyển động nhẹ và phản ứng với lựa chọn. Nhân vật thật được thêm sau; khi chưa có, placeholder không làm trang trông hỏng.
 
@@ -27,7 +29,7 @@ Nội dung (blog, dự án, portfolio, nhạc) nằm trong trải nghiệm này.
 |---|---|---|
 | 1 | 3 giây đầu: loading đồng hồ rồi menu hiện đúng nhịp | Video quay màn hình |
 | 2 | Mỗi lần đổi mục chọn: lò xo, chuyển đen, tam giác trượt, mảng đỏ bị che, hồng đập nhịp, trong ≤ 100 ms | Quay video chậm, đếm frame |
-| 3 | Sáu mục là sáu cảnh khác nhau, nhìn là nhận ra, kể cả chưa có nhân vật | Ảnh chụp sáu cảnh xếp cạnh nhau |
+| 3 | ~~Sáu mục là sáu cảnh khác nhau~~ (bỏ 2026-11-20: game gốc không đổi cảnh theo mục) | — |
 | 4 | Chuyển cảnh chỉ dùng một vật mang, không cross-fade | Video |
 | 5 | Luôn sống: caustics, bong bóng, hạt trôi; dừng được; đứng yên khi reduced-motion | Video, bật/tắt dừng nước |
 | 6 | Có chỗ cho nhân vật ở mọi màn hình, placeholder trông không hỏng | Ảnh chụp từng trang |
@@ -44,7 +46,7 @@ Chỉ lấy **ngôn ngữ thiết kế** của P3R. Không dùng nhân vật, lo
 
 ---
 
-## B. Sáu cảnh: mỗi mục menu một "công thức cảnh"
+## B. ~~Sáu cảnh: mỗi mục menu một "công thức cảnh"~~ (ĐÃ BỎ 2026-11-20, xem ghi chú đầu tài liệu)
 
 Lấy cảm hứng từ cách P3R đổi cảnh theo từng mục (Skill lộn ngược, Item rơi trong nước, Equip nhỏ trong khung với đồ trôi, Quest ngồi ghế, Social Link thẻ tarot rơi, Stats cầm mảnh gương), áp dụng cho các mục của mình. Đây là **đề xuất của mình để bạn sửa**:
 
@@ -112,7 +114,7 @@ Spike chứng minh stage và audio sống qua điều hướng; S1 đã dựng k
 **Bạn sẽ thấy:** màn loading đồng hồ: kim quét tới giờ thật, hiện ngày, kim giây thành tia quét mở màn hình ra menu; bản 3,5 giây trên `/` và 1 giây ở trang khác (bỏ qua được); nút "Xem lại loading"; bong bóng nổi lên khi quay về menu sau lần quét.
 **Cổng duyệt:** video (tiêu chí 1).
 
-### E4: Sáu cảnh sống trên trang chủ (cỡ L)
+### E4: ~~Sáu cảnh sống trên trang chủ~~ (ĐÃ BỎ 2026-11-20; đã làm thử rồi gỡ, `fac9f74`)
 
 **Bạn sẽ thấy:** đưa chuột hoặc bấm tới từng mục thì **cả cảnh đổi ngay** theo công thức ở mục B: nền, màu nhấn, đạo cụ trôi, vùng nhân vật dời chỗ (còn là khung placeholder). Sáu cảnh nhìn là nhận ra.
 **Việc làm:** hệ công thức cảnh dạng dữ liệu (thêm chế độ nhân vật: cắt cận, nhỏ rơi, bóng ma; thêm chữ nền khổng lồ và các mảng chéo); sáu công thức; hạt và đạo cụ vẽ gốc; chuyển cảnh nội bộ ngắn giữa hai công thức; sự kiện `menu:select` điều khiển stage.
@@ -132,7 +134,7 @@ Spike chứng minh stage và audio sống qua điều hướng; S1 đã dựng k
 
 ### E7: Khung P3R cho các trang nội dung (cỡ L, tách thành vài phiên)
 
-**Bạn sẽ thấy:** Journal, bài viết, Archive (vòng tròn năm khổng lồ kiểu Calendar), Projects (tấm chân dung xám với màu đại diện), Portfolio, Lounge, Contact (mỗi kênh một lá bài) đều trong thế giới nước với công thức cảnh của mục đó: tiêu đề nghiêng kiểu menu, con trỏ và màu đại diện, hạt trôi, và tấm nền đọc được cho chữ thân bài. Trang đọc có bộ component (hình có chú thích, trích dẫn, callout, biểu đồ). Projects: danh sách dọc nghiêng, panel preview, mỗi dự án có màu đại diện riêng. Lounge: player trong HUD với bong bóng theo âm lượng.
+**Bạn sẽ thấy:** Journal, bài viết, Archive (vòng tròn năm khổng lồ kiểu Calendar), Projects (tấm chân dung xám với màu đại diện), Portfolio, Lounge, Contact (mỗi kênh một lá bài) đều trong thế giới nước với công thức cảnh của mục đó: tiêu đề nghiêng kiểu menu, con trỏ và màu đại diện, hạt trôi, và tấm nền đọc được cho chữ thân bài. Trang đọc có bộ component (hình có chú thích, trích dẫn, callout, biểu đồ). Projects: danh sách dọc nghiêng, panel preview, mỗi dự án có màu đại diện riêng. Lounge: player trong HUD với bong bóng theo âm lượng.  *(Sửa 2026-11-20: bỏ "màu đại diện" theo mục/dự án; chỉ dùng bảng màu chung của game.)*
 **Cổng duyệt:** ảnh chụp từng trang cạnh ảnh mục tiêu (tiêu chí 6, 7).
 **Cần bạn cung cấp:** 6 dự án cuối cùng và media, file CV, các track có quyền dùng.
 
@@ -171,8 +173,8 @@ Spike chứng minh stage và audio sống qua điều hướng; S1 đã dựng k
 | E2 Thế giới nước | | | |
 | E3 Mở màn | Màn loading đồng hồ mỗi lần tải đầy đủ: kim giờ/phút/giây quét tới giờ thật, hiện ngày, kim giây chạy một vòng và mở màn hình ra menu (mask conic). 3,5 s ở `/`, 1 s ở trang khác; phím/chuột bỏ qua được; chuyển trang client không chạy lại; nút "Xem lại loading"; reduced-motion không hiện. 6 test E3 + 2 unit. **Chưa có:** bong bóng nổi khi về menu sau lần quét, nhịp tick (E6) | `site-next/src/scripts/loading.ts`, `tests/e3/` (chưa commit) | 2026-11-20 |
 | E3 Mở màn | | | |
-| E4 Sáu cảnh | | | |
-| E5 Chuyển cảnh | **Làm sớm theo yêu cầu:** blot nước đặc khi vào sâu (màn đích đã render sẵn bên trong), hai giọt khi về, chạy trên trang thật bằng View Transitions; 6 test E5, kiểm chứng âm; còn thiếu mảng quét đổi màn con và menu mở đè lên trang | `site/2026-11-20-e5-transitions.md`, `site-next/` (chưa commit) | 2026-11-20 |
+| E4 Sáu cảnh | **Đã bỏ theo yêu cầu 2026-11-20:** làm thử (màu nước, chữ nền, đạo cụ, khung nhân vật đổi theo mục) rồi gỡ vì game gốc không có. | (revert `fac9f74`) | 2026-11-20 |
+| E5 Chuyển cảnh | **Làm sớm theo yêu cầu:** blot nước đặc khi vào sâu (màn đích đã render sẵn bên trong), ~~hai giọt khi về~~ (đã bỏ 2026-11-20, về dùng chuyển mặc định), chạy trên trang thật bằng View Transitions; 6 test E5, kiểm chứng âm; còn thiếu mảng quét đổi màn con và menu mở đè lên trang | `site/2026-11-20-e5-transitions.md`, `site-next/` (chưa commit) | 2026-11-20 |
 | E2 Thế giới nước | Nước WebGL thuần làm nền trang chủ, bê từ bản prototype: nền gradient-map 5 bậc + sóng cờ + tint, hai lớp caustic (dải mặt nước + chói), 6 lần cập nhật/giây, gradient tối/sáng; chỉ sáng gần mặt nước (nửa dưới <1% caustic); nút "Dừng nước" nhớ trạng thái, reduced-motion không chạy; nguồn nền thay được (`setSource`); frame đầu vẽ ngay nên giọt khi quay về thấy nước (đã kiểm từng frame). 5 test E2 + 6 unit, có kiểm chứng âm; 40 lần điều hướng không rò context. **Chưa có:** bong bóng 2D, confetti (chỉ gần nhân vật), số FPS thật trên máy bạn (mở `/?debug`) | `site-next/src/scripts/{water,waterstack,room,home-water}.ts` (chưa commit) | 2026-11-20 |
 | E6 Âm thanh | | | |
 | E7 Khung P3R cho nội dung | | | |

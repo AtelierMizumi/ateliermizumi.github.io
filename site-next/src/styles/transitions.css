@@ -1,14 +1,8 @@
-@property --d1 { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@property --d2 { syntax: '<length>'; inherits: false; initial-value: 0px; }
 html { background: #030A2A; }
 /* the default cross-fade is replaced by our own reveal */
 html[data-vt]::view-transition-old(root), html[data-vt]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 html[data-vt]::view-transition-old(root) { opacity: 1; }
 html[data-vt="forward"]::view-transition-new(root) { clip-path: circle(0px at 22vw 24vh); }
-html[data-vt="back"]::view-transition-new(root) {
-  -webkit-mask-image: radial-gradient(circle at var(--x1) var(--y1), #000 var(--d1), transparent calc(var(--d1) + 1px)), radial-gradient(circle at var(--x2) var(--y2), #000 var(--d2), transparent calc(var(--d2) + 1px));
-  mask-image: radial-gradient(circle at var(--x1) var(--y1), #000 var(--d1), transparent calc(var(--d1) + 1px)), radial-gradient(circle at var(--x2) var(--y2), #000 var(--d2), transparent calc(var(--d2) + 1px));
-}
 
 /* E3 loading screen */
 @property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
