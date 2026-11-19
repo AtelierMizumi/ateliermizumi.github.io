@@ -1,0 +1,175 @@
+# Midnight Atelier site rebuild: master plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use subagent-driven-development (recommended) or executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Replace the Jekyll Chirpy blog with one Astro site (blog + projects + portfolio + music lounge) in the Midnight Atelier design, with a slot for a site-wide character layer that is added later.
+
+**Architecture:** One static Astro site in `site-next/`. Content (MDX collections) is plain HTML; one persisted client-only "stage" (plain three.js) and one persisted `<audio>` live across routes through `ClientRouter`. The character is an overlay layer with per-route zones, so the site is complete without it.
+
+**Tech Stack:** Astro (`ClientRouter`, content collections, MDX), plain three.js (0.180), CSS/WAAPI (GSAP Core only if 2D/3D timelines need one clock), Pagefind, Cloudflare Workers + static assets, `atelier-ds` (vendored `dist/`).
+
+**Spec:** `2026-11-18-midnight-atelier-design-formula.md` (blog hub), `~/Projects/Tools/atelier-ds/DESIGN.md` (site-wide rules), `../hero/2026-11-19-hero-overlay-later-plan.md` (stage contract), `inherited/codex-lab/docs/blog-integration.md` (Astro integration notes).
+
+## Global Constraints
+
+- Never publish third-party art (Atlus models, Azur Lane/Live2D, video frames, ripped textures). Only original or licensed assets ship. `Alicia.vrm`/`Twist.vrm` are lab-only.
+- No commit without the user asking; never push; never on `main`/`master`. Work on branch `rebuild/midnight-atelier`.
+- Chirpy stays live until cutover parity (Task S6). Do not touch `editorial/*` branches.
+- URL contract (must hold at cutover): `/posts/<slug>/`, `/feed.xml`, `/sitemap.xml`, `/archives/`, `/tags/<tag>/`, `CNAME`; `/categories/*` redirects to Archive.
+- Content budget: article LCP < 2.0 s on Lighthouse mobile, independent of the character. The character layer loads after LCP with its own budget (set in S2 from measurements).
+- Palette/type/motion tokens come from `atelier-ds`; no new colors. Red is the only accent. Display text is never letter-split.
+- UI language Vietnamese; menu labels English uppercase; every post declares `lang`.
+- Reduced motion and low-power: static poster, no ambient loops; a pause control for the water loop.
+
+## Review Focus
+
+- Navigating 20+ times with `ClientRouter` must not exhaust WebGL contexts (canvas dies silently).
+- Persisted CSS animations restart on swap (the clock intro must not replay on later navigations).
+- Deep link to a post (no JS, no WebGL, slow network) must read fully before the stage loads.
+- Post with a future date still renders (`future: true` behavior must survive the port).
+- Old URLs (`/categories/<x>/`, tag pages) return a redirect or page, not a 404.
+- Audio never auto-plays and keeps position across routes; Back after pause stays paused.
+
+## Supersedes (this plan wins over the listed text)
+
+| Doc | Old rule | New rule |
+|---|---|---|
+| Design formula rule 10, §9, §10 | Reading pages: 0 KB 3D JS, no canvas | Reading pages stay calm; the character may dock small, loaded after LCP (Q11, Q27). Content LCP budget unchanged. |
+| Slice spec (2026-11-16) route table | Post route has no 3D; stack lists R3F + GSAP | Plain three + CSS/WAAPI; stage persists on all routes if S0 passes. |
+| Hero-overlay plan §2 | Character only in left half of home; menu items `0..5` = Projects, Journal, Archive, Tags, About, Contact | Per-route zones (Q29); items `0..5` = JOURNAL, PROJECTS, PORTFOLIO, LOUNGE, ARCHIVE, CONTACT. Update the prototype's item map when porting. |
+| Domain design (2026-11-09) | Host Cloudflare Pages; apex = `terminal-portfolio` | Workers static assets; apex redirects to the one site; `terminal-portfolio` becomes a project (Q2, Q3). |
+| `atelier-ds/DESIGN.md` (other repo, not edited here) | Same rule 10 / page types | Conflict recorded here; amend there when the design is confirmed. |
+
+Dated amendment notes were appended to the in-repo docs above on 2026-11-19.
+
+## Accepted, provisional (grill 2026-11-19)
+
+The user accepted the proposals without judging each in the abstract ("I don't know how it will look"). Revisit triggers: the S0 spike result (Q3, Q4, Q11, Q27) and the S2 visual gate (Q6, Q8, Q26, Q29).
+
+| # | Decision |
+|---|---|
+| Q1 | Audience: devs/recruiters first; fans second. Home performs, content pages stay calm. |
+| Q2 | One site. `terminal-portfolio` becomes a project/easter egg (`terminal.minhthuan.dev`). Canonical stays `blog.minhthuan.dev` for v1; apex redirects to it; revisit canonical after stabilisation. |
+| Q3 | Host on Cloudflare Workers + static assets (not Pages). Needs the user to refresh the wrangler token. Update the 2026-11-09 domain design. |
+| Q4 | Astro + `ClientRouter` + plain three + CSS/WAAPI; `EventTarget` bus; GSAP Core only if needed; spike first. |
+| Q5 | Cutover when: 14 posts, feed, sitemap, tags, Portfolio, home menu. Projects and Lounge may follow. |
+| Q6 | Menu (6): JOURNAL, PROJECTS, PORTFOLIO, LOUNGE, ARCHIVE, CONTACT. Tags are filters. About merges into Portfolio. |
+| Q7 | Portfolio = one specs sheet (role, stack, 3-4 highlights, CV). Projects = case studies. |
+| Q8 | Big menu on home only; inner pages use a compact HUD (clock, breadcrumb, mini player), Esc/Back returns. |
+| Q9 | UI Vietnamese, section names English, per-post `lang`. |
+| Q10 | Intro only on first visit to `/`; deep links skip it; later navigations ≤ 400 ms. |
+| Q11 | Reading page: single column ≤ 70ch, sticky TOC, fixed visual components (figure, quote, callout, chart); character docks small and never covers text. Design-formula rule 10 changes from "0 KB 3D" to "calm". |
+| Q12 | Port 14 posts as Markdown; new posts MDX with only the Q11 components. |
+| Q13 | Keep `_drafts/`, `docs/editorial/`, publication plan; map to a `draft` flag; keep `future: true`. |
+| Q14 | Drop categories; keep tags + optional `series`. |
+| Q15 | RSS, reading time, copy-code, related posts, Pagefind. No comments, no view counts. |
+| Q16 | Project template: problem → approach → result → measures → links, one 16:9 media. |
+| Q17 | **Personal, attractive projects only; no school assignments.** Proposed first six (user may swap): `mizu-l2d`, `KotobaFlow`, `RiceBoot`, `Atelier6K` keypad, `mizu-fetch`, `miraigo`. |
+| Q18 | Hand-written MDX collection; stars/commit date at build time only. |
+| Q19 | Selecting a project swaps a short looped preview and nudges water light; no per-project 3D. |
+| Q20 | CV PDF download (file supplied by the user); no buzzword timeline; contact from site config. |
+| Q21 | Self-hosted tracks the user has rights to + curated external links. **Open:** which tracks exist. |
+| Q22 | One persisted `<audio>`, mini player in HUD, off by default. |
+| Q23 | `AnalyserNode` drives light bubbles; character may take a listening pose; off under reduced motion. |
+| Q24 | v1 Lounge = music only; leave slots. |
+| Q25 | UI sounds later, off by default. |
+| Q26 | One shared water shader; per-section tint/camera/depth; per-section art later. |
+| Q27 | Character on every page, sized per page type (home hero / mid on Projects, Lounge, Portfolio / small dock on articles, Archive, Contact). Loads after LCP. |
+| Q28 | Site fully usable without the character; <760 px and low-power/reduced-motion get a small static poster; 5-person phone test before cutover (≥ 4/5 find a post in 5 s). |
+| Q29 | Global stage; each route declares a zone (`data-stage-zone`); events `menu:select/confirm/back`, `hero:ready`, new `page:enter {type}`; placeholders until the character exists. |
+| Q30 | Vendor `atelier-ds/dist` into the repo with a sync script; reuse `home-motion.html` as the home base. |
+| Q31 | Character identity is undecided; first an original abstract character with clear rights. Never Atlus/Azur Lane. Not blocking. |
+
+## File structure (`site-next/`)
+
+- `astro.config.mjs`, `wrangler.jsonc`, `package.json`: build and deploy.
+- `src/content.config.ts`: collections `posts`, `projects` (schema maps Chirpy front matter 1:1).
+- `src/layouts/Base.astro`: shell, `ClientRouter`, persisted stage + audio, HUD.
+- `src/stage/stage.ts`: `Stage` class (mount, dispose, `setZone`, event bus). `src/stage/bus.ts`: typed `EventTarget` wrapper.
+- `src/pages/`: `index.astro`, `posts/[slug].astro`, `projects/[slug].astro`, `portfolio.astro`, `lounge.astro`, `archives.astro`, `contact.astro`, `tags/[tag].astro`, `feed.xml.ts`, `categories/[...path].astro` (redirects).
+- `src/vendor/atelier-ds/`: synced `dist/`. `scripts/sync-ds.mjs`: copies it.
+- `tests/`: unit (`vitest`) and browser (`playwright`) tests; start by porting `inherited/codex-lab/tests/*`.
+
+## Slice roadmap
+
+| Slice | Delivers | Plan |
+|---|---|---|
+| S0 | Spike: persisted canvas + audio across 5 routes, measured | below |
+| S1 | Scaffold, `atelier-ds` vendor, content port of 14 posts with URL contract | below |
+| S1.5 | **Visual gate (open design branch, not yet grilled):** wireframes per section at 1440 and 390. Each gives the section's one job, its signature moment, its stage zone, and the transition out of the menu. Review with the user before S2. Method: design formula §13, Figma file `unBLMMIUw8vyLkGQ5ToYHR`. **Drafted 2026-11-19:** structure in `2026-11-19-section-structure.md`, desktop wireframes in `../prototypes/section-wireframes.html` (headless Chrome render checked; mobile 390 not drawn yet). Finding: long labels (PORTFOLIO, PROJECTS) still graze the content edge at 1440 even after scaling the title by length, so the title needs a width clamp tied to the white layer. | own plan |
+| S2 | Home: menu, clock intro (first visit), water, stage with placeholder zones. Includes a check that the new labels (PORTFOLIO, LOUNGE) fit the menu zone at 1440 and 390 with the cascade offsets (0, .9, .25, 1.3, .55, 1.6 em). | own plan |
+| S3 | Reading pages, Archive/Tags, RSS, Pagefind, character dock placeholder | own plan |
+| S4 | Projects + Portfolio (+CV) | own plan |
+| S5 | Lounge: player, visualizer, listening pose slot | own plan |
+| S6 | Cutover to Workers, redirects, 5-person phone test, Lighthouse evidence | own plan |
+
+## S0 tasks: spike (throwaway code in `site-next/spike/`, results recorded in `docs/rebuild/evidence/`)
+
+### Task 0.1: Persist test harness
+
+**Files:**
+- Create: `site-next/spike/` (Astro project: 5 routes `/`, `/projects`, `/lounge`, `/posts/a`, `/archives`), `spike/src/stage.ts`, `spike/tests/persist.spec.ts`
+
+**Interfaces:**
+- Produces: `class Stage { mount(el: HTMLElement): void; dispose(): void; readonly contextAlive: boolean }`; `window.__stageCount: number` (live stages).
+
+- [ ] **Step 1: Write the failing test** `persist.spec.ts`: visit `/`, click through the 5 routes 20 times via links; assert `await page.evaluate(() => window.__stageCount) === 1`, `contextAlive === true`, and `console` has no `Too many active WebGL contexts`.
+- [ ] **Step 2: Run** `npx playwright test persist` Expected: FAIL (`Stage` not defined).
+- [ ] **Step 3: Implement** `Stage` with one `WebGLRenderer`; layout wraps it in an element with `transition:persist="stage"`; on `astro:before-swap` do not dispose (persist case).
+- [ ] **Step 4: Run** the test. Expected: PASS. Record result.
+- [ ] **Step 5: Add the fallback variant**: second test with `persist` removed and dispose on `astro:before-swap` (`cancelAnimationFrame`, `renderer.dispose()`, `forceContextLoss()`); same assertions. Record which variant is stable.
+
+### Task 0.2: Animation replay and audio
+
+**Files:** Modify `spike/src/layouts/Base.astro`; Test: `spike/tests/audio-anim.spec.ts`
+
+- [ ] **Step 1: Write failing tests**: (a) a CSS intro animation element with `data-intro`; after navigating 3 routes, `getAnimations()` count for it is 0 (must not replay); (b) `<audio transition:persist="audio">` keeps `currentTime` increasing across routes and `paused` stays true after Back.
+- [ ] **Step 2: Run** and observe FAIL/PASS honestly. If (a) replays, implement intro with a `sessionStorage` flag so it runs once.
+- [ ] **Step 3: Run** both tests; Expected: PASS.
+
+### Task 0.3: Measure and decide
+
+- [ ] **Step 1: Run** the Lighthouse script ported from `inherited/codex-lab/scripts/measure-lighthouse.mjs` on `/posts/a` with the stage lazy-loaded and without it, 3 cold runs each (mobile).
+- [ ] **Step 2: Write** `docs/rebuild/evidence/2026-11-19-spike.md` with numbers (LCP, INP, JS bytes, context survival) and the decision: `persist` or `dispose-and-recreate`.
+- [ ] **Step 3: Gate**: if LCP of the article exceeds 2.0 s with the stage lazy-loaded, change Q27 to "no stage on article pages" and stop for user review.
+
+## S1 tasks: scaffold and content port
+
+### Task 1.1: Project scaffold and design system vendor
+
+**Files:**
+- Create: `site-next/package.json`, `astro.config.mjs`, `wrangler.jsonc`, `scripts/sync-ds.mjs`, `src/layouts/Base.astro`, `tests/sync-ds.test.ts`
+
+**Interfaces:**
+- Produces: `npm run sync:ds` (copies `~/Projects/Tools/atelier-ds/dist` to `src/vendor/atelier-ds/`, writes `VERSION`); `Base.astro` accepts `{ title: string; lang: 'vi' | 'en'; zone: string }`.
+
+- [ ] **Step 1: Write the failing test**: `sync-ds` copies `atelier-ds.css` and `tokens.json` and the target `VERSION` equals the source `VERSION`.
+- [ ] **Step 2: Run** `npx vitest run tests/sync-ds.test.ts`. Expected: FAIL.
+- [ ] **Step 3: Implement** `scripts/sync-ds.mjs`. Fail with a clear message if the source dir is missing, and refuse (unless `--allow-dirty`) when the `atelier-ds` working tree is dirty, so the vendored `VERSION` matches committed code (it is dirty today: `DESIGN.md`, `package.json`, `test/build.test.mjs`).
+- [ ] **Step 4: Run**; Expected: PASS. Then `npm run build` Expected: exit 0.
+
+### Task 1.2: Content collection and 14-post port
+
+**Files:**
+- Create: `src/content.config.ts`, `scripts/port-posts.mjs`, `src/content/posts/*.md`, `tests/content.test.ts`
+
+**Interfaces:**
+- Produces: collection `posts` with fields `title: string; date: Date; tags: string[]; categories: string[]; lang: 'vi'|'en'; draft: boolean; series?: string`. Slug = filename without date prefix.
+
+- [ ] **Step 1: Write failing tests**: count of non-draft posts is 14 (`_posts/` today), each `slug` matches the Chirpy permalink (`/posts/<slug>/`), a fixture post with `date` = build date + 30 days is still included in `dist/` (`future: true` parity; the real 2026-11-16 post would pass trivially).
+- [ ] **Step 2: Run**; Expected: FAIL (collection empty).
+- [ ] **Step 3: Implement** `port-posts.mjs` (copies `_posts/*.md`, strips date prefix, keeps front matter, adds `lang`); implement `[slug].astro`.
+- [ ] **Step 4: Run** tests; Expected: PASS; `npm run build` produces `/posts/<slug>/index.html` for all 14.
+
+### Task 1.3: URL contract and feed
+
+**Files:** Create `src/pages/feed.xml.ts`, `src/pages/archives.astro`, `src/pages/tags/[tag].astro`, `src/pages/categories/[...path].astro`, `tests/urls.test.ts`
+
+- [ ] **Step 1: Write failing test** against `dist/`: `/feed.xml`, `/sitemap.xml` (an alias or redirect to the `@astrojs/sitemap` index, which emits `sitemap-index.xml`), `/archives/`, one `/tags/<tag>/` exist; `/categories/<x>/` returns a redirect page pointing to `/archives/?c=<x>`.
+- [ ] **Step 2: Run**; Expected: FAIL. **Step 3: Implement** the pages. **Step 4: Run**; Expected: PASS.
+
+## Self-review notes
+
+- Spec coverage: Q1-Q31 map to S0-S6; S2-S6 get their own plans after S0 shows whether the stage persists.
+- Open items needing the user: wrangler token refresh (Q3), which tracks exist (Q21), final project list (Q17), character identity (Q31), CV PDF (Q20).
+- Not covered here on purpose: the character itself (Blender posing, hero port), per Q31 and the overlay plan.

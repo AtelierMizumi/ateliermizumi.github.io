@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#0a1421">
+  <title>Window manager bằng TypeScript: khi ba cửa sổ thành sáu cái không nằm trong vùng dùng · Midnight Atelier</title>
+  
+  <meta name="description" content="Tại commit be164eebab91ed53ef0a0ccfb0489bbc42677e73, hàm `dwindle` chia tiling theo hai nhánh; probe thuần túy cho ra 6 ô, trong đó 3 tràn ra ngoài `area`. Bài giới thiệu cách đọc kết quả — không phải tutorial cài đặt.">
+  <meta name="authoring-revision" content="be164eebab91ed53ef0a0ccfb0489bbc42677e73">
+  <meta name="article:published_time" content="2026-11-10">
+  <meta name="article:section" content="build-log, frontend">
+  <meta name="keywords" content="typescript, window-manager, riceboot, testing">
+
+  <link rel="stylesheet" href="../../player.css">
+  <script type="module" src="../../main.js"></script>
+</head>
+<body data-view="article">
+  <a class="skip" href="#content">Đến nội dung</a>
+  <header class="site-header">
+    <a class="wordmark" data-route href="../../">MIDNIGHT<span>ATELIER</span></a>
+    <nav aria-label="Điều hướng"><a data-route href="../../">Home</a><a data-route href="../../projects/mizu-l2d/">Projects</a><a data-route href="../../archives/">Archive</a><a data-route href="../../about/">About</a></nav>
+  </header>
+  <main id="content" data-view="article" tabindex="-1">
+    
+<article class="reading">
+  <header class="article-head">
+    <a data-route class="eyebrow" href="../../archives/">← Archive</a>
+    <h1>Window manager bằng TypeScript: khi ba cửa sổ thành sáu cái không nằm trong vùng dùng</h1>
+    <p class="article-meta"><time datetime="2026-11-10">10/11/2026</time><span>TypeScript</span></p>
+  </header>
+  <details class="toc">
+    <summary>Mục lục</summary>
+    <ol><li><a href="#section-1">Ba cửa nhỏ nhất mà bộ test vẫn pass</a></li><li><a href="#section-2">Lệnh chạy thật, và bảng tọa độ nó trả về</a></li><li><a href="#section-3">Hàm chia hai phần qui định thứ tự cắt</a></li><li><a href="#section-4">Cụm hình để thấy thứ tự cắt</a></li><li><a href="#section-5">State của &quot;cửa sổ&quot; không nằm trong một khối</a></li><li><a href="#section-6">Kết bài — điều bạn có thể thử ngay</a></li><li><a href="#section-7">Verification</a></li></ol>
+  </details>
+  <h2 id="section-1">Ba cửa nhỏ nhất mà bộ test vẫn pass</h2>
+<p>Đừng bắt đầu bằng danh sách phạm vi. Bắt đầu bằng thứ gì đó nghiệm đúng, ngược lại lại.</p>
+<p>Tại commit <code>be164eebab91ed53ef0a0ccfb0489bbc42677e73</code> của <strong>riceboot</strong>, hàm chia phần phủ (<code>dwindle</code>) nhận <code>ids</code>, <code>area</code> và <code>gaps</code>, trả về <code>Record&lt;string, Rect&gt;</code>. Bệ test layout có một case: 6 cửa sổ nằm trong một vùng dọc rộng <code>50</code>, cao <code>40</code>, outer gap <code>20</code>, inner gap <code>10</code>. Trước khi đọc kết quả, hỏi một câu:</p>
+<blockquote>
+<p>Bộ test này bảo vệ điều gì thực sự — &quot;không tràn&quot; hay &quot;kích thước không âm&quot;?</p>
+</blockquote>
+<p>Dùng cùng assertion hiện có, kết quả của hàm là:</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>x</th>
+<th>y</th>
+<th>w</th>
+<th>h</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td>20</td>
+<td>20</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>b</td>
+<td>31</td>
+<td>20</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>c</td>
+<td>42</td>
+<td>20</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>d</td>
+<td>53</td>
+<td>20</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>e</td>
+<td>64</td>
+<td>20</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>f</td>
+<td>75</td>
+<td>20</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p><code>d</code>, <code>e</code>, <code>f</code> nằm ở <code>x ≥ 50</code> — bên phải của vùng dùng. Bộ test vẫn pass vì assertion chỉ kiểm tra kích thước không âm, khác 0 — không kiểm tra sự kiện nằm trong <code>area</code>.</p>
+<blockquote>
+<p><strong>Hiện trạng kiểm chứng, 09/11/2026:</strong> Vitest chạy 33 file test, 182 test pass (jsdom). Không có Playwright/E2E trong lượt này.</p>
+</blockquote>
+<h2 id="section-2">Lệnh chạy thật, và bảng tọa độ nó trả về</h2>
+<p>Đoạn dưới đây gọi thẳng hàm layout (pure function, không khởi động VM, không mở GUI). Copy và chạy trong repo cùng phiên bản:</p>
+<pre><code class="language-bash">node --input-type=module &lt;&lt;'JS'
+import { dwindle } from './src/compositor/layout/dwindle.ts'
+
+const gaps = { inner: 10, outer: 20 }
+const normal = dwindle(['a', 'b', 'c'], { x: 0, y: 0, w: 1000, h: 600 }, gaps)
+console.log('normal:\n' + JSON.stringify(normal, null, 2))
+
+const area = { x: 0, y: 0, w: 50, h: 40 }
+const tiny = dwindle(['a','b','c','d','e','f'], area, gaps)
+const outside = Object.entries(tiny)
+  .filter(([, r]) =&gt;
+    r.x &lt; area.x || r.y &lt; area.y ||
+    r.x + r.w &gt; area.x + area.w || r.y + r.h &gt; area.y + area.h)
+  .map(([id]) =&gt; id)
+console.log('tiny-area:\n' + JSON.stringify(tiny, null, 2))
+console.log('outside:', JSON.stringify(outside))
+JS
+</code></pre>
+<pre><code>normal: {&quot;a&quot;:{&quot;x&quot;:20,&quot;y&quot;:20,&quot;w&quot;:475,&quot;h&quot;:560},&quot;b&quot;:{&quot;x&quot;:505,&quot;y&quot;:20,&quot;w&quot;:475,&quot;h&quot;:275},&quot;c&quot;:{&quot;x&quot;:505,&quot;y&quot;:305,&quot;w&quot;:475,&quot;h&quot;:275}}
+tiny-area: {&quot;a&quot;:{&quot;x&quot;:20,&quot;y&quot;:20,&quot;w&quot;:1,&quot;h&quot;:1},&quot;b&quot;:{&quot;x&quot;:31,&quot;y&quot;:20,&quot;w&quot;:1,&quot;h&quot;:1},&quot;c&quot;:{&quot;x&quot;:42,&quot;y&quot;:20,&quot;w&quot;:1,&quot;h&quot;:1},&quot;d&quot;:{&quot;x&quot;:53,&quot;y&quot;:20,&quot;w&quot;:1,&quot;h&quot;:1},&quot;e&quot;:{&quot;x&quot;:64,&quot;y&quot;:20,&quot;w&quot;:1,&quot;h&quot;:1},&quot;f&quot;:{&quot;x&quot;:75,&quot;y&quot;:20,&quot;w&quot;:1,&quot;h&quot;:1}}
+outside: [&quot;d&quot;,&quot;e&quot;,&quot;f&quot;]
+</code></pre>
+<p>Lời thử này quay trở về hai câu hỏi: (1) tại sao 3 cửa sổ đầu vào vùng, 3 sau lại tràn? (2) assertion hiện hành bảo vệ điều gì — và điều gì lại bị bỏ lại phía sau?</p>
+<h2 id="section-3">Hàm chia hai phần qui định thứ tự cắt</h2>
+<p>Nền tảng chỉ hai thao tác: chia ngang hoặc chia dọc — tuỳ theo chiều đang xét. Phần đầu của mỗi lần chia thuộc cửa sổ đang xét; phần còn lại tiếp tục dùng cho cửa sổ tiếp theo.</p>
+<pre><code class="language-typescript">export function dwindle(ids: string[], area: Rect, gaps: Gaps): Record&lt;string, Rect&gt; {
+  const out: Record&lt;string, Rect&gt; = {}
+  if (!ids.length) return out
+  let cur: Rect = {                          // 1) gốc: nằm trong lề outer
+    x: area.x + gaps.outer,
+    y: area.y + gaps.outer,
+    w: Math.max(1, area.w - 2 * gaps.outer), // 2) rộng = diện tích - 2*outer; tránh &lt; 1
+    h: Math.max(1, area.h - 2 * gaps.outer), // 2) cao tương tự
+  }
+  for (let i = 0; i &lt; ids.length; i++) {
+    if (i === ids.length - 1) { out[ids[i]] = cur; break } // 3) cuối cùng nhận số còn lại
+    let first: Rect, rest: Rect
+    if (cur.w &gt;= cur.h) {                     // 4) rộng hơn -&gt; chia ngang (trái/phải)
+      const w = Math.max(1, Math.floor((cur.w - gaps.inner) / 2)) // 5) phần đầu = floor((w - inner)/2)
+      first = { ...cur, w }
+      rest = { ...cur, x: cur.x + w + gaps.inner, w: Math.max(1, cur.w - w - gaps.inner) } // 6) phần còn lại: tràn lên 1px, không đánh giới hạn mép area
+    } else { ... }                            // 7) cao hơn -&gt; chia dọc
+    out[ids[i]] = first
+    cur = rest
+  }
+  return out
+}
+</code></pre>
+<p>Nhiệm vụ quan trọng nhất trên đây là <strong>số 6</strong>: <code>rest.w = Math.max(1, cur.w - w - gaps.inner)</code>. Hàm chỉ đảm bảo giá trị không âm, không đảm bảo <code>x + w</code> không vượt <code>area.x + area.w</code>. Nên khi diện tích hữu dụng quá hẹp, mỗi vòng lặp lại <code>cur</code> di chuyển sang phải (bằng <code>w + inner</code>), và những cửa sổ sau cùng bị tràn ra.</p>
+<blockquote>
+<p>Trích đề mục của hàm từ <code>dwindle.ts</code>:</p>
+<blockquote>
+<p>&quot;Hyprland's default dwindle layout: the first window fills the area, each following window splits the previous one in half — side by side when the rect is wide, stacked when it is tall. Sizes never drop below 1px.&quot;
+— <code>src/compositor/layout/dwindle.ts</code>, docstring.</p>
+</blockquote>
+</blockquote>
+<h2 id="section-4">Cụm hình để thấy thứ tự cắt</h2>
+<p>Diện tích thực tế sau lề ngoài ở case <code>50 × 40</code> chỉ còn <code>10 × 1</code> (dài <code>50 − 40</code>, rộng <code>40 − 40</code>). Từ <code>x = 20</code>, mỗi cửa sau chiếm <code>1 + 10 = 11</code> px. Kết quả như hình dưới (không tỉ lệ):</p>
+<pre><code>y = 20, dùng từ x = 20 đến x = 50
++-----+-----+-----+-----+-----+-----+
+|  a  |  b  |  c  |  d  |  e  |  f  |
++-----+-----+-----+-----+-----+-----+
+x=20 31   42   53*  64*  75*          → d, e, f tràn bên phải (&gt; mép 50)
+</code></pre>
+<p>Mỗi <code>*</code> là một cửa sổ nằm ngoài vùng được cho phép, dù hàm vẫn đem ra &quot;dung&quot; theo assertion hiện có.</p>
+<h2 id="section-5">State của &quot;cửa sổ&quot; không nằm trong một khối</h2>
+<p>Biểu tượng <code>Rect</code> của <code>dwindle</code> qui thụ độc một thứ tự cắt. Những thứ khác trong store của riceboot giữ hạng mục riêng:</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Trách nhiệm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>windows</code></td>
+<td>Thông tin và mode của mỗi cửa sổ</td>
+</tr>
+<tr>
+<td><code>order</code></td>
+<td>Thứ tự tiling theo workspace</td>
+</tr>
+<tr>
+<td><code>active</code></td>
+<td>Workspace đang chọn</td>
+</tr>
+<tr>
+<td><code>focused</code></td>
+<td>ID đang nhận focus</td>
+</tr>
+<tr>
+<td><code>area</code>, <code>gaps</code></td>
+<td>Đầu vào hình học</td>
+</tr>
+</tbody>
+</table>
+<p>Khi mở cửa sổ, store thêm ID vào thứ tự workspace hiện tại và focus cửa sổ mới. Gọi <code>focus(id)</code> chỉ cập nhật <code>focused</code> — không tự đổi <code>order</code>. Ngày mà focus, order, area và geometry nằm cùng một khối, bản kiểm soát <code>dwindle</code> sẽ khó tách rời, và một thử thách chỉ ảnh hưởng một khối lại sẽ lách rối cả hệ thống.</p>
+<h2 id="section-6">Kết bài — điều bạn có thể thử ngay</h2>
+<p>Quay trở lại đầu bài: khi một test vẫn pass trong khi dữ liệu tràn ra bên ngoài vùng dùng, luôn hỏi ngược: <em>bộ test bảo vệ điều gì chính xác?</em> Nếu câu trả lời là &quot;kích thước không âm&quot;, thì &quot;cửa sổ nằm trong vùng dùng&quot; vẫn chưa được bảo vệ.</p>
+<p>Bạn có thể thử ngay: thay assertion từ các kích thước không âm sang một điều kiện nằm trong bounds trên cả <code>x</code> và <code>y</code> của <code>area</code>. Chọn chính sách khi không đủ chỗ — giảm gaps, giới hạn số ô, hoặc cho phép overflow có chủ đích — sau khi test của condition đó đã mở. Mỗi lựa chọn sẽ đổi contract của layout.</p>
+<h2 id="section-7">Verification</h2>
+<ul>
+<li>Commit được đọc: <code>be164eebab91ed53ef0a0ccfb0489bbc42677e73</code> của <code>riceboot</code>.</li>
+<li>Cụm lệnh <code>dwindle</code> được gọi trực tiếp từ file TS; phiên bản Node <code>v26.13.0</code>, pnpm <code>12.9.1</code>, repo đã cài dependencies.</li>
+<li><code>npx vitest run src/compositor/layout/dwindle.test.ts</code> → 6 test pass.</li>
+<li>Toàn bộ Vitest (33 file test) → 182 test pass, trên <code>jsdom</code>.</li>
+<li>Không chạy Playwright/E2E, không thao tác pointer/browser trong lượt kiểm chứng này.</li>
+</ul>
+
+  <footer class="article-end"><a data-route href="../../archives/">← Về Archive</a></footer>
+</article>
+
+  </main>
+  <footer class="settings">
+    <button data-sound type="button" aria-pressed="false" hidden>Âm thanh giao diện</button>
+    <button data-ambient type="button" aria-pressed="false" hidden>Dừng hiệu ứng nền</button>
+  </footer>
+  <aside class="dock" aria-label="Nhạc nền">
+    <img data-listener src="../../media/avatars/twist-tide-article.webp" alt="" width="360" height="420">
+    <div class="dock-controls">
+      <button data-play type="button" hidden><span data-play-icon aria-hidden="true">▶</span><span data-play-label>Nghe Nocturne</span></button>
+      <button data-collapse type="button" hidden aria-label="Thu gọn nhân vật" aria-expanded="true">−</button>
+    </div>
+    <p data-player-status class="dock-message" role="status" hidden></p>
+    <noscript><p>Bật JavaScript để dùng trình phát nhạc.</p></noscript>
+  </aside>
+  <audio src="../../nocturne.wav" preload="none" loop></audio>
+</body>
+</html>

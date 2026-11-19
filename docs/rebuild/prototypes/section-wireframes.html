@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Section wireframes</title>
+<style>
+:root{--void:#030A2A;--navy:#061A6E;--deep:#0A2BB0;--sea:#1D7BFF;--cyan:#62E6FF;--mist:#CFE4FF;--paper:#F7FBFF;--ink:#05060F;--warm:#FF2D2D}
+*{box-sizing:border-box}
+body{margin:0;background:var(--void);color:var(--paper);font:16px/1.5 system-ui,sans-serif;padding:24px 16px 64px}
+h1{font:italic 900 40px/1 "Barlow Condensed",Impact,sans-serif;letter-spacing:-.01em;margin:0 0 6px;text-transform:uppercase}
+.lead{color:var(--mist);max-width:70ch;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,640px),1fr));gap:28px}
+.cap{font:12px/1.4 ui-monospace,monospace;color:var(--mist);margin:0 0 8px}
+.cap b{color:var(--cyan)}
+.wrap{width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;border:1px solid rgba(98,230,255,.35)}
+.f{position:absolute;left:0;top:0;width:1440px;height:810px;transform-origin:0 0;
+   background:linear-gradient(180deg,#1A8CFF 0%,#0B4DE0 22%,#0A2BB0 55%,#061A6E 80%,#030A2A 100%)}
+.f>*{position:absolute}
+.white{inset:0;background:var(--paper);clip-path:polygon(0 0,34% 0,24% 100%,0 100%);opacity:.96}
+.title{left:40px;top:300px;font:italic 900 120px/.84 "Barlow Condensed",Impact,sans-serif;text-transform:uppercase;color:var(--ink);letter-spacing:-.02em;transform:rotate(-9deg);transform-origin:left top;white-space:nowrap}
+.under{height:10px;border-radius:0}
+.hud{right:28px;top:24px;background:rgba(3,10,42,.72);border:1px solid rgba(98,230,255,.35);padding:8px 16px;font:14px ui-monospace,monospace;color:var(--mist)}
+.hud i{color:var(--warm);font-style:normal}
+.prompts{right:28px;bottom:22px;font:13px ui-monospace,monospace;color:var(--mist);display:flex;gap:14px}
+.prompts span::before{content:"";display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--paper);vertical-align:-4px;margin-right:6px;box-shadow:2px 2px 0 var(--navy)}
+.stage{border:3px dashed var(--cyan);background:rgba(98,230,255,.08);display:flex;align-items:flex-end;justify-content:center;padding:10px;font:12px ui-monospace,monospace;color:var(--cyan);text-align:center}
+.blk{background:rgba(3,10,42,.72);border:1px solid rgba(98,230,255,.35);padding:12px 16px;font:15px/1.35 system-ui,sans-serif;color:var(--paper);overflow:hidden}
+.blk small{display:block;font:12px ui-monospace,monospace;color:var(--cyan);margin-bottom:4px}
+.blk.sel{background:var(--paper);color:var(--ink);clip-path:polygon(0 12%,100% 0,97% 100%,0 100%);border:0}
+.blk.sel small{color:var(--deep)}
+.blk.big{font:italic 900 34px/.95 "Barlow Condensed",Impact,sans-serif;text-transform:uppercase}
+.blk.media{background:repeating-linear-gradient(135deg,rgba(207,228,255,.14) 0 14px,rgba(207,228,255,.04) 14px 28px);color:var(--mist);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,monospace}
+.cur{width:14px;height:14px;background:var(--warm);clip-path:polygon(0 0,100% 50%,0 100%)}
+</style>
+</head>
+<body>
+<h1>Section wireframes</h1>
+<p class="lead">Wireframes for the six menu sections plus the post page, at 1440 × 810. Dashed cyan boxes are the character's zone for that page type. Tokens come from the Midnight Atelier palette. Structure only: copy and imagery are placeholders.</p>
+<div class="grid" id="grid"></div>
+<script>
+const frames=[
+{id:'journal',name:'JOURNAL',tint:'#FFFFFF',note:'featured post + rows + series rail; zone dock-br',
+ crumb:'/ JOURNAL',
+ zone:{x:1130,y:560,w:240,h:210,t:'STAGE: dock-br (small)'},
+ blocks:[
+  {x:470,y:90,w:620,h:230,c:'media',t:'Featured post figure 16:9'},
+  {x:470,y:330,w:620,h:64,c:'big sel',t:'Featured post title',s:'MỚI NHẤT · 12 PHÚT'},
+  {x:470,y:410,w:620,h:52,t:'09 Nov 2026 | Window manager, TS state to rectangles | #typescript #wm | 9 min'},
+  {x:470,y:470,w:620,h:52,t:'11 Nov 2026 | Niri / KDE isolation contract | #linux | 7 min'},
+  {x:470,y:530,w:620,h:52,t:'12 Nov 2026 | Shell switch timeout, supervisor fallback | #linux | 8 min'},
+  {x:470,y:600,w:620,h:100,s:'SERIES',t:'Engineering walkthroughs  ·  3 bài  ·  mở trang series →'}]},
+{id:'post',name:'POST',tint:'#FFFFFF',note:'article: figure, title, meta, sticky TOC, body, series nav, related; zone dock-br small',
+ crumb:'/ JOURNAL / WINDOW-MANAGER…',
+ zone:{x:1210,y:610,w:180,h:160,t:'STAGE: dock-br (never over text)'},
+ blocks:[
+  {x:380,y:70,w:640,h:150,c:'media',t:'Opening figure'},
+  {x:380,y:230,w:640,h:70,c:'big sel',t:'Post title',s:'09 NOV 2026 · 9 PHÚT · #TYPESCRIPT'},
+  {x:380,y:310,w:640,h:210,s:'BODY ≤ 70ch',t:'Paragraph, figure with caption, quote, callout, code block with copy button, chart.'},
+  {x:380,y:530,w:640,h:88,s:'SERIES',t:'← Bài trước · Bài sau →'},
+  {x:380,y:626,w:640,h:70,s:'LIÊN QUAN',t:'3 bài cùng tag · Về Journal'},
+  {x:1050,y:130,w:170,h:200,s:'TOC',t:'1 Probe\n2 Rectangles\n3 Edge cases'}]},
+{id:'projects',name:'PROJECTS',tint:'#8FF4FF',note:'vertical sub-list + preview panel; zone mid-right overlap avoided',
+ crumb:'/ PROJECTS',
+ zone:{x:1180,y:80,w:230,h:200,t:'STAGE: mid-right (small)'},
+ blocks:[
+  {x:430,y:110,w:300,h:70,c:'sel',s:'SHIPPED',t:'MIZU-L2D'},
+  {x:470,y:190,w:300,h:60,s:'ACTIVE',t:'KOTOBAFLOW'},
+  {x:430,y:260,w:300,h:60,s:'SHIPPED',t:'RICEBOOT'},
+  {x:500,y:330,w:300,h:60,s:'ACTIVE',t:'ATELIER6K'},
+  {x:450,y:400,w:300,h:60,s:'SHIPPED',t:'MIZU-FETCH'},
+  {x:520,y:470,w:300,h:60,s:'EXPERIMENT',t:'MIRAIGO'},
+  {x:850,y:300,w:520,h:290,c:'media',t:'Preview: short looped webp/webm of the selected project'},
+  {x:850,y:600,w:520,h:80,s:'ONE LINE',t:'Mô tả ngắn của dự án đang chọn · Enter để mở'}]},
+{id:'portfolio',name:'PORTFOLIO',tint:'#6FE0FF',note:'one-page specs sheet; zone mid-left',
+ crumb:'/ PORTFOLIO',
+ zone:{x:60,y:50,w:260,h:220,t:'STAGE: mid-left (above title)'},
+ blocks:[
+  {x:470,y:90,w:520,h:84,c:'big',t:'MINH THUAN',s:'ROLE'},
+  {x:470,y:184,w:520,h:60,t:'Một câu định vị vai trò và hướng làm việc.'},
+  {x:470,y:254,w:520,h:130,s:'SPECS',t:'Languages · Stack · Fields · Tools (bảng mono)'},
+  {x:470,y:394,w:250,h:110,c:'sel',s:'HIGHLIGHT 1',t:'→ Projects'},
+  {x:730,y:394,w:260,h:110,s:'HIGHLIGHT 2',t:'→ Projects'},
+  {x:1010,y:90,w:360,h:200,s:'NGOÀI GIỜ',t:'Tiếng Nhật · bàn phím · nhạc. Vài dòng, link sang Lounge.'},
+  {x:1010,y:300,w:360,h:70,c:'sel',t:'Tải CV (PDF)'},
+  {x:1010,y:380,w:360,h:70,t:'Liên hệ →'}]},
+{id:'lounge',name:'LOUNGE',tint:'#9FD8FF',note:'collections sub-list + tracks with liner notes + now playing; zone mid-left',
+ crumb:'/ LOUNGE',
+ zone:{x:60,y:50,w:260,h:220,t:'STAGE: mid-left (listening pose)'},
+ blocks:[
+  {x:430,y:110,w:260,h:64,c:'sel',s:'BỘ 1',t:'NOCTURNE'},
+  {x:470,y:184,w:260,h:56,s:'BỘ 2',t:'FOCUS'},
+  {x:430,y:250,w:260,h:56,s:'BỘ 3',t:'RAIN'},
+  {x:760,y:110,w:610,h:60,t:'01 · Track name  ·  3:12   (mở ghi chú ▾)'},
+  {x:760,y:178,w:610,h:60,t:'02 · Track name  ·  2:48'},
+  {x:760,y:246,w:610,h:100,s:'LINER NOTES',t:'Ghi chú ngắn mở inline, không có URL riêng.'},
+  {x:430,y:560,w:940,h:110,c:'sel',s:'ĐANG PHÁT',t:'▶  Nocturne  ·  01:08 / 03:12   (bubbles theo âm lượng)'}]},
+{id:'archive',name:'ARCHIVE',tint:'#B9C2FF',note:'year slabs + rows + tag chips + search; zone dock-br',
+ crumb:'/ ARCHIVE',
+ zone:{x:1210,y:610,w:180,h:160,t:'STAGE: dock-br'},
+ blocks:[
+  {x:430,y:80,w:700,h:54,s:'TÌM',t:'🔍  Pagefind search…'},
+  {x:430,y:144,w:700,h:50,t:'#linux  #typescript  #flutter  #study  #arch  (chip lọc)'},
+  {x:430,y:210,w:300,h:56,c:'big sel',t:'2026'},
+  {x:430,y:276,w:700,h:50,t:'16 Nov | Osu beatmap offline cache freshness'},
+  {x:430,y:334,w:700,h:50,t:'15 Nov | Python Arch environment: uv, venv, conda'},
+  {x:430,y:392,w:700,h:50,t:'14 Nov | Mizu L2D: GTK/WebKit Wayland wallpaper boundary'},
+  {x:430,y:470,w:300,h:56,c:'big',t:'2025'},
+  {x:430,y:536,w:700,h:50,t:'09 Jan | Computer network'}]},
+{id:'contact',name:'CONTACT',tint:'#A3B4FF',note:'no form; copyable channel list; zone mid-left (faces the viewer)',
+ crumb:'/ CONTACT',
+ zone:{x:60,y:50,w:260,h:220,t:'STAGE: mid-left (faces viewer)'},
+ blocks:[
+  {x:470,y:120,w:640,h:80,c:'sel',s:'EMAIL',t:'me@minhthuan.dev   [sao chép]'},
+  {x:510,y:214,w:640,h:80,s:'GITHUB',t:'github.com/AtelierMizumi   [sao chép]'},
+  {x:470,y:308,w:640,h:80,s:'LINKEDIN',t:'linkedin.com/in/…   [sao chép]'},
+  {x:510,y:410,w:640,h:60,t:'Thường trả lời trong 1–2 ngày.'}]}
+];
+const grid=document.getElementById('grid');
+function build(fr){
+  const box=document.createElement('div');
+  const cap=document.createElement('p');cap.className='cap';cap.innerHTML='<b>'+fr.name+'</b> · '+fr.note;
+  const wrap=document.createElement('div');wrap.className='wrap';
+  const f=document.createElement('div');f.className='f';
+  f.innerHTML='<div class="white"></div>'
+   +'<div class="title" style="font-size:'+Math.min(120,Math.floor(400/(fr.name.length*0.62)))+'px">'+fr.name+'</div>'
+   +'<div class="under" style="left:44px;top:700px;width:'+(fr.name.length*58)+'px;background:'+fr.tint+';transform:rotate(-9deg);transform-origin:left top"></div>'
+   +'<div class="hud">20:14 · <i>●</i> '+fr.crumb+'</div>'
+   +'<div class="prompts"><span>Chọn</span><span>Mở</span><span>Về</span></div>'
+   +'<div class="stage" style="left:'+fr.zone.x+'px;top:'+fr.zone.y+'px;width:'+fr.zone.w+'px;height:'+fr.zone.h+'px">'+fr.zone.t+'</div>'
+   +fr.blocks.map(b=>'<div class="blk '+(b.c||'')+'" style="left:'+b.x+'px;top:'+b.y+'px;width:'+b.w+'px;height:'+b.h+'px">'+(b.s?'<small>'+b.s+'</small>':'')+b.t.replace(/\n/g,'<br>')+'</div>').join('');
+  wrap.appendChild(f);box.appendChild(cap);box.appendChild(wrap);grid.appendChild(box);
+  const fit=()=>{f.style.transform='scale('+(wrap.clientWidth/1440)+')'};
+  fit();new ResizeObserver(fit).observe(wrap);
+}
+frames.forEach(build);
+</script>
+</body>
+</html>

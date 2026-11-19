@@ -23,3 +23,11 @@ package-lock.json
 !.vscode/tasks.json
 
 # Misc
+
+# Rebuild: private or third-party material never enters the repo
+docs/rebuild/**/private/
+docs/rebuild/**/*.vrm
+docs/rebuild/**/*.wav
+docs/rebuild/**/frames/
+site-next/node_modules
+site-next/dist

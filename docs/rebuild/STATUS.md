@@ -1,0 +1,42 @@
+# Rebuild status
+
+Last updated: 2026-11-19. Update at the end of every slice and paste the output of the task **Rebuild: status (all repos)**.
+
+## Slices (plan: `site/2026-11-19-site-rebuild-master-plan.md`)
+
+| Slice | State |
+|---|---|
+| Grill (31 questions + section structure) | done, accepted provisionally by the user |
+| Workspace consolidation, phases 0-3 | done except committing the docs (see below) |
+| S0 spike (persisted canvas + audio) | not started |
+| S1 scaffold, `atelier-ds` vendor, 14-post port | not started |
+| S1.5 visual gate | desktop wireframes drafted (`prototypes/section-wireframes.html`); mobile 390 not drawn |
+| S2 to S6 | not started |
+
+## Inputs only the user can provide
+
+- Refresh the wrangler token (expired 2026-10-20) for the Workers deploy (Q3).
+- Tracks with clear rights for Lounge (Q21).
+- CV PDF (Q20).
+- Confirm the six featured projects (Q17).
+- Whether to commit `docs/rebuild/` and on which branch (suggested `rebuild/midnight-atelier` from `master`).
+
+## Repo state (2026-11-19, from `rebuild-status.sh`)
+
+| Folder | Branch | Dirty | Ahead/behind |
+|---|---|---|---|
+| Apps/ateliermizumi.github.io | editorial/walkthrough-three-posts | 7 (editorial files + `docs/rebuild/`) | 0/0 |
+| Tools/atelier-ds | release/0.1.0 | 0 | ahead 1 (`6a9cb5d`, not pushed) |
+| Experiments/atelier-hero-vrm | render-v4 | 1 | no remote (history bundled in `_archive/`) |
+
+## Done on 2026-11-19
+
+- Duplicate clone `Tools/ateliermizumi.github.io` archived to `~/Projects/_archive/` (its 2 uncommitted lines were already in the main repo; patch saved).
+- `atelier-ds`: committed the `ambient` module (`6a9cb5d`), 51/51 tests passing, not pushed.
+- Workspace: `~/Projects/atelier.code-workspace` and `~/Projects/_workspace/rebuild-status.sh`.
+- `docs/rebuild/` sorted into `site/`, `hero/`, `prototypes/`, `inherited/`, `evidence/`.
+
+## Findings
+
+- `Apps/miraigo` is not a git repository (it is a featured project candidate); decide whether to `git init` it before it appears on the site.
+- `Keyboards/atelier-keypad` has 27 uncommitted files on branch `revamp` (no upstream).

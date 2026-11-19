@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#0a1421">
+  <title>mizu-l2d · Midnight Atelier</title>
+  
+  <link rel="stylesheet" href="../../player.css">
+  <script type="module" src="../../main.js"></script>
+</head>
+<body data-view="projects">
+  <a class="skip" href="#content">Đến nội dung</a>
+  <header class="site-header">
+    <a class="wordmark" data-route href="../../">MIDNIGHT<span>ATELIER</span></a>
+    <nav aria-label="Điều hướng"><a data-route href="../../">Home</a><a data-route href="../../projects/mizu-l2d/" aria-current="page">Projects</a><a data-route href="../../archives/">Archive</a><a data-route href="../../about/">About</a></nav>
+  </header>
+  <main id="content" data-view="projects" tabindex="-1">
+    
+<section class="section-head">
+  <div>
+    <p class="eyebrow">Projects / Linux</p>
+    <h1>mizu-l2d</h1>
+    <p>Live2D wallpaper cho Wayland và Niri. GTK quản lý lớp nền, WebKit hiển thị scene.</p>
+    <button data-3d-button class="scene-choice" type="button" hidden aria-pressed="false">Bật 3D</button>
+  </div>
+  <div class="stage stage-project" data-stage aria-hidden="true"><img src="../../media/avatars/twist-tide-projects.webp" alt="" width="440" height="520"></div>
+</section>
+<div class="gallery" data-gallery>
+  <div class="gallery-tabs" data-gallery-controls role="group" aria-label="Chọn ảnh dự án" hidden>
+    <button type="button" data-preview="architecture" aria-pressed="true">Kiến trúc</button>
+    <button type="button" data-preview="telemetry" aria-pressed="false">Telemetry</button>
+  </div>
+  <figure data-panel="architecture" data-caption="Luồng từ GTK và WebKit đến engine Live2D.">
+    <img src="../../media/architecture.webp" alt="Sơ đồ các thành phần của mizu-l2d" width="1000" height="486">
+    <figcaption>Luồng từ GTK và WebKit đến engine Live2D.</figcaption>
+  </figure>
+  <figure data-panel="telemetry" data-caption="Trang showcase trình bày tính năng mirror, pause-on-cover và quickstart.">
+    <img src="../../media/telemetry.webp" alt="Ảnh trang showcase về tính năng quản lý tài nguyên" width="1000" height="486">
+    <figcaption>Trang showcase trình bày tính năng mirror, pause-on-cover và quickstart.</figcaption>
+  </figure>
+  <output data-caption-status class="sr-only" aria-live="polite"></output>
+</div>
+<div class="project-links">
+  <a data-route href="../../posts/window-manager-typescript-state-to-rectangles/">Đọc bài về layout phần mềm <span aria-hidden="true">↗</span></a>
+  <a href="https://github.com/AtelierMizumi/mizu-l2d">Mã nguồn mizu-l2d <span aria-hidden="true">↗</span></a>
+</div>
+
+  </main>
+  <footer class="settings">
+    <button data-sound type="button" aria-pressed="false" hidden>Âm thanh giao diện</button>
+    <button data-ambient type="button" aria-pressed="false" hidden>Dừng hiệu ứng nền</button>
+  </footer>
+  <aside class="dock" aria-label="Nhạc nền">
+    <img data-listener src="../../media/avatars/twist-tide-article.webp" alt="" width="360" height="420">
+    <div class="dock-controls">
+      <button data-play type="button" hidden><span data-play-icon aria-hidden="true">▶</span><span data-play-label>Nghe Nocturne</span></button>
+      <button data-collapse type="button" hidden aria-label="Thu gọn nhân vật" aria-expanded="true">−</button>
+    </div>
+    <p data-player-status class="dock-message" role="status" hidden></p>
+    <noscript><p>Bật JavaScript để dùng trình phát nhạc.</p></noscript>
+  </aside>
+  <audio src="../../nocturne.wav" preload="none" loop></audio>
+</body>
+</html>
