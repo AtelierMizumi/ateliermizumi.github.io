@@ -50,3 +50,11 @@ The working roadmap is now **experience first**: `site/2026-11-19-roadmap-for-ap
 
 - `Apps/miraigo` is not a git repository (it is a featured project candidate); decide whether to `git init` it before it appears on the site.
 - `Keyboards/atelier-keypad` has 27 uncommitted files on branch `revamp` (no upstream).
+
+## Handoff 2026-11-20 (site-next, branch rebuild/midnight-atelier)
+
+- Done and committed: E0, E1, E2 (water), E3 (clock loading), E5 (blot forward, droplets back: removed once, restored at the author's request), E7a (Journal list and post reading, `1c9f3ac`). E4 (per-item scenes/colours/poses) was tried and removed: the original menu has none, do not re-add.
+- Test baseline: 35 Playwright (`npx playwright test` in `site-next`, WebGL via SwiftShader flags in the config) and 26 vitest, all green.
+- Known: Enter pressed during the 560 ms droplet transition is dropped by the router.
+- Next: E7b Projects (list of 6 featured projects, awaiting the author's confirmation of the list: mizu-l2d, KotobaFlow, RiceBoot, Atelier6K, mizu-fetch, miraigo), then Portfolio, Lounge, Contact, Archive in the frame; then E6 sound, E8, E9 (needs the author's wrangler token).
+- Pending author inputs: Projects list confirmation, tracks (Q21), CV PDF, wrangler token. Real-Chrome FPS via `/?debug` not yet reported.
