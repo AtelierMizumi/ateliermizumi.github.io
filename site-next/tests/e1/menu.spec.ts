@@ -43,7 +43,7 @@ test('selected word is black with a red copy clipped to the wedge; the others ke
 test('the selection motion settles within 200 ms (apart from the endless pink pulse)', async ({ page }) => {
   await open(page);
   await page.keyboard.press('ArrowDown');
-  const ends = await page.evaluate(() => document.getAnimations().filter((a) => !(a instanceof CSSTransition) && a.effect!.getTiming().iterations !== Infinity).map((a) => a.effect!.getComputedTiming().endTime as number));
+  const ends = await page.evaluate(() => document.getAnimations().filter((a) => a.effect!.getTiming().iterations !== Infinity).map((a) => a.effect!.getComputedTiming().endTime as number));
   expect(ends.length).toBeGreaterThan(5);
   expect(Math.max(...ends)).toBeLessThanOrEqual(200);
   const pulse = await page.evaluate(() => document.getAnimations().filter((a) => a.effect!.getTiming().iterations === Infinity).map((a) => a.effect!.getTiming().duration));
