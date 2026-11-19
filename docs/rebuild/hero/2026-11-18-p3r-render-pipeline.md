@@ -7,7 +7,7 @@ Status: research 2026-11-18. Feeds the v4 plan. It supersedes v3 Task 1's water:
 - **Ultipuk**: the Godot recreation ([repo](https://github.com/Ultipuk/persona_3_reload_pause_menu), [blog](https://ultipuk.xyz/blog/recreation-of-persona-3-reload-ui/)). Exact node tree and parameters were read from `background_pause_ui.tscn` and the shaders.
 - **Adrian Kowalik**, UE5 recreation ([page](https://adrian-kowalik.com/projects/persona-3-reload-ui-recreation)). Its character mask uses two scene captures plus a color-ID mask. It has no poses, camera work or bubbles.
 - **deltea/p3r-pause-menu** composites the official video, so it is not a rendering reference.
-- **Game material instances**: the local rip `AllModelXPS/PC0001/Models/MI_*.json`. Only parameter values are noted here. The rip itself stays local, never committed or published.
+- **Game material instances**: the local rip `AllModelXPS/PC0001/Models/MI_*.json`. The rip itself stays local, never committed or published, and its parameter values are no longer quoted here.
 
 ## 1. Frame order (Acerola 19:49–21:13)
 1. The menu has its own scene: a Z pre-pass of the model, then edges and "lighting". There are no lights, so shadow maps and the related passes are skipped.
@@ -45,11 +45,7 @@ Measured on the finished frame at x = 70 % (Acerola still t=143):
 The bright cyan exists **only near the surface**. Everything below the band is calm, deep blue, with the posterized room faintly readable.
 
 ## 2. The character in the menu
-- **Game materials** (all ~70 Makoto MIs): `UseUIColor = true`, `ColorA_UI #3F95DA`, `ColorB_UI #FFFFFF`, `ColorMask_UI .5` (eyes 1.0). The menu model is a **two-color UI mapping, blue → white**, not lit color. The model's textures are gray (Acerola shows the atlas).
-- **Toon parameters**, for reference outside the menu:
-  - threshold 0 (skin −.1), softness .1 (skin .05, hair .2), darkness .3 (hair .25);
-  - `SphereNormal_Toon .3`, i.e. a 30 % sphere-normal blend, the same idea as our face shell;
-  - rim width .7, threshold .3, intensity .7.
+- **Game materials and toon parameters: redacted (2026-11-20).** This section used to list parameter values read from a local rip of the game's material files. Those values are the game's data, so they were removed before anything is pushed. The conclusion that matters stays: the menu model uses a **two-colour UI mapping (blue to white)** instead of lit colour, and its see-through parts show the water. Our own toon settings live in `atelier-ds` and the hero prototype.
 - **Ultipuk's shader**:
   - `mix(background(windowUV), albedo, albedo.a · (1 − albedo.b · fresnel³))`;
   - the texture **alpha** marks see-through parts (painted by hand);
