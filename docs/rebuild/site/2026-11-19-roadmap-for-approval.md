@@ -90,7 +90,7 @@ Cỡ việc là ước lượng tương đối (S nhỏ, M vừa, L lớn), khô
 
 Spike chứng minh stage và audio sống qua điều hướng; S1 đã dựng khung Astro và port 14 bài; wireframe sáu mục, Home và mobile. Chi tiết ở sổ kết quả mục D.
 
-### E0: Giải quyết sáu vấn đề bố cục (cỡ S)
+### E0: Bố cục và biên đạo mảng hình (làm lại sau feedback)
 
 **Bạn sẽ thấy:** bản wireframe sửa: kiểu đánh dấu mục chọn trên mobile không chìm vào lớp trắng, tiêu đề dài không đè nội dung, tên dọc `MINH THUAN` không chạm nút, thứ tự chồng lớp rõ ràng.
 **Cổng duyệt:** bạn xem wireframe.
@@ -166,7 +166,7 @@ Spike chứng minh stage và audio sống qua điều hướng; S1 đã dựng k
 
 | Lát | Kết quả (điền sau) | Bằng chứng | Ngày |
 |---|---|---|---|
-| E0 Sáu vấn đề bố cục | | | |
+| E0 Bố cục và biên đạo | Làm lần 1 (wireframe tĩnh, 119/119 kiểm tra) bị bạn bác vì coi lớp trắng là cố định. **Làm lại hai lần:** lần 2 theo frame bạn chụp: vào sâu hơn bằng blot nước đặc với màn đích đã render sẵn bên trong, quay về bằng hai giọt tròn, mảng quét từ ngoài khung (≤ 3 cạnh), chữ cong bám viền; 53 kiểm tra, mỗi quy tắc mới đã được kiểm chứng âm; kích thước vùng nhân vật đã đo lại từ game (`hero/2026-11-19-p3r-character-space.md`) (`prototypes/motion-storyboard.html`, `hero/2026-11-19-p3r-shape-choreography.md` mục 6). Từ lần 1 còn dùng: số đo chữ, công thức khớp chữ, kiểu hàng chọn | `prototypes/motion-storyboard.html`, `prototypes/run-checks.sh` | 2026-11-19 |
 | E1 Cảm giác của menu | | | |
 | E2 Thế giới nước | | | |
 | E3 Mở màn | | | |

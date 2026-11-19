@@ -75,6 +75,24 @@ Cột "Trạng thái": ○ chưa làm. "Thích nghi" nghĩa là cố ý khác v�
 | 25 | Chế độ System: chữ đen khổng lồ, đĩa xanh đậm, số xám (màn SYSTEM) | E8 | Thích nghi |
 | 26 | Màu vàng chỉ xuất hiện ở Calendar | E7 | ○ |
 
+### Mảng hình và biên đạo (bổ sung sau phân tích 30 fps, `hero/2026-11-19-p3r-shape-choreography.md`)
+| # | Phần tử | Lát | Trạng thái |
+|---|---|---|---|
+| 40 | Mỗi màn có mặt phẳng tiền cảnh **riêng** (hình, hướng quét, thời điểm), có màn không có; không có lớp trắng cố định | E4, E7 | ○ |
+| 41 | Mở menu: vệt cyan chảy từ trên xuống, nhân vật rơi vào, chữ menu hiện lần lượt (~0,6 s) | E3 | ○ |
+| 42 | **Blot nước đặc** (viền gợn, không tròn đều) mọc từ vùng đầu nhân vật; **màn mới đã render sẵn bên trong** ở vị trí cuối cùng; blot chỉ lộ ra (~0,25 đến 0,5 s, ease-in-out) | E5 | ○ |
+| 43 | Quay về cấp cha: **hai giọt tròn** (nhỏ ở dưới trái, lớn hơn ở trên phải), bên trong là màn cha đã render sẵn, ease-in-out, hòa vào nhau phủ hết khung | E5 | ○ |
+| 44 | Sọc trắng-đen quét ngang từ trái, co thành mảng xám và dải trắng; chân dung hiện sau (~0,75 s theo tầng) | E7 (Projects) | ○ |
+| 45 | Vòng tròn trắng mọc từ vùng đầu rồi nằm sau nhân vật, chữ nền bẻ cong theo vòng | E7 (Portfolio) | ○ |
+| 46 | Dải trắng ngang trồi lên từ đáy, chữ nền xám tràn mép | E7 (Lounge) | ○ |
+| 47 | Nền trắng tràn vào, đĩa navy khổng lồ mọc, chữ đen bẻ cong theo mép đĩa | E7 (Archive) | ○ |
+| 48 | Tấm chéo cao trượt vào sau nhân vật, chữ nền xoay dọc theo mép; thẻ rơi vào | E7 (Contact) | ○ |
+| 49 | Mảng navy chéo **quét từ ngoài khung vào** khi đổi màn con hoặc thành viên (~0,25 s) | E5, E7 | ○ |
+| 51 | Một mảng mở rộng **không lộ quá 3 cạnh và không lộ nguyên đa giác** ở bất kỳ thời điểm nào | E5, E7 | Kiểm tra tự động |
+| 52 | Chữ cong **bám sát viền** hình nó đi theo (cùng tâm, bán kính = hình + 4 px); chữ nghiêng xoay đúng góc cạnh | E7 | Kiểm tra tự động |
+| 53 | Hình tròn chỉ cho giọt quay về và các mảng vốn tròn; vào sâu hơn dùng blot | E5 | ○ |
+| 50 | Tầng hóa: vật mang trước, nội dung sau, mảng, chữ nền, chân dung; mỗi tầng trễ ~0,05 đến 0,15 s | E4, E5 | ○ |
+
 ### Nhân vật (phần của bạn, mình chỉ giữ chỗ)
 | # | Phần tử | Lát | Trạng thái |
 |---|---|---|---|

@@ -14,7 +14,7 @@ The working roadmap is now **experience first**: `site/2026-11-19-roadmap-for-ap
 | Workspace consolidation, phases 0-3 | done; docs committed on `rebuild/midnight-atelier` (`e2677c6`) |
 | S0 spike (persisted canvas + audio) | done: 10/10 tests pass, also confirmed in real Chrome, see `evidence/2026-11-19-spike.md`; code in `site-next/spike/` (uncommitted) |
 | S1 scaffold, `atelier-ds` vendor, 14-post port | done in `site-next/` (uncommitted): 18/18 tests (`npm test`, also under `TZ=UTC`); 14 posts at `/posts/<slug>/`, Atom feed (5 entries, ids = post URLs, like the live feed), `/sitemap.xml` (67 urls), tags, `/about/`, `/categories/*` redirects, `CNAME`. Limits: the archive does not filter by `?c=` yet (S3); posts keep a `<!-- prompt: warning -->` marker until the callout component (S3); real home, reading page and design are later slices |
-| S1.5 visual gate | wireframes drawn: Home, six sections and post on desktop and mobile 390 (`prototypes/section-wireframes.html`); six layout findings in `site/2026-11-19-section-structure.md`, none resolved yet |
+| S1.5 visual gate | wireframes drawn: Home, six sections and post on desktop and mobile 390 (`prototypes/section-wireframes.html`); E0 resolved all six (`site/2026-11-19-e0-layout-decisions.md`, 119/119 overlap checks); next is E1 |
 | S2 to S6 | not started |
 
 ## Inputs only the user can provide

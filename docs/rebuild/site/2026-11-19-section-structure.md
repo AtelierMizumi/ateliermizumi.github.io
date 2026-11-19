@@ -64,6 +64,8 @@ Status: accepted by the user on 2026-11-19 as proposed, provisional until the wi
 
 ## Findings from the wireframe render (2026-11-19, `prototypes/section-wireframes.html`)
 
+> **Resolved in E0 (2026-11-19):** all six findings have decisions with numbers and an automated overlap check (119 checks): `2026-11-19-e0-layout-decisions.md`.
+
 Drawn: Home (desktop and mobile) from the reference screenshot, six sections plus the post page on desktop, and the same eight on mobile 390 × 844. Checked by headless Chrome screenshots, not on a device.
 
 1. **Mobile selected state collides with the white layer.** The selected item is a white wedge, and on mobile it sits over the narrow white layer, so it disappears (white on white). Mobile needs a different selected treatment (pink edge plus a cyan or deep-blue fill, red cursor). To settle in S2.

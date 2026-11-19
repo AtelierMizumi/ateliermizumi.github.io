@@ -3,225 +3,223 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Section wireframes</title>
+<title>Section wireframes (E0)</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800;1,900&display=swap" rel="stylesheet">
 <style>
-:root{--void:#030A2A;--navy:#061A6E;--deep:#0A2BB0;--sea:#1D7BFF;--cyan:#62E6FF;--mist:#CFE4FF;--paper:#F7FBFF;--ink:#05060F;--warm:#FF2D2D}
+:root{--void:#030A2A;--navy:#061A6E;--deep:#0A2BB0;--sea:#1D7BFF;--cyan:#62E6FF;--mist:#CFE4FF;--paper:#F7FBFF;--ink:#05060F;--warm:#FF2D2D;--pink:#FF7AD0;
+  --disp:"Barlow Condensed",Impact,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--void);color:var(--paper);font:16px/1.5 system-ui,sans-serif;padding:24px 16px 64px}
-h1{font:italic 900 40px/1 "Barlow Condensed",Impact,sans-serif;letter-spacing:-.01em;margin:0 0 6px;text-transform:uppercase}
-.lead{color:var(--mist);max-width:70ch;margin:0 0 28px}
+h1{font:italic 900 40px/1 var(--disp);text-transform:uppercase;margin:0 0 6px}
+.sec{font:italic 900 28px/1 var(--disp);text-transform:uppercase;margin:40px 0 6px;color:var(--cyan)}
+.lead{color:var(--mist);max-width:78ch;margin:0 0 20px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,640px),1fr));gap:28px}
-.cap{font:12px/1.4 ui-monospace,monospace;color:var(--mist);margin:0 0 8px}
-.cap b{color:var(--cyan)}
-.wrap{width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;border:1px solid rgba(98,230,255,.35)}
-.f{position:absolute;left:0;top:0;width:1440px;height:810px;transform-origin:0 0;
-   background:linear-gradient(180deg,#1A8CFF 0%,#0B4DE0 22%,#0A2BB0 55%,#061A6E 80%,#030A2A 100%)}
-.f>*{position:absolute}
-.white{inset:0;background:var(--paper);clip-path:polygon(0 0,34% 0,24% 100%,0 100%);opacity:.96}
-.title{left:40px;top:300px;font:italic 900 120px/.84 "Barlow Condensed",Impact,sans-serif;text-transform:uppercase;color:var(--ink);letter-spacing:-.02em;transform:rotate(-9deg);transform-origin:left top;white-space:nowrap}
-.under{height:10px;border-radius:0}
-.hud{right:28px;top:24px;background:rgba(3,10,42,.72);border:1px solid rgba(98,230,255,.35);padding:8px 16px;font:14px ui-monospace,monospace;color:var(--mist)}
-.hud i{color:var(--warm);font-style:normal}
-.prompts{right:28px;bottom:22px;font:13px ui-monospace,monospace;color:var(--mist);display:flex;gap:14px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,250px));gap:22px}
+.cap{font:12px/1.4 ui-monospace,monospace;color:var(--mist);margin:0 0 8px}.cap b{color:var(--cyan)}
+.wrap{position:relative;overflow:hidden;border:1px solid rgba(98,230,255,.35)}
+.fr{position:absolute;left:0;top:0;transform-origin:0 0;background:linear-gradient(180deg,#1A8CFF 0%,#0B4DE0 22%,#0A2BB0 55%,#061A6E 80%,#030A2A 100%)}
+.fr>*{position:absolute}
+.white{inset:0;background:var(--paper);opacity:.96}
+/* giant decorative section word (aria-hidden in the real page): cropped by the frame on purpose, like the original */
+.giant{font:italic 900 260px/.8 var(--disp);text-transform:uppercase;color:rgba(5,6,15,.10);white-space:nowrap;letter-spacing:-.02em;transform:rotate(-9deg);transform-origin:left top}
+/* readable title slab: ink with white text, readable on white and on water */
+.slab{background:var(--ink);color:var(--paper);font:italic 900 72px/1 var(--disp);text-transform:uppercase;padding:6px 36px 6px 22px;white-space:nowrap;
+  clip-path:polygon(0 0,100% 0,95% 100%,0 100%);box-shadow:-8px 0 0 var(--pink)}
+.hud{background:rgba(3,10,42,.72);border:1px solid rgba(98,230,255,.35);padding:8px 16px;font:14px ui-monospace,monospace;color:var(--mist);white-space:nowrap}
+.prompts{font:13px ui-monospace,monospace;color:var(--mist);display:flex;gap:14px;white-space:nowrap}
 .prompts span::before{content:"";display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--paper);vertical-align:-4px;margin-right:6px;box-shadow:2px 2px 0 var(--navy)}
-.stage{border:3px dashed var(--cyan);background:rgba(98,230,255,.08);display:flex;align-items:flex-end;justify-content:center;padding:10px;font:12px ui-monospace,monospace;color:var(--cyan);text-align:center}
-.blk{background:rgba(3,10,42,.72);border:1px solid rgba(98,230,255,.35);padding:12px 16px;font:15px/1.35 system-ui,sans-serif;color:var(--paper);overflow:hidden}
-.blk small{display:block;font:12px ui-monospace,monospace;color:var(--cyan);margin-bottom:4px}
-.blk.sel{background:var(--paper);color:var(--ink);clip-path:polygon(0 12%,100% 0,97% 100%,0 100%);border:0}
+.stage{border:3px dashed var(--cyan);background:rgba(98,230,255,.08);display:flex;align-items:flex-end;justify-content:center;padding:6px;font:11px ui-monospace,monospace;color:var(--cyan);text-align:center}
+.blk{background:rgba(6,26,110,.96);border:1px solid rgba(98,230,255,.35);padding:10px 14px;font:15px/1.35 system-ui,sans-serif;color:var(--paper);overflow:hidden}
+.blk small{display:block;font:11px ui-monospace,monospace;color:var(--cyan);margin-bottom:3px}
+/* E0 rule: a selected row is a white bar with black text AND a pink left edge + hard navy shadow, so it never melts into the white layer */
+.blk.sel{background:var(--paper);color:var(--ink);border:0;box-shadow:-6px 0 0 var(--pink),3px 3px 0 var(--navy)}
 .blk.sel small{color:var(--deep)}
-.blk.big{font:italic 900 34px/.95 "Barlow Condensed",Impact,sans-serif;text-transform:uppercase}
-.blk.media{background:repeating-linear-gradient(135deg,rgba(207,228,255,.14) 0 14px,rgba(207,228,255,.04) 14px 28px);color:var(--mist);display:flex;align-items:center;justify-content:center;font:13px ui-monospace,monospace}
-.cur{width:14px;height:14px;background:var(--warm);clip-path:polygon(0 0,100% 50%,0 100%)}
-
-.sec{font:italic 900 28px/1 "Barlow Condensed",Impact,sans-serif;text-transform:uppercase;margin:44px 0 6px;color:var(--cyan)}
-.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,260px));gap:22px}
-.mwrap{width:100%;aspect-ratio:390/844;position:relative;overflow:hidden;border:1px solid rgba(98,230,255,.35)}
-.m{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;background:linear-gradient(180deg,#1A8CFF 0%,#0B4DE0 22%,#0A2BB0 55%,#061A6E 80%,#030A2A 100%)}
-.m>*{position:absolute}
-.mwhite{inset:0;background:var(--paper);clip-path:polygon(0 0,38% 0,24% 100%,0 100%);opacity:.96}
-.mtitle{left:10px;top:92px;font:italic 900 56px/.84 "Barlow Condensed",Impact,sans-serif;text-transform:uppercase;color:var(--ink);transform:rotate(-9deg);transform-origin:left top;white-space:nowrap;letter-spacing:-.02em}
-.mblk{left:16px;width:358px;background:rgba(3,10,42,.72);border:1px solid rgba(98,230,255,.35);padding:8px 12px;font:13px/1.3 system-ui,sans-serif;color:var(--paper);overflow:hidden}
-.mblk small{display:block;font:10px ui-monospace,monospace;color:var(--cyan);margin-bottom:2px}
-.mblk.sel{background:var(--paper);color:var(--ink);border:0;clip-path:polygon(0 10%,100% 0,98% 100%,0 100%)}
-.mblk.sel small{color:var(--deep)}
-.mblk.media{background:repeating-linear-gradient(135deg,rgba(207,228,255,.14) 0 12px,rgba(207,228,255,.04) 12px 24px);color:var(--mist);display:flex;align-items:center;justify-content:center;font:11px ui-monospace,monospace}
-.mhud{right:12px;top:12px;background:rgba(3,10,42,.72);border:1px solid rgba(98,230,255,.35);padding:4px 10px;font:11px ui-monospace,monospace;color:var(--mist)}
-.mprompts{left:0;right:0;bottom:14px;display:flex;justify-content:flex-end;gap:10px;padding-right:14px;font:10px ui-monospace,monospace;color:var(--mist)}
-.mprompts span::before{content:"";display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--paper);vertical-align:-6px;margin-right:4px;box-shadow:2px 2px 0 var(--navy)}
-.mstage{border:2px dashed var(--cyan);background:rgba(98,230,255,.08);display:flex;align-items:flex-end;justify-content:center;padding:4px;font:9px ui-monospace,monospace;color:var(--cyan);text-align:center}
-.mword{font:italic 900 46px/.82 "Barlow Condensed",Impact,sans-serif;text-transform:uppercase;white-space:nowrap}
+.blk.media{background:repeating-linear-gradient(135deg,rgba(207,228,255,.14) 0 14px,rgba(207,228,255,.04) 14px 28px);color:var(--mist);display:flex;align-items:center;justify-content:center;font:12px ui-monospace,monospace}
+.vname{font:italic 900 120px/1 var(--disp);text-transform:uppercase;color:#9aa6c0;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;letter-spacing:-.02em}
+.word{font:italic 900 64px/.84 var(--disp);text-transform:uppercase;white-space:nowrap;position:relative;width:fit-content}
+.word.sel{background:var(--paper);color:var(--ink);padding:2px 22px 2px 12px;clip-path:polygon(0 12%,100% 0,96% 100%,0 100%);box-shadow:-10px 0 0 var(--pink)}
+#report{white-space:pre-wrap;font:12px ui-monospace,monospace;background:#02061c;border:1px solid var(--cyan);padding:12px;margin-top:20px;color:var(--mist)}
 </style>
 </head>
 <body>
-<h1>Section wireframes</h1>
-<p class="lead">Wireframes for the six menu sections plus the post page, at 1440 × 810. Dashed cyan boxes are the character's zone for that page type. Tokens come from the Midnight Atelier palette. Structure only: copy and imagery are placeholders.</p>
-<div class="grid" id="grid"></div>
+<h1>Section wireframes (E0)</h1>
+<p class="lead" style="border:2px solid #FF2D2D;padding:8px 12px;color:#F7FBFF"><b>SUPERSEDED (2026-11-19):</b> this static sheet treats the white layer as a fixed part of the background. The game moves and reshapes it per screen. Use <code>motion-storyboard.html</code>; this file is kept only for the selected-row, plate and font-fit rules (see <code>site/2026-11-19-e0-layout-decisions.md</code>).</p><p class="lead">1440 × 810 desktop and 390 × 844 mobile. Dashed cyan boxes are the character zones. Rules applied from E0: a giant decorative word (cropped) plus a readable ink title slab; selected rows carry a pink edge and a hard shadow; the home vertical name has its own column; mobile menus stay on the water side of the white layer. Fonts: Barlow Condensed (Google Fonts). The report at the bottom runs the overlap checks.</p>
+<h2 class="sec">Desktop</h2><div class="grid" id="dgrid"></div>
+<h2 class="sec">Mobile 390 × 844</h2><div class="mgrid" id="mgrid"></div>
+<pre id="report">checks pending</pre>
 <script>
-const frames=[
-{id:'journal',name:'JOURNAL',tint:'#FFFFFF',note:'featured post + rows + series rail; zone dock-br',
- crumb:'/ JOURNAL',
- zone:{x:1130,y:560,w:240,h:210,t:'STAGE: dock-br (small)'},
- blocks:[
-  {x:470,y:90,w:620,h:230,c:'media',t:'Featured post figure 16:9'},
-  {x:470,y:330,w:620,h:64,c:'big sel',t:'Featured post title',s:'MỚI NHẤT · 12 PHÚT'},
-  {x:470,y:410,w:620,h:52,t:'09 Nov 2026 | Window manager, TS state to rectangles | #typescript #wm | 9 min'},
-  {x:470,y:470,w:620,h:52,t:'11 Nov 2026 | Niri / KDE isolation contract | #linux | 7 min'},
-  {x:470,y:530,w:620,h:52,t:'12 Nov 2026 | Shell switch timeout, supervisor fallback | #linux | 8 min'},
-  {x:470,y:600,w:620,h:100,s:'SERIES',t:'Engineering walkthroughs  ·  3 bài  ·  mở trang series →'}]},
-{id:'post',name:'POST',tint:'#FFFFFF',note:'article: figure, title, meta, sticky TOC, body, series nav, related; zone dock-br small',
- crumb:'/ JOURNAL / WINDOW-MANAGER…',
- zone:{x:1210,y:610,w:180,h:160,t:'STAGE: dock-br (never over text)'},
- blocks:[
-  {x:380,y:70,w:640,h:150,c:'media',t:'Opening figure'},
-  {x:380,y:230,w:640,h:70,c:'big sel',t:'Post title',s:'09 NOV 2026 · 9 PHÚT · #TYPESCRIPT'},
-  {x:380,y:310,w:640,h:210,s:'BODY ≤ 70ch',t:'Paragraph, figure with caption, quote, callout, code block with copy button, chart.'},
-  {x:380,y:530,w:640,h:88,s:'SERIES',t:'← Bài trước · Bài sau →'},
-  {x:380,y:626,w:640,h:70,s:'LIÊN QUAN',t:'3 bài cùng tag · Về Journal'},
-  {x:1050,y:130,w:170,h:200,s:'TOC',t:'1 Probe\n2 Rectangles\n3 Edge cases'}]},
-{id:'projects',name:'PROJECTS',tint:'#8FF4FF',note:'vertical sub-list + preview panel; zone mid-right overlap avoided',
- crumb:'/ PROJECTS',
- zone:{x:1180,y:80,w:230,h:200,t:'STAGE: mid-right (small)'},
- blocks:[
-  {x:430,y:110,w:300,h:70,c:'sel',s:'SHIPPED',t:'MIZU-L2D'},
-  {x:470,y:190,w:300,h:60,s:'ACTIVE',t:'KOTOBAFLOW'},
-  {x:430,y:260,w:300,h:60,s:'SHIPPED',t:'RICEBOOT'},
-  {x:500,y:330,w:300,h:60,s:'ACTIVE',t:'ATELIER6K'},
-  {x:450,y:400,w:300,h:60,s:'SHIPPED',t:'MIZU-FETCH'},
-  {x:520,y:470,w:300,h:60,s:'EXPERIMENT',t:'MIRAIGO'},
-  {x:850,y:300,w:520,h:290,c:'media',t:'Preview: short looped webp/webm of the selected project'},
-  {x:850,y:600,w:520,h:80,s:'ONE LINE',t:'Mô tả ngắn của dự án đang chọn · Enter để mở'}]},
-{id:'portfolio',name:'PORTFOLIO',tint:'#6FE0FF',note:'one-page specs sheet; zone mid-left',
- crumb:'/ PORTFOLIO',
- zone:{x:60,y:50,w:260,h:220,t:'STAGE: mid-left (above title)'},
- blocks:[
-  {x:470,y:90,w:520,h:84,c:'big',t:'MINH THUAN',s:'ROLE'},
-  {x:470,y:184,w:520,h:60,t:'Một câu định vị vai trò và hướng làm việc.'},
-  {x:470,y:254,w:520,h:130,s:'SPECS',t:'Languages · Stack · Fields · Tools (bảng mono)'},
-  {x:470,y:394,w:250,h:110,c:'sel',s:'HIGHLIGHT 1',t:'→ Projects'},
-  {x:730,y:394,w:260,h:110,s:'HIGHLIGHT 2',t:'→ Projects'},
-  {x:1010,y:90,w:360,h:200,s:'NGOÀI GIỜ',t:'Tiếng Nhật · bàn phím · nhạc. Vài dòng, link sang Lounge.'},
-  {x:1010,y:300,w:360,h:70,c:'sel',t:'Tải CV (PDF)'},
-  {x:1010,y:380,w:360,h:70,t:'Liên hệ →'}]},
-{id:'lounge',name:'LOUNGE',tint:'#9FD8FF',note:'collections sub-list + tracks with liner notes + now playing; zone mid-left',
- crumb:'/ LOUNGE',
- zone:{x:60,y:50,w:260,h:220,t:'STAGE: mid-left (listening pose)'},
- blocks:[
-  {x:430,y:110,w:260,h:64,c:'sel',s:'BỘ 1',t:'NOCTURNE'},
-  {x:470,y:184,w:260,h:56,s:'BỘ 2',t:'FOCUS'},
-  {x:430,y:250,w:260,h:56,s:'BỘ 3',t:'RAIN'},
-  {x:760,y:110,w:610,h:60,t:'01 · Track name  ·  3:12   (mở ghi chú ▾)'},
-  {x:760,y:178,w:610,h:60,t:'02 · Track name  ·  2:48'},
-  {x:760,y:246,w:610,h:100,s:'LINER NOTES',t:'Ghi chú ngắn mở inline, không có URL riêng.'},
-  {x:430,y:560,w:940,h:110,c:'sel',s:'ĐANG PHÁT',t:'▶  Nocturne  ·  01:08 / 03:12   (bubbles theo âm lượng)'}]},
-{id:'archive',name:'ARCHIVE',tint:'#B9C2FF',note:'year slabs + rows + tag chips + search; zone dock-br',
- crumb:'/ ARCHIVE',
- zone:{x:1210,y:610,w:180,h:160,t:'STAGE: dock-br'},
- blocks:[
-  {x:430,y:80,w:700,h:54,s:'TÌM',t:'🔍  Pagefind search…'},
-  {x:430,y:144,w:700,h:50,t:'#linux  #typescript  #flutter  #study  #arch  (chip lọc)'},
-  {x:430,y:210,w:300,h:56,c:'big sel',t:'2026'},
-  {x:430,y:276,w:700,h:50,t:'16 Nov | Osu beatmap offline cache freshness'},
-  {x:430,y:334,w:700,h:50,t:'15 Nov | Python Arch environment: uv, venv, conda'},
-  {x:430,y:392,w:700,h:50,t:'14 Nov | Mizu L2D: GTK/WebKit Wayland wallpaper boundary'},
-  {x:430,y:470,w:300,h:56,c:'big',t:'2025'},
-  {x:430,y:536,w:700,h:50,t:'09 Jan | Computer network'}]},
-{id:'contact',name:'CONTACT',tint:'#A3B4FF',note:'no form; copyable channel list; zone mid-left (faces the viewer)',
- crumb:'/ CONTACT',
- zone:{x:60,y:50,w:260,h:220,t:'STAGE: mid-left (faces viewer)'},
- blocks:[
-  {x:470,y:120,w:640,h:80,c:'sel',s:'EMAIL',t:'me@minhthuan.dev   [sao chép]'},
-  {x:510,y:214,w:640,h:80,s:'GITHUB',t:'github.com/AtelierMizumi   [sao chép]'},
-  {x:470,y:308,w:640,h:80,s:'LINKEDIN',t:'linkedin.com/in/…   [sao chép]'},
-  {x:510,y:410,w:640,h:60,t:'Thường trả lời trong 1–2 ngày.'}]}
-];
-const grid=document.getElementById('grid');
-function build(fr){
-  const box=document.createElement('div');
-  const cap=document.createElement('p');cap.className='cap';cap.innerHTML='<b>'+fr.name+'</b> · '+fr.note;
-  const wrap=document.createElement('div');wrap.className='wrap';
-  const f=document.createElement('div');f.className='f';
-  f.innerHTML='<div class="white"></div>'
-   +'<div class="title" style="font-size:'+Math.min(120,Math.floor(400/(fr.name.length*0.62)))+'px">'+fr.name+'</div>'
-   +'<div class="under" style="left:44px;top:700px;width:'+(fr.name.length*58)+'px;background:'+fr.tint+';transform:rotate(-9deg);transform-origin:left top"></div>'
-   +'<div class="hud">20:14 · <i>●</i> '+fr.crumb+'</div>'
-   +'<div class="prompts"><span>Chọn</span><span>Mở</span><span>Về</span></div>'
-   +'<div class="stage" style="left:'+fr.zone.x+'px;top:'+fr.zone.y+'px;width:'+fr.zone.w+'px;height:'+fr.zone.h+'px">'+fr.zone.t+'</div>'
-   +fr.blocks.map(b=>'<div class="blk '+(b.c||'')+'" style="left:'+b.x+'px;top:'+b.y+'px;width:'+b.w+'px;height:'+b.h+'px">'+(b.s?'<small>'+b.s+'</small>':'')+b.t.replace(/\n/g,'<br>')+'</div>').join('');
-  wrap.appendChild(f);box.appendChild(cap);box.appendChild(wrap);grid.appendChild(box);
-  const fit=()=>{f.style.transform='scale('+(wrap.clientWidth/1440)+')'};
-  fit();new ResizeObserver(fit).observe(wrap);
-}
-frames.forEach(build);
-</script>
+/* ---------- measured widths of Barlow Condensed italic 900, in em (see site/2026-11-19-e0-layout-decisions.md) ---------- */
+const WEM={JOURNAL:3.33,PROJECTS:3.69,PORTFOLIO:3.92,LOUNGE:2.77,ARCHIVE:3.09,CONTACT:3.29,'MINH THUAN':4.39,POST:1.87,HOME:2.2};
+const fitSize=(label,availPx,maxPx)=>Math.min(maxPx,Math.floor(availPx/(WEM[label]||3)));
+const EDGE_D=(W,topPct,botPct,H)=>y=>W*(topPct-(topPct-botPct)*y/H);   // x of the white-layer edge at height y
+const DW=1440,DH=810,MW=390,MH=844;
+const frames=[];   // every frame registers its elements so the checks can read real rectangles
 
-<h2 class="sec">Home (target from the reference screenshot)</h2>
-<p class="lead">Desktop home and mobile home. The character zone is a placeholder here; everything else is S2's acceptance target.</p>
-<div class="grid" id="homegrid"></div>
-<h2 class="sec">Mobile 390 × 844</h2>
-<p class="lead">Narrow white layer (38% top, 24% bottom), title above, content stacked full width, the character as a small poster dock above the prompts. Tap targets are at least 44 px high in the real build; blocks here show structure only.</p>
-<div class="mgrid" id="mgrid"></div>
-<script>
-// ---- Home desktop ----
-(function(){
-  const hg=document.getElementById('homegrid');
-  const box=document.createElement('div');
-  box.innerHTML='<p class="cap"><b>HOME</b> · desktop 1440 × 810: vertical name, hero zone left, tilted menu with wedge, clock HUD, count box, utility, description, prompts</p>';
-  const wrap=document.createElement('div');wrap.className='wrap';
-  const f=document.createElement('div');f.className='f';
-  const tints=['#FFFFFF','#8FF4FF','#6FE0FF','#9FD8FF','#B9C2FF','#A3B4FF'];
-  const words=['JOURNAL','PROJECTS','PORTFOLIO','LOUNGE','ARCHIVE','CONTACT'];
-  const offs=[0,.9,.25,1.3,.55,1.6];
-  f.innerHTML='<div class="white" style="clip-path:polygon(0 0,44% 0,33% 100%,0 100%)"></div>'
-   +'<div class="title" style="left:26px;top:790px;font-size:92px;transform:rotate(-90deg);transform-origin:left top;color:#9aa6c0">MINH THUAN</div>'
-   +'<div class="stage" style="left:120px;top:60px;width:560px;height:690px">STAGE: hero-left (large). Character renders here later; placeholder until then.</div>'
-   +'<div class="blk" style="left:40px;top:34px;width:230px;height:70px;background:var(--paper);color:var(--ink);border:2px solid var(--ink)"><b style="font:900 26px/1 \'Barlow Condensed\',Impact,sans-serif">14 bài</b><small style="color:#444">journal · 4 dự án</small></div>'
-   +'<div class="hud" style="font-size:18px;padding:12px 20px">11/18 WED · 18:24 · Midnight Atelier</div>'
-   +'<div style="left:900px;top:240px;transform:rotate(-9deg);transform-origin:left top">'
-   +words.map((w,i)=>'<div class="mword" style="position:relative;margin-left:'+(offs[i]*46)+'px;margin-top:6px;'+(i===2?'background:var(--paper);color:var(--ink);padding:4px 24px 4px 12px;clip-path:polygon(0 12%,100% 0,96% 100%,0 100%);box-shadow:-10px 0 0 #FF7AD0;font-size:74px':'color:'+tints[i]+';font-size:64px')+'">'+w+'</div>').join('')
-   +'</div>'
-   +'<div style="left:60px;top:760px;font:13px ui-monospace,monospace;color:var(--mist);display:flex;gap:10px"><span class="blk" style="position:relative;padding:6px 12px">↻ Xem lại loading</span><span class="blk" style="position:relative;padding:6px 12px">⏸ Dừng nước</span></div>'
-   +'<div style="right:40px;top:660px;text-align:right"><div style="font:italic 900 56px/1 \'Barlow Condensed\',Impact,sans-serif;color:var(--paper)">Mình là ai</div><div style="font:13px ui-monospace,monospace;color:var(--mist)">/portfolio/</div></div>'
-   +'<div class="prompts"><span>Chọn</span><span>Mở</span><span>Về</span></div>';
-  wrap.appendChild(f);box.appendChild(wrap);hg.appendChild(box);
-  const fit=()=>{f.style.transform='scale('+(wrap.clientWidth/1440)+')'};fit();new ResizeObserver(fit).observe(wrap);
-})();
-// ---- Mobile frames ----
-(function(){
-  const mg=document.getElementById('mgrid');
-  const M=[
-   {n:'HOME',home:true},
-   {n:'JOURNAL',st:[['media',null,'Featured figure',110],['sel','MỚI NHẤT · 12 PHÚT','Featured post title',50],[null,null,'09 Nov · Window manager · 9 min',40],[null,null,'11 Nov · Niri/KDE isolation · 7 min',40],[null,'SERIES','Engineering walkthroughs · 3 bài',56]]},
-   {n:'POST',st:[['media',null,'Opening figure',90],['sel','09 NOV · 9 PHÚT','Post title',54],[null,'TOC (thu gọn)','1 Probe  2 Rectangles  3 Edge cases',44],[null,'BODY ≤ 70ch','Paragraph, figure, quote, code with copy button, chart.',140],[null,'SERIES','← Trước · Sau →',44]]},
-   {n:'PROJECTS',st:[['sel','SHIPPED','MIZU-L2D',50],[null,'ACTIVE','KOTOBAFLOW',50],[null,'SHIPPED','RICEBOOT',50],[null,'ACTIVE','ATELIER6K',50],[null,'SHIPPED','MIZU-FETCH',50],['media',null,'Preview of the selected project',110]]},
-   {n:'PORTFOLIO',st:[[null,'ROLE','MINH THUAN · một câu vai trò',60],[null,'SPECS','Languages · Stack · Fields',80],['sel','HIGHLIGHT','→ Projects',50],[null,'NGOÀI GIỜ','Tiếng Nhật · bàn phím · nhạc',64],['sel',null,'Tải CV (PDF)',44]]},
-   {n:'LOUNGE',st:[['sel','BỘ 1','NOCTURNE',48],[null,'BỘ 2','FOCUS',44],[null,'BỘ 3','RAIN',44],[null,null,'01 · Track name · 3:12 (ghi chú ▾)',44],[null,null,'02 · Track name · 2:48',44],['sel','ĐANG PHÁT','▶ Nocturne 01:08 / 03:12',60]]},
-   {n:'ARCHIVE',st:[[null,'TÌM','Pagefind search…',44],[null,null,'#linux #typescript #flutter #study',40],['sel',null,'2026',44],[null,null,'16 Nov · Osu beatmap cache',40],[null,null,'15 Nov · Python Arch env',40],[null,null,'14 Nov · Mizu L2D Wayland',40]]},
-   {n:'CONTACT',st:[['sel','EMAIL','me@minhthuan.dev [sao chép]',56],[null,'GITHUB','AtelierMizumi [sao chép]',56],[null,'LINKEDIN','linkedin.com/in/… [sao chép]',56],[null,null,'Thường trả lời trong 1–2 ngày.',44]]}
-  ];
-  M.forEach(fr=>{
-    const box=document.createElement('div');
-    box.innerHTML='<p class="cap"><b>'+fr.n+'</b> · mobile</p>';
-    const wrap=document.createElement('div');wrap.className='mwrap';
-    const m=document.createElement('div');m.className='m';
-    let h='<div class="mwhite"></div>';
-    if(fr.home){
-      const words=['JOURNAL','PROJECTS','PORTFOLIO','LOUNGE','ARCHIVE','CONTACT'];
-      h+='<div class="mtitle" style="left:8px;top:640px;transform:rotate(-90deg);font-size:64px;color:#9aa6c0">MINH THUAN</div>'
-       +'<div class="mhud">11/18 · 18:24</div>'
-       +'<div class="mstage" style="left:14px;top:60px;width:130px;height:210px">poster (static on mobile)</div>'
-       +'<div style="left:96px;top:270px;transform:rotate(-9deg);transform-origin:left top">'+words.map((w,i)=>'<div class="mword" style="margin-top:8px;margin-left:'+[0,8,2,12,4,14][i]+'px;'+(i===2?'background:var(--paper);color:var(--ink);padding:2px 14px 2px 8px;clip-path:polygon(0 12%,100% 0,96% 100%,0 100%);box-shadow:-6px 0 0 #FF7AD0;font-size:38px':'color:#8FF4FF;font-size:34px')+'">'+w+'</div>').join('')+'</div>'
-       +'<div style="right:16px;top:690px;text-align:right"><div style="font:italic 900 30px/1 \'Barlow Condensed\',Impact,sans-serif">Mình là ai</div><div style="font:10px ui-monospace,monospace;color:var(--mist)">/portfolio/</div></div>';
+/* ---------- desktop inner pages ---------- */
+const D=[
+ {id:'d-journal',name:'JOURNAL',note:'featured post + rows + series rail; zone dock-br',
+  zone:[1190,560,190,190,'STAGE dock-br'],
+  blocks:[['media',null,'Featured post figure 16:9',520,100,630,230],['sel','MỚI NHẤT · 12 PHÚT','FEATURED POST TITLE',520,340,630,60],
+   [null,null,'09 Nov 2026 | Window manager, TS state to rectangles | #typescript | 9 min',520,414,630,48],[null,null,'11 Nov 2026 | Niri / KDE isolation contract | #linux | 7 min',520,470,630,48],
+   [null,'SERIES','Engineering walkthroughs · 3 bài · mở trang series →',520,540,630,90]]},
+ {id:'d-post',name:'POST',note:'article: figure, title, meta, sticky TOC, body, series nav; zone dock-br small',
+  zone:[1220,600,150,150,'STAGE dock (never over text)'],
+  blocks:[['media',null,'Opening figure',520,80,640,140],['sel','09 NOV 2026 · 9 PHÚT','POST TITLE',520,230,640,60],[null,'BODY ≤ 70ch','Paragraph, figure with caption, quote, callout, code with copy button, chart.',520,300,640,200],
+   [null,'SERIES','← Bài trước · Bài sau →',520,510,640,70],[null,'LIÊN QUAN','3 bài cùng tag · Về Journal',520,590,640,70],[null,'TOC','1 Probe\n2 Rectangles\n3 Edge cases',1190,110,170,170]]},
+ {id:'d-projects',name:'PROJECTS',note:'vertical sub-list + preview panel; zone mid-right',
+  zone:[1200,80,170,170,'STAGE mid-right'],
+  blocks:[['sel','SHIPPED','MIZU-L2D',520,110,280,64],[null,'ACTIVE','KOTOBAFLOW',560,184,280,56],[null,'SHIPPED','RICEBOOT',520,250,280,56],[null,'ACTIVE','ATELIER6K',580,316,280,56],[null,'SHIPPED','MIZU-FETCH',540,382,280,56],[null,'EXPERIMENT','MIRAIGO',600,448,280,56],
+   ['media',null,'Preview of the selected project (short loop)',890,300,480,280],[null,'ONE LINE','Mô tả ngắn · Enter để mở',890,592,480,80]]},
+ {id:'d-portfolio',name:'PORTFOLIO',note:'one-page specs sheet; zone mid-left above the title',
+  zone:[60,50,260,200,'STAGE mid-left'],
+  blocks:[[null,'ROLE','MINH THUAN · một câu định vị vai trò',520,110,520,84],[null,'SPECS','Languages · Stack · Fields · Tools (bảng mono)',520,204,520,130],['sel','HIGHLIGHT 1','→ Projects',520,344,250,100],[null,'HIGHLIGHT 2','→ Projects',790,344,250,100],
+   [null,'NGOÀI GIỜ','Tiếng Nhật · bàn phím · nhạc → Lounge',1070,110,300,160],['sel',null,'Tải CV (PDF)',1070,280,300,64],[null,null,'Liên hệ →',1070,354,300,64]]},
+ {id:'d-lounge',name:'LOUNGE',note:'collections sub-list + tracks + now playing; zone mid-left',
+  zone:[60,50,260,200,'STAGE mid-left (listening)'],
+  blocks:[['sel','BỘ 1','NOCTURNE',520,110,260,64],[null,'BỘ 2','FOCUS',560,184,260,56],[null,'BỘ 3','RAIN',520,250,260,56],[null,null,'01 · Track name · 3:12 (ghi chú ▾)',830,110,540,56],[null,null,'02 · Track name · 2:48',830,176,540,56],[null,'LINER NOTES','Ghi chú mở inline, không có URL riêng.',830,242,540,90],
+   ['sel','ĐANG PHÁT','▶ Nocturne · 01:08 / 03:12  (bubbles theo âm lượng)',520,560,850,100]]},
+ {id:'d-archive',name:'ARCHIVE',note:'year disc + rows + tag chips + search; zone dock-br',
+  zone:[1220,600,150,150,'STAGE dock-br'],
+  blocks:[[null,'TÌM','Pagefind search…',520,80,640,52],[null,null,'#linux  #typescript  #flutter  #study  (chip lọc)',520,142,640,48],['sel',null,'2026',520,206,260,60],[null,null,'16 Nov | Osu beatmap offline cache freshness',520,278,640,46],[null,null,'15 Nov | Python Arch environment: uv, venv, conda',520,332,640,46],[null,null,'14 Nov | Mizu L2D: GTK/WebKit Wayland wallpaper boundary',520,386,640,46],
+   [null,null,'2025',520,458,260,60],[null,null,'09 Jan | Computer network',520,530,640,46]]},
+ {id:'d-contact',name:'CONTACT',note:'no form; copyable channel cards; zone mid-left (faces the viewer)',
+  zone:[60,50,260,200,'STAGE mid-left (faces viewer)'],
+  blocks:[['sel','EMAIL','me@minhthuan.dev   [sao chép]',520,120,640,80],[null,'GITHUB','github.com/AtelierMizumi   [sao chép]',560,214,640,80],[null,'LINKEDIN','linkedin.com/in/…   [sao chép]',520,308,640,80],[null,null,'Thường trả lời trong 1–2 ngày.',560,410,640,56]]}
+];
+function buildDesktopInner(fr){
+  const edge=EDGE_D(DW,.34,.24,DH);
+  const box=mk('div','wrap'); box.dataset.frame=fr.id;
+  const f=mk('div','fr'); f.style.width=DW+'px'; f.style.height=DH+'px'; f.dataset.id=fr.id; f.dataset.kind='desktop';
+  const slabSize=fitSize(fr.name,360,72);
+  f.innerHTML=`<div class="white" style="clip-path:polygon(0 0,34% 0,24% 100%,0 100%)" data-k="white"></div>`+
+   `<div class="giant" data-k="giant" style="left:-20px;top:300px">${fr.name}</div>`+
+   `<div class="slab" data-k="slab" style="left:40px;top:300px;font-size:${slabSize}px">${fr.name}</div>`+
+   `<div class="hud" data-k="hud" style="right:28px;top:24px">20:14 · <span style="color:var(--warm)">●</span> / ${fr.name}</div>`+
+   `<div class="prompts" data-k="prompts" style="right:28px;bottom:22px"><span>Chọn</span><span>Mở</span><span>Về</span></div>`+
+   `<div class="stage" data-k="stage" style="left:${fr.zone[0]}px;top:${fr.zone[1]}px;width:${fr.zone[2]}px;height:${fr.zone[3]}px">${fr.zone[4]}</div>`+
+   fr.blocks.map((b,i)=>`<div class="blk ${b[0]||''}" data-k="block${i}" style="left:${b[3]}px;top:${b[4]}px;width:${b[5]}px;height:${b[6]}px">${b[1]?'<small>'+b[1]+'</small>':''}${b[2].replace(/\n/g,'<br>')}</div>`).join('');
+  place(box,f,fr,DW,DH,'dgrid'); frames.push({...fr,el:f,W:DW,H:DH,edge});
+}
+/* ---------- desktop home ---------- */
+function buildDesktopHome(){
+  const fr={id:'d-home',name:'HOME',note:'target: vertical name column, hero zone, tilted menu with wedge, clock HUD, count box, utility, description, prompts'};
+  const box=mk('div','wrap'); const f=mk('div','fr'); f.style.width=DW+'px'; f.style.height=DH+'px'; f.dataset.id=fr.id; f.dataset.kind='home';
+  const words=['JOURNAL','PROJECTS','PORTFOLIO','LOUNGE','ARCHIVE','CONTACT'], tints=['#FFFFFF','#8FF4FF','#6FE0FF','#9FD8FF','#B9C2FF','#A3B4FF'], offs=[0,.9,.25,1.3,.55,1.6];
+  f.innerHTML=`<div class="white" style="clip-path:polygon(0 0,44% 0,33% 100%,0 100%)" data-k="white"></div>`+
+   `<div class="vname" data-k="name" style="left:14px;top:120px">MINH THUAN</div>`+
+   `<div class="stage" data-k="stage" style="left:150px;top:60px;width:520px;height:690px">STAGE hero-left (large). The character renders here later.</div>`+
+   `<div class="blk" data-k="count" style="left:40px;top:34px;width:230px;height:70px;background:var(--paper);color:var(--ink);border:2px solid var(--ink)"><b style="font:900 26px/1 var(--disp)">14 bài</b><small style="color:#444">journal · 4 dự án</small></div>`+
+   `<div class="hud" data-k="hud" style="right:40px;top:30px;font-size:18px;padding:12px 20px">11/18 WED · 18:24 · Midnight Atelier</div>`+
+   `<div data-k="menu" style="left:850px;top:250px;width:530px;height:420px"><div style="transform:rotate(-9deg);transform-origin:left top;position:relative">`+
+   words.map((w,i)=>`<div class="word ${i===2?'sel':''}" data-k="word${i}" style="margin-left:${offs[i]*64}px;margin-top:6px;${i===2?'font-size:74px':'color:'+tints[i]}">${w}</div>`).join('')+`</div></div>`+
+   `<div data-k="utility" style="left:150px;top:766px;display:flex;gap:10px;font:13px ui-monospace,monospace"><span class="blk" style="position:relative;padding:6px 12px">↻ Xem lại loading</span><span class="blk" style="position:relative;padding:6px 12px">⏸ Dừng nước</span></div>`+
+   `<div data-k="desc" style="right:40px;top:690px;width:360px;text-align:right"><div style="font:italic 900 56px/1 var(--disp);color:var(--paper)">Mình là ai</div><div style="font:13px ui-monospace,monospace;color:var(--mist)">/portfolio/</div></div>`+
+   `<div class="prompts" data-k="prompts" style="right:40px;bottom:22px"><span>Chọn</span><span>Mở</span><span>Về</span></div>`;
+  place(box,f,fr,DW,DH,'dgrid'); frames.push({...fr,el:f,W:DW,H:DH,edge:EDGE_D(DW,.44,.33,DH)});
+}
+/* ---------- mobile ---------- */
+const M=[
+ {id:'m-journal',name:'JOURNAL',st:[['media',null,'Featured figure',110],['sel','MỚI NHẤT · 12 PHÚT','Featured post title',54],[null,null,'09 Nov · Window manager · 9 min',40],[null,null,'11 Nov · Niri/KDE isolation · 7 min',40],[null,'SERIES','Engineering walkthroughs · 3 bài',56]]},
+ {id:'m-post',name:'POST',st:[['media',null,'Opening figure',90],['sel','09 NOV · 9 PHÚT','Post title',54],[null,'TOC (thu gọn)','1 Probe  2 Rectangles  3 Edge cases',44],[null,'BODY ≤ 70ch','Paragraph, figure, quote, code, chart.',130],[null,'SERIES','← Trước · Sau →',44]]},
+ {id:'m-projects',name:'PROJECTS',st:[['sel','SHIPPED','MIZU-L2D',50],[null,'ACTIVE','KOTOBAFLOW',48],[null,'SHIPPED','RICEBOOT',48],[null,'ACTIVE','ATELIER6K',48],[null,'SHIPPED','MIZU-FETCH',48],['media',null,'Preview of the selected project',90]]},
+ {id:'m-portfolio',name:'PORTFOLIO',st:[[null,'ROLE','MINH THUAN · một câu vai trò',58],[null,'SPECS','Languages · Stack · Fields',74],['sel','HIGHLIGHT','→ Projects',50],[null,'NGOÀI GIỜ','Tiếng Nhật · bàn phím · nhạc',60],['sel',null,'Tải CV (PDF)',44]]},
+ {id:'m-lounge',name:'LOUNGE',st:[['sel','BỘ 1','NOCTURNE',48],[null,'BỘ 2','FOCUS',42],[null,'BỘ 3','RAIN',42],[null,null,'01 · Track name · 3:12',42],[null,null,'02 · Track name · 2:48',42],['sel','ĐANG PHÁT','▶ Nocturne 01:08 / 03:12',56]]},
+ {id:'m-archive',name:'ARCHIVE',st:[[null,'TÌM','Pagefind search…',44],[null,null,'#linux #typescript #flutter',40],['sel',null,'2026',44],[null,null,'16 Nov · Osu beatmap cache',40],[null,null,'15 Nov · Python Arch env',40]]},
+ {id:'m-contact',name:'CONTACT',st:[['sel','EMAIL','me@minhthuan.dev [sao chép]',56],[null,'GITHUB','AtelierMizumi [sao chép]',56],[null,'LINKEDIN','linkedin.com/in/… [sao chép]',56],[null,null,'Thường trả lời trong 1–2 ngày.',44]]}
+];
+function buildMobileInner(fr){
+  const box=mk('div','wrap'); const f=mk('div','fr'); f.style.width=MW+'px'; f.style.height=MH+'px'; f.dataset.id=fr.id; f.dataset.kind='mobile';
+  const slabSize=fitSize(fr.name,300,52);
+  let h=`<div class="white" style="clip-path:polygon(0 0,38% 0,24% 100%,0 100%)" data-k="white"></div>`+
+   `<div class="giant" data-k="giant" style="font-size:150px;left:-10px;top:300px">${fr.name}</div>`+
+   `<div class="slab" data-k="slab" style="left:14px;top:84px;font-size:${slabSize}px;padding:4px 26px 4px 16px">${fr.name}</div>`+
+   `<div class="hud" data-k="hud" style="right:12px;top:12px;font-size:11px;padding:4px 10px">20:14 · / ${fr.name}</div>`;
+  let y=180;
+  fr.st.forEach((s,i)=>{h+=`<div class="blk ${s[0]||''}" data-k="block${i}" style="left:22px;top:${y}px;width:350px;height:${s[3]}px;padding:7px 12px;font-size:13px">${s[1]?'<small>'+s[1]+'</small>':''}${s[2]}</div>`;y+=s[3]+8;});
+  h+=`<div class="stage" data-k="stage" style="left:288px;top:690px;width:86px;height:86px;font-size:9px">dock</div>`+
+     `<div class="prompts" data-k="prompts" style="left:14px;right:14px;bottom:14px;justify-content:flex-end;font-size:10px"><span>Chọn</span><span>Mở</span><span>Về</span></div>`;
+  f.innerHTML=h; place(box,f,fr,MW,MH,'mgrid'); frames.push({...fr,el:f,W:MW,H:MH,edge:EDGE_D(MW,.38,.24,MH)});
+}
+function buildMobileHome(){
+  const fr={id:'m-home',name:'HOME'};
+  const box=mk('div','wrap'); const f=mk('div','fr'); f.style.width=MW+'px'; f.style.height=MH+'px'; f.dataset.id=fr.id; f.dataset.kind='mobile-home';
+  const words=['JOURNAL','PROJECTS','PORTFOLIO','LOUNGE','ARCHIVE','CONTACT'], offs=[0,.9,.25,1.3,.55,1.6];
+  f.innerHTML=`<div class="white" style="clip-path:polygon(0 0,38% 0,24% 100%,0 100%)" data-k="white"></div>`+
+   `<div class="vname" data-k="name" style="left:6px;top:300px;font-size:64px">MINH THUAN</div>`+
+   `<div class="hud" data-k="hud" style="right:12px;top:12px;font-size:11px;padding:4px 10px">11/18 · 18:24</div>`+
+   `<div class="stage" data-k="stage" style="left:76px;top:60px;width:150px;height:170px;font-size:9px">poster (static on mobile)</div>`+
+   `<div data-k="menu" style="left:142px;top:250px;width:232px;height:400px"><div style="transform:rotate(-9deg);transform-origin:left top;position:relative">`+
+   words.map((w,i)=>`<div class="word ${i===2?'sel':''}" data-k="word${i}" style="font-size:${i===2?34*1.24:34}px;margin-left:${offs[i]*34}px;margin-top:6px;${i===2?'':'color:#8FF4FF'}">${w}</div>`).join('')+`</div></div>`+
+   `<div data-k="desc" style="right:16px;top:690px;width:200px;text-align:right"><div style="font:italic 900 30px/1 var(--disp)">Mình là ai</div><div style="font:10px ui-monospace,monospace;color:var(--mist)">/portfolio/</div></div>`+
+   `<div class="prompts" data-k="prompts" style="left:14px;right:14px;bottom:14px;justify-content:flex-end;font-size:10px"><span>Chọn</span><span>Mở</span><span>Về</span></div>`;
+  place(box,f,fr,MW,MH,'mgrid'); frames.push({...fr,el:f,W:MW,H:MH,edge:EDGE_D(MW,.38,.24,MH)});
+}
+/* ---------- helpers ---------- */
+function mk(tag,cls){const e=document.createElement(tag);e.className=cls;return e}
+function place(box,f,fr,W,H,gridId){
+  const cell=document.createElement('div'); const cap=mk('p','cap'); cap.innerHTML=`<b>${fr.name}</b> · ${fr.note||(W===MW?'mobile':'')}`;
+  box.style.aspectRatio=W+'/'+H; box.appendChild(f); cell.appendChild(cap); cell.appendChild(box); document.getElementById(gridId).appendChild(cell);
+  const fit=()=>{f.style.transform='scale('+(box.clientWidth/W)+')'}; fit(); new ResizeObserver(fit).observe(box);
+}
+buildDesktopHome(); D.forEach(buildDesktopInner); buildMobileHome(); M.forEach(buildMobileInner);
+
+/* ---------- overlap checks (run after fonts are ready) ---------- */
+function rect(frame,k){
+  const el=frame.el.querySelector(`[data-k="${k}"]`); if(!el) return null;
+  const fr=frame.el.getBoundingClientRect(), r=el.getBoundingClientRect(), s=fr.width/frame.W;
+  return {x:(r.left-fr.left)/s,y:(r.top-fr.top)/s,w:r.width/s,h:r.height/s};
+}
+const hit=(a,b,pad=0)=>a&&b&&a.x<b.x+b.w+pad&&b.x<a.x+a.w+pad&&a.y<b.y+b.h+pad&&b.y<a.y+a.h+pad;
+const inside=(a,x0,y0,x1,y1)=>a.x>=x0&&a.y>=y0&&a.x+a.w<=x1&&a.y+a.h<=y1;
+const results=[]; const check=(frame,name,ok,detail)=>results.push({frame:frame.id,name,ok:!!ok,detail:detail||''});
+async function runChecks(){
+  try{await document.fonts.load('italic 900 100px "Barlow Condensed"');}catch(e){}
+  await document.fonts.ready;
+  results.length=0;
+  const fontOk=document.fonts.check('italic 900 100px "Barlow Condensed"');
+  for(const fr of frames){
+    const K=(k)=>rect(fr,k);
+    const slab=K('slab'),stage=K('stage'),hud=K('hud'),prompts=K('prompts');
+    if(fr.id==='d-home'){
+      const name=K('name'),count=K('count'),util=K('utility'),menu=K('menu'),desc=K('desc');
+      check(fr,'vertical name does not touch the count box',!hit(name,count,4),JSON.stringify([name,count]));
+      check(fr,'vertical name does not touch the utility buttons',!hit(name,util,4));
+      check(fr,'vertical name fits the frame height',name.y>=0&&name.y+name.h<=fr.H-60,`bottom=${Math.round(name.y+name.h)}`);
+      const words=[0,1,2,3,4,5].map(i=>K('word'+i));
+      check(fr,'every menu word stays inside the menu zone',words.every(w=>inside(w,menu.x-4,menu.y-40,menu.x+menu.w+4,menu.y+menu.h+40)),JSON.stringify(words.map(w=>Math.round(w.x+w.w))));
+      check(fr,'menu does not touch the HUD or the description',!hit(menu,hud)&&!hit({x:menu.x,y:menu.y,w:menu.w,h:menu.h},desc),'');
+      check(fr,'menu clears the hero zone',!hit(stage,menu));
+      check(fr,'only the count box may overlap the hero zone (it sits above the character)',hit(stage,count)&&!hit(stage,util)&&!hit(stage,hud));
+      const hudR=hud, descR=desc; check(fr,'HUD, description and prompts do not collide',!hit(hudR,descR)&&!hit(descR,prompts));
+    } else if(fr.id==='m-home'){
+      const name=K('name'),menu=K('menu'),desc=K('desc');
+      check(fr,'vertical name column does not overlap the poster',!hit(name,stage,4),JSON.stringify([name,stage]));
+      const words=[0,1,2,3,4,5].map(i=>K('word'+i));
+      check(fr,'every menu word stays on the water side of the white layer',words.every(w=>w.x>fr.edge(w.y+w.h)+8),JSON.stringify(words.map(w=>[Math.round(w.x),Math.round(fr.edge(w.y+w.h))])));
+      check(fr,'every menu word fits inside the frame',words.every(w=>w.x+w.w<=fr.W-8),JSON.stringify(words.map(w=>Math.round(w.x+w.w))));
+      check(fr,'poster does not touch the menu',!hit(stage,menu));
+      check(fr,'description clears the menu and prompts',!hit(desc,prompts)&&desc.y>menu.y+menu.h-10,'');
     } else {
-      h+='<div class="mtitle" style="font-size:'+Math.min(56,Math.floor(150/(fr.n.length*0.6)))+'px">'+fr.n+'</div><div class="mhud">20:14 · / '+fr.n+'</div>';
-      let y=250;
-      fr.st.forEach(s=>{h+='<div class="mblk '+(s[0]||'')+'" style="top:'+y+'px;height:'+s[3]+'px">'+(s[1]?'<small>'+s[1]+'</small>':'')+s[2]+'</div>';y+=s[3]+8;});
-      h+='<div class="mstage" style="left:288px;top:690px;width:86px;height:86px">dock</div>';
+      const blocks=[];for(let i=0;i<20;i++){const b=K('block'+i);if(!b)break;blocks.push(b);}
+      check(fr,'title slab is readable and fits the frame',slab.x>=0&&slab.x+slab.w<=fr.W-8,`slab right=${Math.round(slab.x+slab.w)}`);
+      const blockTop=Math.min(...blocks.map(b=>b.y));
+      if(fr.el.dataset.kind==='desktop') check(fr,'title slab does not touch any content block',blocks.every(b=>!hit(slab,b,4)),`slabRight=${Math.round(slab.x+slab.w)}`);
+      else check(fr,'title slab sits above the content',slab.y+slab.h<=blockTop-4,`slabBottom=${Math.round(slab.y+slab.h)} contentTop=${Math.round(blockTop)}`);
+      check(fr,'no content block touches the character zone',blocks.every(b=>!hit(b,stage,2)),'');
+      check(fr,'title slab does not touch the character zone',!hit(slab,stage,2),JSON.stringify([slab,stage]));
+      const alphas=[...fr.el.querySelectorAll('.blk:not(.sel):not(.media)')].map(e=>{const m=getComputedStyle(e).backgroundColor.match(/rgba?\(([^)]+)\)/)[1].split(',').map(Number);return m.length>3?m[3]:1;});
+      check(fr,'content plates are opaque enough to keep white text readable over the white layer (alpha >= 0.9)',alphas.every(a=>a>=0.9),'min alpha='+Math.min(...alphas));
+      check(fr,'no content block touches the HUD or prompts',blocks.every(b=>!hit(b,hud)&&!hit(b,prompts)),'');
+      if(fr.el.dataset.kind==='desktop') check(fr,'content starts right of the white layer edge',blocks.every(b=>b.x>=fr.edge(b.y+b.h)+12),'');
+      check(fr,'no two content blocks overlap',blocks.every((a,i)=>blocks.every((b,j)=>i>=j||!hit(a,b))),'');
     }
-    h+='<div class="mprompts"><span>Chọn</span><span>Mở</span><span>Về</span></div>';
-    m.innerHTML=h;wrap.appendChild(m);box.appendChild(wrap);mg.appendChild(box);
-    const fit=()=>{m.style.transform='scale('+(wrap.clientWidth/390)+')'};fit();new ResizeObserver(fit).observe(wrap);
-  });
-})();
+  }
+  check({id:'all'},'Barlow Condensed italic 900 loaded',fontOk,'');
+  const bad=results.filter(r=>!r.ok);
+  document.getElementById('report').textContent='CHECKS '+(results.length-bad.length)+'/'+results.length+' passed\n'+(bad.length?bad.map(r=>'FAIL '+r.frame+' · '+r.name+' '+r.detail).join('\n'):'all passed');
+  document.title='CHECKS '+(results.length-bad.length)+'/'+results.length;
+}
+runChecks();
 </script>
 </body>
 </html>
