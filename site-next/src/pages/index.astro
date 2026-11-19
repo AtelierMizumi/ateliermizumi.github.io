@@ -9,6 +9,7 @@ const posts = (await getCollection('posts')).filter((p) => !p.data.draft).length
   <link slot="head" rel="preconnect" href="https://fonts.googleapis.com" />
   <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800;1,900&display=swap" />
   <div class="home" data-stage-zone="hero-left">
+    <canvas class="water" data-water aria-hidden="true"></canvas>
     <div class="home__name" aria-hidden="true">MINH THUAN</div>
     <div class="home__count"><b>{posts} bài</b><small>journal</small></div>
     <nav class="menu" aria-label="Menu chính" data-menu>
@@ -27,6 +28,8 @@ const posts = (await getCollection('posts')).filter((p) => !p.data.draft).length
         ))}
       </ol>
     </nav>
+    <div class="home__util"><button class="home__btn" type="button" data-water-pause aria-pressed="false"><i aria-hidden="true">⏸</i><span>Dừng nước</span></button><button class="home__btn" type="button" data-replay><i aria-hidden="true">⟳</i><span>Xem lại loading</span></button></div>
+    <div class="home__debug" data-debug hidden></div>
     <aside class="guide" aria-live="polite">
       <span class="guide__cmd" data-cmd></span>
       <span class="guide__q" data-q></span>
@@ -35,8 +38,10 @@ const posts = (await getCollection('posts')).filter((p) => !p.data.draft).length
   </div>
   <script>
     import { initMenu } from '../scripts/menu';
+    import { initHomeWater, destroyHomeWater } from '../scripts/home-water';
+    import { replayLoading } from '../scripts/loading';
     (window as any).__menuInit = initMenu;
-    document.addEventListener('astro:before-swap', () => (window as any).__menu?.destroy());
-    document.addEventListener('astro:page-load', initMenu);   // ClientRouter fires this on the first load too: one init per page view
+    document.addEventListener('astro:before-swap', () => { (window as any).__menu?.destroy(); destroyHomeWater(); });
+    document.addEventListener('astro:page-load', () => { initMenu(); initHomeWater(); document.querySelector('[data-replay]')?.addEventListener('click', replayLoading); });   // ClientRouter fires this on the first load too: one init per page view
   </script>
 </Base>

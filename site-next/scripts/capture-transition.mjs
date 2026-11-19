@@ -7,7 +7,7 @@ const [out, mode, W = '960', H = '540'] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const srv = spawn('python3', ['-m', 'http.server', '4426', '--bind', '127.0.0.1', '-d', 'dist'], { stdio: 'ignore' });
 await new Promise((r) => setTimeout(r, 800));
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome-stable', args: ['--disable-gpu'] });
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome-stable', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: +W, height: +H } });
 await page.goto('http://127.0.0.1:4426/', { waitUntil: 'load' });
 await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(500);

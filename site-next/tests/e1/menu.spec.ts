@@ -6,7 +6,7 @@ const selectedCount = (p: Page) => p.locator('.menu__item[data-selected]').count
 async function open(p: Page) { await p.goto('/'); await p.evaluate(() => document.fonts.ready); await p.waitForFunction(() => (window as any).__menu); }
 
 // Real controllers on the developer's machine (and Steam's virtual pads) would press buttons during a run: every test starts with no gamepads.
-test.beforeEach(async ({ page }) => { await page.addInitScript(() => { navigator.getGamepads = () => []; }); });
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => { navigator.getGamepads = () => []; (window as any).__skipLoading = true; }); });
 
 test('keyboard: arrows, w/s, j/k, Home/End and digits move the selection; exactly one item is selected', async ({ page }) => {
   await open(page);
@@ -68,7 +68,7 @@ test('re-initialising three times (as a ClientRouter swap would) does not stack 
 
 test('touch: first tap selects, second tap opens', async ({ browser }) => {
   const ctx = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 }, baseURL: 'http://127.0.0.1:4430' });
-  const page = await ctx.newPage(); await page.addInitScript(() => { navigator.getGamepads = () => []; }); await open(page);
+  const page = await ctx.newPage(); await page.addInitScript(() => { navigator.getGamepads = () => []; (window as any).__skipLoading = true; }); await open(page);
   const archive = page.locator('.menu__item').nth(4);
   await archive.tap();
   expect(await cur(page)).toBe(4); expect(new URL(page.url()).pathname).toBe('/');

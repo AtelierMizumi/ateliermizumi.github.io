@@ -5,6 +5,11 @@ html,body{margin:0;height:100%;background:#030A2A}
 main{max-width:none!important;padding:0!important;margin:0!important}
 .home{position:fixed;inset:0;overflow:hidden;font-family:'Barlow Condensed',Impact,sans-serif;
   background:linear-gradient(180deg,#1A8CFF 0%,#0B4DE0 22%,#0A2BB0 55%,#061A6E 80%,#030A2A 100%)}
+.water{position:absolute;inset:0;width:100%;height:100%;display:block}
+.home__util{position:absolute;left:11vw;bottom:2.6vh;display:flex;gap:10px}
+.home__btn{display:inline-flex;align-items:center;gap:8px;background:rgba(3,10,42,.72);color:#CFE4FF;border:1px solid rgba(98,230,255,.35);padding:6px 12px;font:13px ui-monospace,monospace;cursor:pointer}
+.home__btn i{font-style:normal}
+.home__debug{position:absolute;left:11vw;bottom:8vh;font:12px ui-monospace,monospace;color:#CFE4FF;background:rgba(3,10,42,.72);padding:4px 8px}
 .home__name{position:absolute;left:-.04em;top:50%;font:italic 900 22vh/1 'Barlow Condensed',Impact,sans-serif;color:var(--ink);text-transform:uppercase;
   writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg);white-space:nowrap;letter-spacing:-.03em;pointer-events:none}
 .home__count{position:absolute;left:2vw;top:2.4vh;background:#F7FBFF;color:var(--ink);border:2px solid var(--ink);padding:.5vh 1.2vw;display:flex;flex-direction:column;line-height:1}

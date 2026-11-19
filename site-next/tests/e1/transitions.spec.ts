@@ -12,7 +12,7 @@ const inside = (poly: string, x: number, y: number) => {
 };
 
 // Real controllers on the developer's machine (and Steam's virtual pads) would press buttons during a run: every test starts with no gamepads.
-test.beforeEach(async ({ page }) => { await page.addInitScript(() => { navigator.getGamepads = () => []; }); });
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => { navigator.getGamepads = () => []; (window as any).__skipLoading = true; }); });
 
 test('forward: a water blob (not a circle) reveals the new page, covering the whole viewport at the end', async ({ page }) => {
   await open(page); await page.keyboard.press('Enter');
