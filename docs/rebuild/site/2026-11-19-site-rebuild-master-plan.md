@@ -55,30 +55,30 @@ The user accepted the proposals without judging each in the abstract ("I don't k
 | Q5 | Cutover when: 14 posts, feed, sitemap, tags, Portfolio, home menu. Projects and Lounge may follow. |
 | Q6 | Menu (6): JOURNAL, PROJECTS, PORTFOLIO, LOUNGE, ARCHIVE, CONTACT. Tags are filters. About merges into Portfolio. |
 | Q7 | Portfolio = one specs sheet (role, stack, 3-4 highlights, CV). Projects = case studies. |
-| Q8 | Big menu on home only; inner pages use a compact HUD (clock, breadcrumb, mini player), Esc/Back returns. |
+| Q8 | **Revised 2026-11-19:** the P3R menu opens as an overlay on top of the current page (the page behind becomes the gradient-mapped water). Esc or a Menu button opens it; Back closes it. Accepted by the user. |
 | Q9 | UI Vietnamese, section names English, per-post `lang`. |
 | Q10 | **Revised 2026-11-19:** the clock loading screen plays on **every full page load** (consistency), never on client-side navigations (those use the ≤ 400 ms slash). Decided 2026-11-19: full length (about 3.5 s, skippable) on `/`, short (about 1 s, content already in the DOM beneath it, skippable) on other routes. |
-| Q11 | Reading page: single column ≤ 70ch, sticky TOC, fixed visual components (figure, quote, callout, chart); character docks small and never covers text. Design-formula rule 10 changes from "0 KB 3D" to "calm". |
+| Q11 | **Revised 2026-11-19 (experience first):** reading page keeps a readable text plate (single column ≤ 70ch, sticky TOC, fixed components), but the whole page frame (tilted title, water, cursor, section colour, drifting particles) carries the P3R language. Design-formula rule 10 changes from "0 KB 3D" to "readable body, P3R frame". |
 | Q12 | Port 14 posts as Markdown; new posts MDX with only the Q11 components. |
-| Q13 | Keep `_drafts/`, `docs/editorial/`, publication plan; map to a `draft` flag; keep `future: true`. |
+| Q13 | Keep `_drafts/`, `docs/editorial/`, publication plan; keep `future: true`. **Deviation found in S1:** `editorial_status` is metadata only and never gates publishing, because the `draft-review` post (window manager) is live on Chirpy today. Only an explicit `draft: true` hides a post. Needs the user's OK. |
 | Q14 | Drop categories; keep tags + optional `series`. |
 | Q15 | RSS, reading time, copy-code, related posts, Pagefind. No comments, no view counts. |
 | Q16 | Project template: problem → approach → result → measures → links, one 16:9 media. |
 | Q17 | **Personal, attractive projects only; no school assignments.** Proposed first six (user may swap): `mizu-l2d`, `KotobaFlow`, `RiceBoot`, `Atelier6K` keypad, `mizu-fetch`, `miraigo`. |
 | Q18 | Hand-written MDX collection; stars/commit date at build time only. |
-| Q19 | Selecting a project swaps a short looped preview and nudges water light; no per-project 3D. |
+| Q19 | **Revised 2026-11-19:** selecting a project changes its own frame and representative colour (like the party portraits in the P3R menu) plus a short looped preview; no per-project 3D. |
 | Q20 | CV PDF download (file supplied by the user); no buzzword timeline; contact from site config. |
 | Q21 | Self-hosted tracks the user has rights to + curated external links. **Open:** which tracks exist. |
 | Q22 | One persisted `<audio>`, mini player in HUD, off by default. |
 | Q23 | `AnalyserNode` drives light bubbles; character may take a listening pose; off under reduced motion. |
 | Q24 | v1 Lounge = music only; leave slots. |
-| Q25 | UI sounds later, off by default. |
-| Q26 | One shared water shader; per-section tint/camera/depth; per-section art later. |
-| Q27 | Character on every page, sized per page type (home hero / mid on Projects, Lounge, Portfolio / small dock on articles, Archive, Contact). Loads after LCP. |
+| Q25 | **Revised 2026-11-19:** UI sounds (tick, bloop, thud, loading ticks, bubble pops) are part of the core experience (slice E6), synthesised with Web Audio, off by default, each with a visual twin. |
+| Q26 | **Revised 2026-11-19:** each menu section has its own scene recipe (background, props and particles drawn by us, framing, representative colour, sound cue), not just a tint. See `2026-11-19-roadmap-for-approval.md` section B. |
+| Q27 | Character on every page, sized per page type (home hero / mid on Projects, Lounge, Portfolio / small dock on reading pages), loaded after LCP. Reading pages keep the P3R frame (see Q11). |
 | Q28 | Site fully usable without the character; <760 px and low-power/reduced-motion get a small static poster; 5-person phone test before cutover (≥ 4/5 find a post in 5 s). |
 | Q29 | Global stage; each route declares a zone (`data-stage-zone`); events `menu:select/confirm/back`, `hero:ready`, new `page:enter {type}`; placeholders until the character exists. |
 | Q30 | Vendor `atelier-ds/dist` into the repo with a sync script; reuse `home-motion.html` as the home base. |
-| Q31 | Character identity is undecided; first an original abstract character with clear rights. Never Atlus/Azur Lane. Not blocking. |
+| Q31 | Character identity is undecided; first an original abstract character with clear rights. Never Atlus/Azur Lane. Not blocking. **Updated 2026-11-19:** the author rigs and animates the character by hand; Claude delivers the menu to `2026-11-19-menu-output-standard.md` plus a socket (events, zones, material contract, proxy mannequin, tuning panel). |
 
 ## Target to reach (S2 acceptance), from the user's reference screenshot (2026-11-19)
 
@@ -110,7 +110,7 @@ The state we reached before the rebuild: the home hero of the private prototype 
 | S0 | Spike: persisted canvas + audio across 5 routes, measured | below |
 | S1 | Scaffold, `atelier-ds` vendor, content port of 14 posts with URL contract | below |
 | S1.5 | **Visual gate (open design branch, not yet grilled):** wireframes per section at 1440 and 390. Each gives the section's one job, its signature moment, its stage zone, and the transition out of the menu. Review with the user before S2. Method: design formula §13, Figma file `unBLMMIUw8vyLkGQ5ToYHR`. **Drafted 2026-11-19:** structure in `2026-11-19-section-structure.md`, desktop wireframes in `../prototypes/section-wireframes.html` (headless Chrome render checked; mobile 390 not drawn yet). Finding: long labels (PORTFOLIO, PROJECTS) still graze the content edge at 1440 even after scaling the title by length, so the title needs a width clamp tied to the white layer. | own plan |
-| S2 | Home: menu, clock intro (first visit), water, stage with placeholder zones. Includes a check that the new labels (PORTFOLIO, LOUNGE) fit the menu zone at 1440 and 390 with the cascade offsets (0, .9, .25, 1.3, .55, 1.6 em). | own plan |
+| S2 (superseded by E1-E5 in the experience roadmap) | Home: menu, clock intro (first visit), water, stage with placeholder zones. Includes a check that the new labels (PORTFOLIO, LOUNGE) fit the menu zone at 1440 and 390 with the cascade offsets (0, .9, .25, 1.3, .55, 1.6 em). | own plan |
 | S3 | Reading pages, Archive/Tags, RSS, Pagefind, character dock placeholder | own plan |
 | S4 | Projects + Portfolio (+CV) | own plan |
 | S5 | Lounge: player, visualizer, listening pose slot | own plan |
@@ -119,6 +119,12 @@ The state we reached before the rebuild: the home hero of the private prototype 
 ## S0 result (2026-11-19, `evidence/2026-11-19-spike.md`)
 
 Gate passed: 10/10 tests (also confirmed in real Chrome on a real GPU), 40 navigations with no context leak in both `persist` and `recreate`, the persisted canvas verified as the same element, a negative control observed RED, audio persisted, intro fixed to once per session, and 19 KB JS before `load` on an article with or without the stage. Ran on Astro 7.4.13 and three 0.187 (`astro preview --outDir` unsupported; use a static server). **Decision: `persist` primary, `recreate` fallback.** Compatibility note for S2: the hero prototype is pinned to three 0.180 and three-vrm 3.5.5; verify three-vrm against the chosen three version before the port. Limits: software GL, torus-knot stand-in, no Lighthouse or real-device numbers.
+
+## S1 result (2026-11-19, `site-next/`, uncommitted until the user approves)
+
+18/18 tests (`npm test`, also under `TZ=UTC`, from a fresh state with the generated paths deleted): `sync-ds` (refuses a dirty source), post port (14 posts under Chirpy slugs, `{: .prompt-x }` kept as `<!-- prompt: x -->`, 6 images), `isPublished` (a future-dated post stays published), dates in `Asia/Ho_Chi_Minh`, and the URL contract on the built `dist/`: 14 posts, Atom feed, `/sitemap.xml`, tags, `/about/`, `/categories/*` redirects, `CNAME`, images. Decisions: content under `site-next/src/content` is **generated** from `_posts/` and `_tabs/` by `prebuild` and gitignored, so `_posts/` stays the single source until cutover, when the source flips into `site-next/`; the lockfile is tracked (`!site-next/package-lock.json`); the feed is **Atom with `<id>` = post URL and 5 entries**, matching the live jekyll-feed so readers do not see old posts as new. Known limits: the archive ignores `?c=` (S3), callouts are still a comment marker (S3), no `astro check` type-check yet, and `astro build` does not type-check the `.ts`.
+
+Cutover checklist additions (S6): compare the new `/feed.xml` against the live one entry by entry (ids, `published`); confirm the `/sitemap.xml` URL set equals the live one; run the 5-person phone test.
 
 ## S0 tasks: spike (throwaway code in `site-next/spike/`, results recorded in `docs/rebuild/evidence/`)
 

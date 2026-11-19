@@ -6,7 +6,7 @@ Everything for the Midnight Atelier rebuild. Open `~/Projects/atelier.code-works
 
 | Folder | What | Start with |
 |---|---|---|
-| `site/` | Site plan, design and structure | `site/2026-11-19-site-rebuild-master-plan.md`, then `site/2026-11-19-section-structure.md` |
+| `site/` | Site plan, design and structure. **Start with `site/2026-11-19-experience-north-star.md` (the goal: a Persona 3 Reload-style menu experience)**, then `site/2026-11-19-site-rebuild-master-plan.md`, then `site/2026-11-19-section-structure.md` |
 | `hero/` | Character and render research, plans, ledgers | `hero/2026-11-19-hero-overlay-later-plan.md` (the stage contract) |
 | `prototypes/` | `home-motion.html` (home menu), `section-wireframes.html` (6 sections + post) | open in a browser |
 | `inherited/` | Copies of earlier work from outside this repo (reference only, nothing private) | `README.md` inside |

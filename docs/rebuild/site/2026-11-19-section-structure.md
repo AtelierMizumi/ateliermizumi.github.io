@@ -10,6 +10,8 @@ Status: accepted by the user on 2026-11-19 as proposed, provisional until the wi
 - **Extra pages (X4):** `/404` (water scene, character "lost") and `/colophon/` (font OFL notices, asset credits, licences, tools). Not in the menu.
 - **Footer (X5):** none on home. Content pages: a very small footer with RSS, GitHub, Colophon, year.
 
+> **Experience first (2026-11-19):** every section below is rendered inside its own scene recipe (see `2026-11-19-roadmap-for-approval.md` section B). The structure here describes the content; the scene, motion and transitions come from the experience roadmap.
+
 ## Route map
 
 | Route | Page type (atelier-ds §7) | Stage zone | Notes |
