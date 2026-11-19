@@ -1,0 +1,28 @@
+---
+// A stand-in destination screen: only its background shape and giant word, so the E5 transition has something real to reveal.
+// The real content of each section comes in slice E7.
+import '../styles/scenes.css';
+interface Props { kind: 'journal' | 'projects' | 'portfolio' | 'lounge' | 'archive' | 'contact'; label: string; question: string }
+const { kind, label, question } = Astro.props;
+---
+<section class={`scene scene--${kind}`} data-scene={kind}>
+  <div class="scene__shape scene__shape--a" aria-hidden="true"></div>
+  <div class="scene__shape scene__shape--b" aria-hidden="true"></div>
+  <div class="scene__shape scene__shape--c" aria-hidden="true"></div>
+  <div class="scene__giant" aria-hidden="true">{label}</div>
+  <h1 class="scene__slab">{label}</h1>
+  <div class="scene__body"><slot /></div>
+  <aside class="scene__guide"><span class="scene__q">{question}</span>
+    <button class="scene__back" type="button" data-back><i aria-hidden="true">↶</i><b>Về</b></button></aside>
+</section>
+<script>
+  import { navigate } from 'astro:transitions/client';
+  const go = () => navigate('/');
+  const bind = () => {
+    document.querySelector('[data-back]')?.addEventListener('click', go);
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); go(); } };
+    addEventListener('keydown', onKey);
+    document.addEventListener('astro:before-swap', () => removeEventListener('keydown', onKey), { once: true });
+  };
+  bind(); document.addEventListener('astro:page-load', () => {}, { once: true });
+</script>

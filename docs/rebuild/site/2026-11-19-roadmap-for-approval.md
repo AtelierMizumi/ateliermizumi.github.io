@@ -167,11 +167,11 @@ Spike chứng minh stage và audio sống qua điều hướng; S1 đã dựng k
 | Lát | Kết quả (điền sau) | Bằng chứng | Ngày |
 |---|---|---|---|
 | E0 Bố cục và biên đạo | Làm lần 1 (wireframe tĩnh, 119/119 kiểm tra) bị bạn bác vì coi lớp trắng là cố định. **Làm lại hai lần:** lần 2 theo frame bạn chụp: vào sâu hơn bằng blot nước đặc với màn đích đã render sẵn bên trong, quay về bằng hai giọt tròn, mảng quét từ ngoài khung (≤ 3 cạnh), chữ cong bám viền; 53 kiểm tra, mỗi quy tắc mới đã được kiểm chứng âm; kích thước vùng nhân vật đã đo lại từ game (`hero/2026-11-19-p3r-character-space.md`) (`prototypes/motion-storyboard.html`, `hero/2026-11-19-p3r-shape-choreography.md` mục 6). Từ lần 1 còn dùng: số đo chữ, công thức khớp chữ, kiểu hàng chọn | `prototypes/motion-storyboard.html`, `prototypes/run-checks.sh` | 2026-11-19 |
-| E1 Cảm giác của menu | | | |
+| E1 Cảm giác của menu | **Phần A (cơ chế chọn) xong, chờ bạn duyệt:** phân tích 30 fps rồi dựng trên trang thật (con trỏ không trượt mà mảng mọc tại mục mới, chữ đỏ trong mảng và đen ngoài mảng, hàng xóm bị đẩy, nhịp hồng đập); đặt cạnh chuỗi game; 10 test ràng buộc. Chưa làm: nước, chữ gợn, âm thanh, mobile đầy đủ | `site/2026-11-19-e1-selection-analysis.md`, `site-next/` (chưa commit) | 2026-11-19 |
 | E2 Thế giới nước | | | |
 | E3 Mở màn | | | |
 | E4 Sáu cảnh | | | |
-| E5 Chuyển cảnh | | | |
+| E5 Chuyển cảnh | **Làm sớm theo yêu cầu:** blot nước đặc khi vào sâu (màn đích đã render sẵn bên trong), hai giọt khi về, chạy trên trang thật bằng View Transitions; 6 test E5, kiểm chứng âm; còn thiếu mảng quét đổi màn con và menu mở đè lên trang | `site/2026-11-20-e5-transitions.md`, `site-next/` (chưa commit) | 2026-11-20 |
 | E6 Âm thanh | | | |
 | E7 Khung P3R cho nội dung | | | |
 | E8 Nhân vật, mobile, truy cập | | | |

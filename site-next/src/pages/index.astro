@@ -1,10 +1,42 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { publishedPosts } from '../lib/posts';
-const posts = await publishedPosts();
+import { MENU, CYANS, redClip, wedgeClip, wedgeBox } from '../data/menu';
+import '../styles/home.css';
+const posts = (await getCollection('posts')).filter((p) => !p.data.draft).length;
 ---
-<Base title="Atelier Mizumi">
-  <h1>Atelier Mizumi</h1>
-  <p>Placeholder home (the real home is slice S2).</p>
-  <ul>{posts.map((p) => <li><a href={`/posts/${p.id}/`}>{p.data.title}</a></li>)}</ul>
+<Base title="Atelier Mizumi" lang="vi">
+  <link slot="head" rel="preconnect" href="https://fonts.googleapis.com" />
+  <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800;1,900&display=swap" />
+  <div class="home" data-stage-zone="hero-left">
+    <div class="home__name" aria-hidden="true">MINH THUAN</div>
+    <div class="home__count"><b>{posts} bài</b><small>journal</small></div>
+    <nav class="menu" aria-label="Menu chính" data-menu>
+      <ol class="menu__list">
+        {MENU.map((m, i) => (
+          <li class="menu__li" style={`--off:${m.off};--z:${i + 1}`}>
+            <a class="menu__item" href={m.href ?? '#'} data-index={i} data-soon={m.href ? undefined : ''}
+               data-command={m.command} data-question={m.question} data-note={m.tempNote ?? ''} data-w={m.w}
+               style={`--w:${m.w};--rot:${m.rot}deg;--tint:${CYANS[i % 3]};--clip:${redClip(m.w)};--wedge:${wedgeClip(m.w)};--wl:${wedgeBox(m.w).left}em;--wt:${wedgeBox(m.w).top}em;--ww:${wedgeBox(m.w).width}em;--wh:${wedgeBox(m.w).height}em`}>
+              <span class="menu__wedge menu__wedge--pink" aria-hidden="true"></span>
+              <span class="menu__wedge menu__wedge--white" aria-hidden="true"></span>
+              <span class="menu__text">{m.label}</span>
+              <span class="menu__red" aria-hidden="true">{m.label}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <aside class="guide" aria-live="polite">
+      <span class="guide__cmd" data-cmd></span>
+      <span class="guide__q" data-q></span>
+      <div class="ds-prompts guide__prompts" data-prompts></div>
+    </aside>
+  </div>
+  <script>
+    import { initMenu } from '../scripts/menu';
+    (window as any).__menuInit = initMenu;
+    document.addEventListener('astro:before-swap', () => (window as any).__menu?.destroy());
+    document.addEventListener('astro:page-load', initMenu);   // ClientRouter fires this on the first load too: one init per page view
+  </script>
 </Base>

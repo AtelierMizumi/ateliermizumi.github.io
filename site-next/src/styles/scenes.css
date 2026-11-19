@@ -1,0 +1,35 @@
+.scene{position:fixed;inset:0;overflow:hidden;font-family:'Barlow Condensed',Impact,sans-serif;color:#F7FBFF;background:#0A2BB0}
+.scene__shape{position:absolute;pointer-events:none}
+.scene__giant{position:absolute;left:-2vw;bottom:-6vh;font:italic 900 30vh/.8 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;color:rgba(207,228,255,.14);white-space:nowrap;letter-spacing:-.02em;rotate:-9deg;transform-origin:left bottom}
+.scene__slab{position:absolute;left:3vw;top:4vh;margin:0;background:#05060F;color:#F7FBFF;font:italic 900 clamp(28px,7vh,64px)/1 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;padding:.08em .7em .08em .35em;clip-path:polygon(0 0,100% 0,94% 100%,0 100%);box-shadow:-.15em 0 0 #FF7AD0}
+.scene__body{position:absolute;left:3vw;top:20vh;width:min(38vw,520px);display:flex;flex-direction:column;gap:1.2vh}
+.scene__body :where(ul,ol,p,h2,h3){margin:0}
+.scene__guide{position:absolute;right:3vw;bottom:3vh;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.scene__q{font:italic 900 clamp(22px,5.2vh,40px)/1 'Barlow Condensed',Impact,sans-serif}
+.scene__back{display:inline-flex;align-items:center;gap:8px;background:none;border:0;color:#CFE4FF;font:13px ui-monospace,monospace;cursor:pointer}
+.scene__back i{width:26px;height:26px;border-radius:50%;background:#F7FBFF;color:#05060F;display:grid;place-items:center;font-style:normal;box-shadow:2px 2px 0 #061A6E}
+/* journal: navy room (Item): faint ghost, list panel */
+.scene--journal{background:#0A2BB0}
+.scene--journal .scene__shape--a{left:3vw;top:16vh;width:58vw;height:68vh;background:rgba(6,26,110,.9)}
+/* projects: gray plane, white band, two black stripes (Stats detail) */
+.scene--projects .scene__shape--a{right:0;top:0;width:52vw;height:100vh;background:#C5CFE3;clip-path:polygon(35% 0,100% 0,100% 100%,0 100%)}
+.scene--projects .scene__shape--b{left:-1vw;top:20vh;width:102vw;height:38vh;background:#F7FBFF;clip-path:polygon(0 18%,100% 0,100% 62%,0 100%)}
+.scene--projects .scene__shape--c{left:-1vw;top:58vh;width:102vw;height:6vh;background:#05060F;clip-path:polygon(0 0,100% 0,100% 40%,0 100%);box-shadow:0 2.4vh 0 -1px #05060F}
+/* portfolio: big white circle behind where the character stands (Stats list) */
+.scene--portfolio .scene__shape--a{left:46vw;top:-6vh;width:76vh;height:76vh;border-radius:50%;background:#F7FBFF;transform:scale(1.28);transform-origin:center}
+/* lounge: dark room, white band along the floor, giant word across it (Config) */
+.scene--lounge{background:#061A6E}
+.scene--lounge .scene__shape--a{left:-1vw;bottom:-1vh;width:102vw;height:22vh;background:#F7FBFF}
+.scene--lounge .scene__shape--b{right:8vw;top:16vh;width:34vw;height:34vw;border-radius:50%;background:rgba(98,230,255,.18)}
+.scene--lounge .scene__giant{color:#B7C0D4;bottom:-3vh;rotate:0deg}
+/* archive: white room with a huge navy disc (System / Calendar) */
+.scene--archive{background:#F7FBFF;color:#05060F}
+.scene--archive .scene__shape--a{left:36vw;top:-6vh;width:74vh;height:74vh;border-radius:50%;background:#0A2BB0;transform:scale(1.3);transform-origin:center}
+.scene--archive .scene__giant{color:rgba(5,6,15,.12)}
+.scene--archive .scene__guide,.scene--archive .scene__q{color:#05060F}
+.scene--archive .scene__body{overflow:auto;max-height:70vh;color:#05060F;font:15px/1.4 system-ui,sans-serif}
+.scene--archive .scene__body a{color:#0A2BB0}
+.scene--archive .scene__back{color:#05060F}
+/* contact: tall diagonal slab behind the character (Social Link) */
+.scene--contact{background:#0B4DE0}
+.scene--contact .scene__shape--a{right:-1vw;top:-1vh;width:60vw;height:102vh;background:#E9EEF8;clip-path:polygon(60% 0,100% 0,100% 100%,0 100%)}
