@@ -37,3 +37,8 @@ site-next/**/test-results
 site-next/**/playwright-report
 site-next/**/.astro
 site-next/**/public/tone.wav
+# site-next: content is generated from _posts/ and _tabs/ until cutover (single source of truth)
+site-next/src/content/posts/
+site-next/src/content/pages/about.md
+site-next/public/assets/img/posts/
+!site-next/package-lock.json

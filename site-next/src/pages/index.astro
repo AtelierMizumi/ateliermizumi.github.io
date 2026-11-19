@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import { publishedPosts } from '../lib/posts';
+const posts = await publishedPosts();
+---
+<Base title="Atelier Mizumi">
+  <h1>Atelier Mizumi</h1>
+  <p>Placeholder home (the real home is slice S2).</p>
+  <ul>{posts.map((p) => <li><a href={`/posts/${p.id}/`}>{p.data.title}</a></li>)}</ul>
+</Base>
