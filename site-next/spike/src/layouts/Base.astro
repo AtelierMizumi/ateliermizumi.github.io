@@ -1,0 +1,69 @@
+---
+import { ClientRouter } from 'astro:transitions';
+const { title } = Astro.props;
+const routes = ['/', '/projects/', '/lounge/', '/posts/a/', '/archives/'];
+const mode = import.meta.env.PUBLIC_STAGE_MODE ?? 'persist';
+---
+<!doctype html>
+<html lang="vi" data-stage-mode={mode}>
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{title}</title>
+  <ClientRouter />
+  <style is:global>
+    body { margin: 0; background: #030A2A; color: #F7FBFF; font: 16px/1.5 system-ui; }
+    nav { display: flex; gap: 12px; padding: 12px; } nav a { color: #62E6FF; }
+    .intro { padding: 12px; animation: intro 1s ease-out both; } html[data-intro-played] .intro { animation: none; } @keyframes intro { from { opacity: 0 } to { opacity: 1 } }
+    #stage-host { position: fixed; right: 12px; bottom: 12px; width: 240px; height: 160px; }
+  </style>
+  <script is:inline>
+    // intro plays once per session: mark before first paint
+    try {
+      if (sessionStorage.getItem('introPlayed')) document.documentElement.dataset.introPlayed = '1';
+    } catch {}
+  </script>
+</head>
+<body>
+  <nav>{routes.map((r) => <a href={r} data-route={r}>{r}</a>)}</nav>
+  {mode === 'recreate'
+    ? <div id="stage-host" data-mode={mode}></div>
+    : <div id="stage-host" transition:persist="stage" data-mode={mode}></div>}
+  <audio transition:persist="audio" src="/tone.wav" loop preload="auto"></audio>
+  <button id="play" type="button">play</button><button id="pause" type="button">pause</button>
+  <slot />
+  <script>
+    import type { Stage } from '../stage/stage';
+    const mode = document.documentElement.dataset.stageMode;
+    const audio = () => document.querySelector('audio') as HTMLAudioElement;
+    const wire = () => {
+      document.getElementById('play')!.onclick = () => audio().play();
+      document.getElementById('pause')!.onclick = () => audio().pause();
+    };
+    let loader: Promise<typeof import('../stage/stage')> | null = null;
+    const mount = async () => {
+      if (mode === 'none') return;
+      loader ??= import('../stage/stage');
+      const { Stage } = await loader;
+      if (mode === 'recreate' || !window.__stage) {
+        const host = document.getElementById('stage-host')!;
+        window.__stage = new Stage(host);
+      }
+    };
+    document.addEventListener('astro:page-load', () => {
+      wire();
+      // lazy: only after the window load event + idle, so article LCP never waits for three.js
+      const go = () => ((window as any).requestIdleCallback ?? setTimeout)(mount);
+      if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+    });
+    const markIntro = () => { try { if (sessionStorage.getItem('introPlayed')) document.documentElement.dataset.introPlayed = '1'; } catch {} };
+    document.addEventListener('animationend', (e) => {
+      if ((e as AnimationEvent).animationName !== 'intro') return;
+      try { sessionStorage.setItem('introPlayed', '1'); } catch {}
+      document.documentElement.dataset.introPlayed = '1';
+    });
+    document.addEventListener('astro:after-swap', markIntro);
+    document.addEventListener('astro:before-swap', () => {
+      if (mode === 'recreate' && window.__stage) { window.__stage.dispose(); window.__stage = undefined; }
+    });
+  </script>
+</body></html>

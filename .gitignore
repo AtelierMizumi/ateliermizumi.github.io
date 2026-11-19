@@ -31,3 +31,9 @@ docs/rebuild/**/*.wav
 docs/rebuild/**/frames/
 site-next/node_modules
 site-next/dist
+site-next/**/node_modules
+site-next/**/dist*
+site-next/**/test-results
+site-next/**/playwright-report
+site-next/**/.astro
+site-next/**/public/tone.wav

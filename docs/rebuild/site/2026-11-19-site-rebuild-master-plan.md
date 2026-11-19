@@ -103,6 +103,10 @@ The user accepted the proposals without judging each in the abstract ("I don't k
 | S5 | Lounge: player, visualizer, listening pose slot | own plan |
 | S6 | Cutover to Workers, redirects, 5-person phone test, Lighthouse evidence | own plan |
 
+## S0 result (2026-11-19, `evidence/2026-11-19-spike.md`)
+
+Gate passed: 10/10 tests (also confirmed in real Chrome on a real GPU), 40 navigations with no context leak in both `persist` and `recreate`, the persisted canvas verified as the same element, a negative control observed RED, audio persisted, intro fixed to once per session, and 19 KB JS before `load` on an article with or without the stage. Ran on Astro 7.4.13 and three 0.187 (`astro preview --outDir` unsupported; use a static server). **Decision: `persist` primary, `recreate` fallback.** Compatibility note for S2: the hero prototype is pinned to three 0.180 and three-vrm 3.5.5; verify three-vrm against the chosen three version before the port. Limits: software GL, torus-knot stand-in, no Lighthouse or real-device numbers.
+
 ## S0 tasks: spike (throwaway code in `site-next/spike/`, results recorded in `docs/rebuild/evidence/`)
 
 ### Task 0.1: Persist test harness

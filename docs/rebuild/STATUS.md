@@ -7,8 +7,8 @@ Last updated: 2026-11-19. Update at the end of every slice and paste the output 
 | Slice | State |
 |---|---|
 | Grill (31 questions + section structure) | done, accepted provisionally by the user |
-| Workspace consolidation, phases 0-3 | done except committing the docs (see below) |
-| S0 spike (persisted canvas + audio) | not started |
+| Workspace consolidation, phases 0-3 | done; docs committed on `rebuild/midnight-atelier` (`e2677c6`) |
+| S0 spike (persisted canvas + audio) | done: 10/10 tests pass, also confirmed in real Chrome, see `evidence/2026-11-19-spike.md`; code in `site-next/spike/` (uncommitted) |
 | S1 scaffold, `atelier-ds` vendor, 14-post port | not started |
 | S1.5 visual gate | desktop wireframes drafted (`prototypes/section-wireframes.html`); mobile 390 not drawn |
 | S2 to S6 | not started |
@@ -19,13 +19,13 @@ Last updated: 2026-11-19. Update at the end of every slice and paste the output 
 - Tracks with clear rights for Lounge (Q21).
 - CV PDF (Q20).
 - Confirm the six featured projects (Q17).
-- Whether to commit `docs/rebuild/` and on which branch (suggested `rebuild/midnight-atelier` from `master`).
+- Whether to commit the spike code and evidence (`site-next/spike/`, `evidence/2026-11-19-spike.md`).
 
 ## Repo state (2026-11-19, from `rebuild-status.sh`)
 
 | Folder | Branch | Dirty | Ahead/behind |
 |---|---|---|---|
-| Apps/ateliermizumi.github.io | editorial/walkthrough-three-posts | 7 (editorial files + `docs/rebuild/`) | 0/0 |
+| Apps/ateliermizumi.github.io | rebuild/midnight-atelier | 6+ (editorial leftovers, spike, evidence) | 0/0 |
 | Tools/atelier-ds | release/0.1.0 | 0 | ahead 1 (`6a9cb5d`, not pushed) |
 | Experiments/atelier-hero-vrm | render-v4 | 1 | no remote (history bundled in `_archive/`) |
 
