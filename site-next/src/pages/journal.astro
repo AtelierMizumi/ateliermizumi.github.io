@@ -1,8 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
 import SceneStub from '../components/SceneStub.astro';
+import { publishedPosts } from '../lib/posts';
+import { monthDay, yearOf } from '../lib/dates';
+const posts = await publishedPosts();
 ---
 <Base title="Journal" lang="vi">
   <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800;1,900&display=swap" />
-  <SceneStub kind="journal" label="JOURNAL" question="Bạn muốn đọc bài nào?" />
+  <SceneStub kind="journal" label="JOURNAL" question="Bạn muốn đọc bài nào?">
+    <ol class="posts" data-posts>
+      {posts.map((p) => <li><a href={`/posts/${p.id}/`}><time datetime={p.data.date.toISOString()}>{yearOf(p.data.date)} · {monthDay(p.data.date)}</time><span><strong>{p.data.title}</strong>{p.data.description && <small>{p.data.description}</small>}</span></a></li>)}
+    </ol>
+  </SceneStub>
 </Base>

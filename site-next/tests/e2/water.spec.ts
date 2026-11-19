@@ -37,11 +37,12 @@ test('pause button stops the animation and remembers it; reduced motion hides it
 });
 
 test('every page view makes exactly one water; 40 navigations leave no leaked contexts', async ({ page }) => {
+  test.setTimeout(180_000);
   await open(page); expect(await page.evaluate(() => (window as any).__waterCount)).toBe(1);
   for (let i = 0; i < 20; i++) {
     await page.keyboard.press('Enter'); await page.waitForURL(/\/journal\//); await page.waitForTimeout(120);
-    expect(await page.evaluate(() => (window as any).__waterCount ?? 0)).toBe(0);
-    await page.goBack(); await page.waitForFunction(() => !!(window as any).__water); await page.waitForTimeout(80);
+    expect(await page.evaluate(() => (window as any).__waterCount ?? 0)).toBe(1);   // the journal has its own water now
+    await page.goBack(); await page.waitForFunction(() => location.pathname === '/' && !!(window as any).__water && !!(window as any).__menu); await page.waitForTimeout(700);   // a navigation started while the 560 ms droplets still run is dropped by the router
     expect(await page.evaluate(() => (window as any).__waterCount)).toBe(1);
   }
 });

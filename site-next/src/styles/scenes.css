@@ -10,7 +10,23 @@
 .scene__back i{width:26px;height:26px;border-radius:50%;background:#F7FBFF;color:#05060F;display:grid;place-items:center;font-style:normal;box-shadow:2px 2px 0 #061A6E}
 /* journal: navy room (Item): faint ghost, list panel */
 .scene--journal{background:#0A2BB0}
-.scene--journal .scene__shape--a{left:3vw;top:16vh;width:58vw;height:68vh;background:rgba(6,26,110,.9)}
+.scene--journal .water{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* readable plate over the water: dark navy, list of posts or the article (E7) */
+.scene--journal .scene__body{width:min(56vw,760px);top:20vh;max-height:72vh;overflow:auto;background:rgba(4,9,58,.86);padding:1.4em 1.6em;border-left:6px solid #62E6FF;font:16px/1.65 system-ui,sans-serif;color:#EAF3FF}
+.scene--journal .scene__body a{color:#8FF4FF}
+.scene--journal .posts{list-style:none;padding:0;display:flex;flex-direction:column;gap:.2em}
+.scene--journal .posts li a{display:grid;grid-template-columns:5.5em 1fr;gap:1em;padding:.45em .6em;text-decoration:none;color:#EAF3FF;border-left:3px solid transparent}
+.scene--journal .posts li a:hover,.scene--journal .posts li a:focus-visible{background:#F7FBFF;color:#05060F;border-left-color:#FF3B4A;outline:none}
+.scene--journal .posts time{font:12px ui-monospace,monospace;opacity:.75;padding-top:.3em}
+.scene--journal .posts strong{font:italic 800 1.25em/1.2 'Barlow Condensed',Impact,sans-serif}
+.scene--journal .posts small{display:block;opacity:.7}
+.scene--journal .post h2{font:italic 900 clamp(26px,4.4vh,44px)/1.05 'Barlow Condensed',Impact,sans-serif;margin:0 0 .3em}
+.scene--journal .post__meta{font:12px ui-monospace,monospace;opacity:.75;margin:0 0 1em}
+.scene--journal .post img{max-width:100%;height:auto}
+.scene--journal .post pre{overflow:auto;background:#030720;padding:.8em;border-radius:4px}
+.scene--journal .post blockquote{margin:1em 0;padding:.2em 1em;border-left:4px solid #FF3B4A;background:rgba(255,255,255,.06)}
+.scene--wide .scene__body{width:min(70vw,860px)}
+@media (max-width:700px){.scene--journal .scene__body{left:3vw;width:94vw;top:17vh;max-height:68vh}}
 /* projects: gray plane, white band, two black stripes (Stats detail) */
 .scene--projects .scene__shape--a{right:0;top:0;width:52vw;height:100vh;background:#C5CFE3;clip-path:polygon(35% 0,100% 0,100% 100%,0 100%)}
 .scene--projects .scene__shape--b{left:-1vw;top:20vh;width:102vw;height:38vh;background:#F7FBFF;clip-path:polygon(0 18%,100% 0,100% 62%,0 100%)}
@@ -33,3 +49,7 @@
 /* contact: tall diagonal slab behind the character (Social Link) */
 .scene--contact{background:#0B4DE0}
 .scene--contact .scene__shape--a{right:-1vw;top:-1vh;width:60vw;height:102vh;background:#E9EEF8;clip-path:polygon(60% 0,100% 0,100% 100%,0 100%)}
+.scene--journal .post :where(p,ul,ol,pre,blockquote){margin:0 0 1em}
+.scene--journal .post :where(h3,h4){margin:1.4em 0 .4em;font:italic 800 1.5em/1.15 'Barlow Condensed',Impact,sans-serif}
+.scene--journal .post__meta a{margin-right:.6em}
+.scene--journal .post :where(h2:not(:first-child)){margin:1.4em 0 .4em;font-size:1.7em}
