@@ -42,3 +42,5 @@ site-next/src/content/posts/
 site-next/src/content/pages/about.md
 site-next/public/assets/img/posts/
 !site-next/package-lock.json
+!site-next/src/vendor/
+!site-next/src/vendor/**
