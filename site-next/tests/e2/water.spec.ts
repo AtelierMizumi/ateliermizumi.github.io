@@ -9,7 +9,7 @@ const px = (p: Page, y: number) => p.evaluate((yy) => (window as any).__water.de
 const near = (got: number[], hex: string, tol: number) => [1, 3, 5].forEach((i, k) => expect(Math.abs(got[k] - parseInt(hex.slice(i, i + 2), 16))).toBeLessThanOrEqual(tol));
 
 test('colour column: a dark source reproduces the stack formula at five heights (no colour-space drift)', async ({ page }) => {
-  await open(page); await page.evaluate(() => (window as any).__water.setPaused(true)); await solid(page, 0);
+  await open(page); await page.evaluate(() => (window as any).__water.setPaused(true)); await page.evaluate(() => (window as any).__water.setPalette({ tint: '#007FD2', light: '#00FCF2', caustic: '#54EDEA' })); await solid(page, 0);
   for (const y of [.02, .2, .5, .75, .97]) { const got = await px(page, y); const c1 = await page.evaluate((yy) => (window as any).__water.debug.caustic(3, .7, yy)[0] as number, y); if (c1 < .02) near(got, stackColor('s0', y), 4); }
   near(await px(page, .5), '#0D4EB8', 14);                          // the game's measured 50 % colour
   // negative control: a white source must NOT give the dark colour

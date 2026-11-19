@@ -35,3 +35,12 @@ main{max-width:none!important;padding:0!important;margin:0!important}
 .guide__q{display:block;font:italic 900 clamp(22px,5.2vh,40px)/1 'Barlow Condensed',Impact,sans-serif}
 .guide__prompts{display:flex;gap:14px;justify-content:flex-end;margin-top:8px;font:13px ui-monospace,monospace;color:#CFE4FF}
 @media (prefers-reduced-motion:reduce){.menu__item,.menu__li{transition:none}}
+
+/* E4 stage: giant word, drifting props, character slot placeholder (below the menu, above the water) */
+.stage{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.stage__word{position:absolute;right:-2vw;bottom:-6vh;font:italic 900 clamp(160px,34vw,520px)/.8 'Barlow Condensed',sans-serif;color:var(--accent,#fff);opacity:.13;white-space:nowrap;rotate:-12deg;transform-origin:right bottom}
+.stage__props{position:absolute;inset:0;width:100%;height:100%}
+.stage__slot{position:absolute;border:1px dashed rgba(207,228,255,.45);display:grid;place-items:center;transition:left .22s cubic-bezier(.2,.8,.2,1),top .22s cubic-bezier(.2,.8,.2,1),width .22s cubic-bezier(.2,.8,.2,1),height .22s cubic-bezier(.2,.8,.2,1)}
+.stage__slot span{font:12px ui-monospace,monospace;color:rgba(207,228,255,.7)}
+.stage__slot::after{content:attr(data-mode);position:absolute;left:6px;top:4px;font:11px ui-monospace,monospace;color:rgba(207,228,255,.55)}
+@media (prefers-reduced-motion:reduce){.stage__slot{transition:none}}

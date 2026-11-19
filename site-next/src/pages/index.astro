@@ -10,6 +10,7 @@ const posts = (await getCollection('posts')).filter((p) => !p.data.draft).length
   <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800;1,900&display=swap" />
   <div class="home" data-stage-zone="hero-left">
     <canvas class="water" data-water aria-hidden="true"></canvas>
+    <div class="stage" data-stage aria-hidden="true"><div class="stage__word" data-stage-word></div><canvas class="stage__props" data-stage-props></canvas><div class="stage__slot" data-stage-slot><span>nhân vật</span></div></div>
     <div class="home__name" aria-hidden="true">MINH THUAN</div>
     <div class="home__count"><b>{posts} bài</b><small>journal</small></div>
     <nav class="menu" aria-label="Menu chính" data-menu>
@@ -40,8 +41,9 @@ const posts = (await getCollection('posts')).filter((p) => !p.data.draft).length
     import { initMenu } from '../scripts/menu';
     import { initHomeWater, destroyHomeWater } from '../scripts/home-water';
     import { replayLoading } from '../scripts/loading';
+    import { initStage, destroyStage } from '../scripts/stage';
     (window as any).__menuInit = initMenu;
-    document.addEventListener('astro:before-swap', () => { (window as any).__menu?.destroy(); destroyHomeWater(); });
-    document.addEventListener('astro:page-load', () => { initMenu(); initHomeWater(); document.querySelector('[data-replay]')?.addEventListener('click', replayLoading); });   // ClientRouter fires this on the first load too: one init per page view
+    document.addEventListener('astro:before-swap', () => { (window as any).__menu?.destroy(); destroyHomeWater(); destroyStage(); });
+    document.addEventListener('astro:page-load', () => { initMenu(); initHomeWater(); initStage(); document.querySelector('[data-replay]')?.addEventListener('click', replayLoading); });   // ClientRouter fires this on the first load too: one init per page view
   </script>
 </Base>

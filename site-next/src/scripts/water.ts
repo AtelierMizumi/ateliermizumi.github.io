@@ -49,7 +49,7 @@ void main(){vec3 col=texture2D(bg,vUv).rgb;vec2 c=texture2D(caus,vUv).rg;
 type Source = TexImageSource;
 declare global { interface Window { __waterCount?: number; __water?: Water; } }
 export interface Water {
-  renderAt(t: number): void; setSource(s: Source): void; setPaused(p: boolean): void; readonly paused: boolean; destroy(): void;
+  setPalette(p: { tint: string; light: string; caustic: string }): void; renderAt(t: number): void; setSource(s: Source): void; setPaused(p: boolean): void; readonly paused: boolean; destroy(): void;
   /** test hooks: render at t, then read the final pixel / the blurred caustic channels at a fraction of the canvas (x from the left, y from the BOTTOM) */
   debug: { pixel(t: number, x: number, y: number): [number, number, number]; caustic(t: number, x: number, y: number): [number, number]; causticGrid(t: number): { w: number; h: number; r: Uint8Array; g: Uint8Array }; size(): [number, number]; frameMs(): number };
 }
@@ -134,8 +134,12 @@ export function createWater(canvas: HTMLCanvasElement, opts: { pauseButton?: HTM
   if (!reduce) raf = requestAnimationFrame(frame);
   const readPx = (x: number, y: number, fb: WebGLFramebuffer | null, w: number, h: number) => { const px = new Uint8Array(4); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.readPixels(Math.min(w - 1, Math.floor(x * w)), Math.min(h - 1, Math.floor(y * h)), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return px; };
 
+  const setPalette = (p: { tint: string; light: string; caustic: string }) => {
+    gl.useProgram(progs.bg); setColor(progs.bg, 'tint', p.tint); gl.useProgram(progs.stack); setColor(progs.stack, 'lt', p.light); setColor(progs.stack, 'c1col', p.caustic);
+    if (paused || reduce) renderAt(paused ? pausedAt : 3);
+  };
   const water: Water = {
-    renderAt, setSource, setPaused, get paused() { return paused; },
+    setPalette, renderAt, setSource, setPaused, get paused() { return paused; },
     destroy() { cancelAnimationFrame(raf); removeEventListener('resize', onResize); io.disconnect(); freeRTs(); Object.values(progs).forEach((p) => gl.deleteProgram(p)); gl.getExtension('WEBGL_lose_context')?.loseContext(); window.__waterCount = (window.__waterCount ?? 1) - 1; if (window.__water === water) window.__water = undefined; },
     debug: {
       pixel: (t, x, y) => { renderAt(t); const p = readPx(x, y, null, canvas.width, canvas.height); return [p[0], p[1], p[2]]; },

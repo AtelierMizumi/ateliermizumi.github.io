@@ -1,6 +1,6 @@
 // @ts-ignore plain JS module vendored from atelier-ds
 import { createNavigator } from '../vendor/atelier-ds/js/input.js';
-import { redClip } from '../data/menu';
+import { redClip, MENU } from '../data/menu';
 import { navigate } from 'astro:transitions/client';
 
 type Nav = { index: number; select(i: number, focus?: boolean): void; destroy(): void };
@@ -38,6 +38,7 @@ export function initMenu() {
   function apply(i: number, animate = true) {
     if (i === cur) return;
     const prev = cur; cur = i;
+    document.dispatchEvent(new CustomEvent('menu:select', { detail: { index: i, id: MENU[i].id } }));
     pulse?.cancel(); pulse = null;
     items.forEach((a, k) => { if (k === i) a.setAttribute('data-selected', ''); else a.removeAttribute('data-selected'); });
     setGuide(i);
