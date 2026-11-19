@@ -10,18 +10,7 @@ declare global { interface Window { __menu?: Nav & { cur: number }; } }
 const OUT = 'cubic-bezier(.05,.7,.1,1)', SPRING = 'cubic-bezier(.2,.9,.25,1.2)';
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Only controllers with the browser's "standard" mapping count. Gaming mice and other HID devices expose joystick interfaces (mapping '')
- *  whose buttons would otherwise "confirm" and open menu items on their own. (Upstream fix belongs in atelier-ds createNavigator.) */
-function onlyStandardPads() {
-  const nav = navigator as any;
-  if (!nav.getGamepads || nav.__padsFiltered) return;
-  const real = nav.getGamepads.bind(navigator);
-  nav.getGamepads = () => [...real()].map((g: Gamepad | null) => (g && g.mapping === 'standard' ? g : null));
-  nav.__padsFiltered = true;
-}
-
 export function initMenu() {
-  onlyStandardPads();
   window.__menu?.destroy();                       // one instance only (ClientRouter swaps would otherwise stack listeners)
   const root = document.querySelector<HTMLElement>('[data-menu]');
   if (!root) return;

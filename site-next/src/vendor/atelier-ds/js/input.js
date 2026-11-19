@@ -1,6 +1,12 @@
 // Console-style navigation for Atelier sites: keyboard + gamepad (W3C standard mapping),
 // with input prompts that follow the device used last. Pure helpers are exported for tests.
 
+/** First connected pad with the browser's "standard" mapping. Gaming mice and other HID devices expose joystick interfaces with
+ *  mapping '' whose buttons would otherwise confirm menu items on their own. */
+export function pickPad(pads) {
+  return [...pads].find((g) => g && g.mapping === 'standard');
+}
+
 /** Vendor family from a Gamepad.id string. */
 export function vendorOf(id = '') {
   const s = id.toLowerCase();
@@ -131,9 +137,8 @@ export function createNavigator(o) {
   addEventListener('keydown', onKey);
 
   const poll = (t) => {
-    let pads = [];
-    try { pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : []; } catch { pads = []; }
-    const p = pads[0];
+    let p;
+    try { p = navigator.getGamepads ? pickPad(navigator.getGamepads()) : undefined; } catch { p = undefined; }
     if (p) {
       const v = vendorOf(p.id), fb = faceButtons(v);
       const down = (i) => !!p.buttons[i]?.pressed;
