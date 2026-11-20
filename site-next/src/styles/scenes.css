@@ -89,3 +89,8 @@
 .scene__back b{color:inherit}
 @media (max-width:700px){.scene--archive .scene__body{left:3vw;width:94vw;top:15vh}}
 .scene--projects .scene__guide,.scene--projects .scene__q,.scene--projects .scene__back{color:#05060F}
+
+/* No browser scrollbars on scenes (a game menu has none); wheel, touch and keys still scroll. Code blocks keep a thin themed bar. */
+.scene__body{scrollbar-width:none;-ms-overflow-style:none}
+.scene__body::-webkit-scrollbar{display:none}
+.scene--journal .post pre{scrollbar-width:thin;scrollbar-color:#62E6FF33 transparent}

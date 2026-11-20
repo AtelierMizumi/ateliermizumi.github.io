@@ -55,7 +55,7 @@ The working roadmap is now **experience first**: `site/2026-11-19-roadmap-for-ap
 
 - Done and committed: E0, E1, E2 (water), E3 (clock loading), E5 (blot forward, droplets back: removed once, restored at the author's request), E7a (Journal list and post reading, `1c9f3ac`). E4 (per-item scenes/colours/poses) was tried and removed: the original menu has none, do not re-add.
 - Test baseline: 35 Playwright (`npx playwright test` in `site-next`, WebGL via SwiftShader flags in the config) and 26 vitest, all green.
-- Known: Enter pressed during the 560 ms droplet transition is dropped by the router.
+- Enter pressed during the 560 ms droplet transition: no longer reproduces (headless x15, in-app browser at 0-500 ms delays); guarded by tests/e1/enter-during-transition.spec.ts.
 - E7b Projects done (uncommitted): the 6 confirmed projects (`src/data/projects.ts`), list on the white band, no per-item colours/scenes. Tests now 38 Playwright, 26 vitest. Not yet checked by eye; miraigo has no public repo so no link, blurbs are mine from READMEs and need the author's read.
 - E7c-f done (plan `docs/superpowers/plans/2026-11-20-e7-remaining-scenes.md`): Portfolio (facts from about.md, no CV link until a PDF exists), Contact (email/GitHub/osu!, no form), Archive (already in frame; tests added), Lounge (shell + empty state, `tracks` empty until Q21), stub notes removed from the menu. Tests now 80 Playwright, 27 vitest. Checked by eye at 1366x768 and 390px (fixed: white-on-white headings, light guide text, archive plate). Wording to confirm: "second-year student" (written 2024-12-30, may be stale).
 - Next: E6 sound, E8, E9 (needs the author's wrangler token).
