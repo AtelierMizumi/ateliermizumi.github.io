@@ -80,3 +80,5 @@
 .scene--lounge .tracks{list-style:none;padding:0;display:flex;flex-direction:column;gap:.8em}
 .scene--lounge .tracks audio{display:block;width:100%;margin-top:.3em}
 @media (max-width:700px){.scene--lounge .scene__body{left:3vw;width:94vw;top:15vh}}
+/* the bottom-right corner is a light shape on these two scenes: dark guide text (as Archive does) */
+.scene--lounge .scene__guide,.scene--lounge .scene__q,.scene--lounge .scene__back,.scene--contact .scene__guide,.scene--contact .scene__q,.scene--contact .scene__back{color:#05060F}

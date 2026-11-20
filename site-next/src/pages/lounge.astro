@@ -12,6 +12,6 @@ import { tracks } from '../data/tracks';
   </SceneStub>
 </Base>
 <script>
-  // Leaving the scene must silence it.
-  document.addEventListener('astro:before-swap', () => document.querySelectorAll('audio').forEach((a) => a.pause()));
+  // Leaving the scene must silence its tracks (and only them). Inline module scripts re-run per visit, so register once.
+  document.addEventListener('astro:before-swap', () => document.querySelectorAll('[data-tracks] audio').forEach((a) => (a as HTMLAudioElement).pause()), { once: true });
 </script>
