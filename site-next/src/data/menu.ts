@@ -9,12 +9,12 @@ export interface MenuItem {
   command: string; question: string;
 }
 export const MENU: MenuItem[] = [
-  { id: 'journal',   label: 'JOURNAL',   w: 3.33, rot: -27, off: 0.35,   href: '/journal/', tempNote: 'tạm: màn mẫu cho chuyển cảnh',  command: 'Xem Journal',   question: 'Bạn muốn đọc gì?' },
-  { id: 'projects',  label: 'PROJECTS',  w: 3.69, rot: -15, off: 0.55,  href: '/projects/', tempNote: 'tạm: màn mẫu',  command: 'Xem dự án',     question: 'Dự án nào?' },
-  { id: 'portfolio', label: 'PORTFOLIO', w: 3.92, rot: -20, off: 0.4,  href: '/portfolio/', tempNote: 'tạm: màn mẫu',    command: 'Xem Portfolio', question: 'Mình là ai' },
-  { id: 'lounge',    label: 'LOUNGE',    w: 2.77, rot: -17, off: 0.86,  href: '/lounge/', tempNote: 'tạm: màn mẫu',  command: 'Vào Lounge',    question: 'Bạn muốn nghe gì?' },
+  { id: 'journal',   label: 'JOURNAL',   w: 3.33, rot: -27, off: 0.35,   href: '/journal/',  command: 'Xem Journal',   question: 'Bạn muốn đọc gì?' },
+  { id: 'projects',  label: 'PROJECTS',  w: 3.69, rot: -15, off: 0.55,  href: '/projects/',  command: 'Xem dự án',     question: 'Dự án nào?' },
+  { id: 'portfolio', label: 'PORTFOLIO', w: 3.92, rot: -20, off: 0.4,  href: '/portfolio/',    command: 'Xem Portfolio', question: 'Mình là ai' },
+  { id: 'lounge',    label: 'LOUNGE',    w: 2.77, rot: -17, off: 0.86,  href: '/lounge/',  command: 'Vào Lounge',    question: 'Bạn muốn nghe gì?' },
   { id: 'archive',   label: 'ARCHIVE',   w: 3.09, rot: 2, off: 0.66,  href: '/archives/', command: 'Xem Archive',   question: 'Bạn muốn tìm gì?' },
-  { id: 'contact',   label: 'CONTACT',   w: 3.29, rot: -8, off: 0,  href: '/contact/', tempNote: 'tạm: màn mẫu',    command: 'Liên hệ',       question: 'Bạn muốn gửi cho ai?' },
+  { id: 'contact',   label: 'CONTACT',   w: 3.29, rot: -8, off: 0,  href: '/contact/',    command: 'Liên hệ',       question: 'Bạn muốn gửi cho ai?' },
 ];
 export const CYANS = ['#16CFFB', '#7DE6FD', '#77FEFC'];   // the three cyans cycled by unselected words (teardown section 4)
 
