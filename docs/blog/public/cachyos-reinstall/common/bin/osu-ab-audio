@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# osu-ab-audio [--tuned] — đo A/B ĐƯỜNG ÂM THANH: buffer ALSA phần cứng của đúng card + pw-top của đúng node.
+#   (mặc định)  đo cấu hình HIỆN TẠI.   --tuned  tạm áp 52-osu-lowlatency.conf (WirePlumber), đo, rồi GỠ và khởi động lại WirePlumber.
+# Không đo được: xử lý trong màn hình HDMI/DAC (cần camera/loopback). Tín hiệu ~-40 dBFS vài giây. Tự khôi phục clock.force-quantum=0.
+set -u
+HERE="$(cd "$(dirname "$0")/.." && pwd)"; TUNED=0; [ "${1:-}" = "--tuned" ] && { TUNED=1; shift; }
+ORDER=("$@"); [ ${#ORDER[@]} -eq 0 ] && ORDER=(alsa_output.pci-0000_01_00.1.hdmi-stereo alsa_output.pci-0000_00_1f.3-platform-skl_hda_dsp_generic.HiFi__Speaker__sink)
+card_of(){ pactl list sinks | awk -v s="$1" '$1=="Name:"{on=($2==s)} on && /alsa.card = /{gsub(/"/,"",$3); print $3; exit}'; }
+QS=(256 128 64 32)
+# CHỐT AN TOÀN: không làm gián đoạn nhạc/cuộc gọi đang chạy (đặt FORCE=1 để bỏ qua)
+busy="$(pw-dump 2>/dev/null | jq -r '[.[] | select(.type=="PipeWire:Interface:Node") | select(.info.props["media.class"]=="Stream/Output/Audio" or .info.props["media.class"]=="Stream/Input/Audio") | select(.info.state=="running") | (.info.props["application.name"] // "?") + ": " + (.info.props["media.name"] // "")] | unique | join("; ")' 2>/dev/null)"
+if [ -n "$busy" ] && [ "${FORCE:-0}" != 1 ]; then echo "DỪNG: đang có luồng âm thanh chạy -> $busy"; echo "Tạm dừng chúng rồi chạy lại (hoặc FORCE=1)."; exit 3; fi
+T="$(mktemp -d)"; WAV="$T/tone.wav"; WPC="$HOME/.config/wireplumber/wireplumber.conf.d/52-osu-lowlatency.conf"
+cleanup(){ pw-metadata -n settings 0 clock.force-quantum 0 >/dev/null 2>&1; kill ${PP:-} 2>/dev/null
+  if [ $TUNED -eq 1 ] && [ -f "$WPC.abtmp" ]; then rm -f "$WPC" "$WPC.abtmp"; systemctl --user restart wireplumber; echo "(đã gỡ cấu hình tạm và khởi động lại WirePlumber)"; fi; rm -rf "$T"; }
+trap cleanup EXIT INT TERM
+cardnum(){ awk -v n="$1" '$2=="["n"]" || index($0,"["n" ")>0 {print $1; exit}' /proc/asound/cards; }
+python3 -I - "$WAV" <<'PY'
+import wave, struct, math, sys
+w=wave.open(sys.argv[1],"wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(48000)
+w.writeframes(b"".join(struct.pack("<hh",int(327*math.sin(2*math.pi*440*i/48000)),int(327*math.sin(2*math.pi*440*i/48000))) for i in range(480000))); w.close()
+PY
+if [ $TUNED -eq 1 ]; then [ -e "$WPC" ] && { echo "đã có $WPC — dừng để không đè"; exit 2; }
+  install -Dm644 "$HERE/files/home/.config/wireplumber/wireplumber.conf.d/52-osu-lowlatency.conf" "$WPC" && touch "$WPC.abtmp"; systemctl --user restart wireplumber; sleep 4; fi
+echo "=== chế độ: $([ $TUNED -eq 1 ] && echo 'TINH CHỈNH (period 128, headroom 0, không pause-on-idle)' || echo 'HIỆN TẠI')"
+printf '%-12s %4s | %-38s | %s\n' "SINK" "Q" "ALSA phần cứng của card đó" "pw-top: QUANT WAIT BUSY ERR (node)"
+for S in "${ORDER[@]}"; do
+  card="$(card_of "$S")"; short="${S##*.}"; short="${short:0:12}"; [ -z "$card" ] && { echo "không dò được card cho sink $S"; continue; }
+  for Q in "${QS[@]}"; do
+    pw-metadata -n settings 0 clock.force-quantum "$Q" >/dev/null 2>&1
+    pw-play --target "$S" --volume 0.2 --latency "${Q}/48000" "$WAV" >/dev/null 2>&1 & PP=$!
+    sleep 3
+    alsa="(PCM không RUNNING)"
+    for st in /proc/asound/card${card}/pcm*p/sub0/status; do
+      grep -q 'state: RUNNING' "$st" 2>/dev/null || continue
+      hp="${st%status}hw_params"; rate=$(awk '/^rate:/{print $2}' "$hp"); per=$(awk '/^period_size:/{print $2}' "$hp"); buf=$(awk '/^buffer_size:/{print $2}' "$hp")
+      [ -n "${rate:-}" ] && alsa="$(printf 'period %5s=%6.2f ms | buffer %5s=%7.2f ms' "$per" "$(python3 -c "print(1000*$per/$rate)")" "$buf" "$(python3 -c "print(1000*$buf/$rate)")")"; break
+    done
+    top="$(pw-top -b -n 2 2>/dev/null | awk -v s="${S:0:24}" '$1!="S" && ($NF ~ /pw-play|pw-cat/ || index($NF,"alsa_output")>0 && index(substr($0, index($0,$NF)),s)>0) && $3+0>0 {printf "[%s %s %s %s %s] ", $3,$5,$6,$9,$NF}' | tail -c 220)"
+    printf '%-12s %4s | %-38s | %s\n' "$short" "$Q" "$alsa" "${top:-—}"
+    kill $PP 2>/dev/null; wait $PP 2>/dev/null; sleep 0.7
+  done
+done

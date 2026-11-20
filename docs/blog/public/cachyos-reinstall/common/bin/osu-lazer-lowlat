@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# osu!lazer (native) với cấu hình độ trễ thấp.
+#   OSU_GPU=auto|igpu|dgpu   (mặc định auto: khớp GPU niri đang render, xem `niri-render-gpu status`)
+#   OSU_QUANTUM=64      (khớp 64/128/256; PipeWire sẽ cố đáp ứng)
+#   OSU_CORES=0-7       (P-core của i5-12500H: CPU 0-7; E-core 8-15 — xem lscpu -e)
+set -u
+Q="${OSU_QUANTUM:-64}"; CORES="${OSU_CORES:-0-7}"
+GPU="${OSU_GPU:-auto}"
+if [ "$GPU" = auto ]; then   # khớp GPU mà niri đang render => client và compositor cùng GPU, không copy giữa GPU
+  p="$(pgrep -x niri | head -1)"; node="$(ls -l /proc/${p:-0}/fd 2>/dev/null | grep -o '/dev/dri/renderD[0-9]*' | head -1)"
+  [ "$(cat "/sys/class/drm/$(basename "${node:-x}")/device/vendor" 2>/dev/null)" = 0x10de ] && GPU=dgpu || GPU=igpu
+fi
+export PIPEWIRE_LATENCY="${Q}/48000"
+export vblank_mode=0                    # Mesa: tắt vsync
+export __GL_SYNC_TO_VBLANK=0 __GL_MaxFramesAllowed=1   # NVIDIA GL: tắt vsync, giảm số khung render trước (GIẢ THUYẾT, cần đo)
+if [ "$GPU" = dgpu ]; then
+  export __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only
+fi
+run=(taskset -c "$CORES"); command -v gamemoderun >/dev/null && run+=(gamemoderun)
+exec "${run[@]}" osu-lazer "$@"

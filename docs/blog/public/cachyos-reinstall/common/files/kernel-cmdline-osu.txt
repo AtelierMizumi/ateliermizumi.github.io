@@ -1,0 +1,7 @@
+# Tham số kernel gợi ý (KHÔNG tự áp dụng vì mỗi bootloader một chỗ):
+#   threadirqs                    # xử lý ngắt trong luồng kernel => ưu tiên được (hỗ trợ audio/RT)
+#   nvidia-drm.modeset=1 nvidia-drm.fbdev=1
+#   usbcore.autosuspend=-1        # không ngủ USB: chuột/tablet không bị đánh thức trễ
+# KHÔNG đặt mặc định (đổi bảo mật/ổn định, cần đo): mitigations=off, isolcpus/nohz_full.
+# Vị trí:  rEFInd: /boot/refind_linux.conf | systemd-boot: /etc/kernel/cmdline (hoặc /boot/loader/entries/*.conf)
+#          Limine: /etc/default/limine (KERNEL_CMDLINE) | GRUB: /etc/default/grub rồi grub-mkconfig

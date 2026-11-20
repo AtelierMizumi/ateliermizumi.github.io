@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# osu-ab-xrun — đo số XRUN (cột ERR của pw-top) khi phát 20 s ở từng quantum, với cấu hình tinh chỉnh tạm thời (tự gỡ).
+set -u
+HERE="$(cd "$(dirname "$0")/.." && pwd)"; WPC="$HOME/.config/wireplumber/wireplumber.conf.d/52-osu-lowlatency.conf"; SECS="${SECS:-20}"
+# CHỐT AN TOÀN: không làm gián đoạn nhạc/cuộc gọi đang chạy (đặt FORCE=1 để bỏ qua)
+busy="$(pw-dump 2>/dev/null | jq -r '[.[] | select(.type=="PipeWire:Interface:Node") | select(.info.props["media.class"]=="Stream/Output/Audio" or .info.props["media.class"]=="Stream/Input/Audio") | select(.info.state=="running") | (.info.props["application.name"] // "?") + ": " + (.info.props["media.name"] // "")] | unique | join("; ")' 2>/dev/null)"
+if [ -n "$busy" ] && [ "${FORCE:-0}" != 1 ]; then echo "DỪNG: đang có luồng âm thanh chạy -> $busy"; echo "Tạm dừng chúng rồi chạy lại (hoặc FORCE=1)."; exit 3; fi
+T="$(mktemp -d)"; WAV="$T/tone.wav"
+cleanup(){ pw-metadata -n settings 0 clock.force-quantum 0 >/dev/null 2>&1; kill ${PP:-} 2>/dev/null; [ -f "$WPC.abtmp" ] && { rm -f "$WPC" "$WPC.abtmp"; systemctl --user restart wireplumber; echo "(đã gỡ cấu hình tạm)"; }; rm -rf "$T"; }
+trap cleanup EXIT INT TERM
+python3 -I - "$WAV" <<'PY'
+import wave, struct, math, sys
+w=wave.open(sys.argv[1],"wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(48000)
+w.writeframes(b"".join(struct.pack("<hh",int(327*math.sin(2*math.pi*440*i/48000)),int(327*math.sin(2*math.pi*440*i/48000))) for i in range(48000*30))); w.close()
+PY
+if [ "${NOTUNE:-0}" != 1 ]; then
+  [ -e "$WPC" ] && { echo "đã có $WPC — dừng"; exit 2; }
+  install -Dm644 "$HERE/files/home/.config/wireplumber/wireplumber.conf.d/52-osu-lowlatency.conf" "$WPC" && touch "$WPC.abtmp"; systemctl --user restart wireplumber; sleep 4
+fi
+err(){ pw-top -b -n 2 2>/dev/null | awk -v n="$1" '$1!="S" && index($0,n)>0 {e=$9} END{print e+0}'; }
+echo "Phát ${SECS}s mỗi mức; xrun = tăng của ERR trên node sink."; printf '%-14s %4s  %8s  %s\n' SINK Q "xrun" "ghi chú"
+run(){ local S="$1" label="$2" Q="$3" name="${1:0:40}"
+  pw-metadata -n settings 0 clock.force-quantum "$Q" >/dev/null 2>&1
+  pw-play --target "$S" --volume 0.2 --latency "${Q}/48000" "$WAV" >/dev/null 2>&1 & PP=$!; sleep 3
+  local e1; e1=$(err "$name"); sleep "$SECS"; local e2; e2=$(err "$name"); kill $PP 2>/dev/null; wait $PP 2>/dev/null
+  local d=$((e2-e1)); printf '%-14s %4s  %8s  %s\n' "$label" "$Q" "$d" "$([ $d -eq 0 ] && echo 'sạch' || { [ $d -lt 0 ] && echo 'bộ đếm bị reset (node tạo lại) — KHÔNG kết luận, thử lại' || echo 'CÓ xrun'; })"; sleep 1; }
+SINKS=("$@"); [ ${#SINKS[@]} -eq 0 ] && SINKS=(alsa_output.pci-0000_00_1f.3-platform-skl_hda_dsp_generic.HiFi__Speaker__sink alsa_output.pci-0000_01_00.1.hdmi-stereo)
+for S in "${SINKS[@]}"; do lab="${S##*.}"; lab="${lab:0:14}"; for Q in ${QLIST:-128 64 32}; do run "$S" "$lab" "$Q"; done; done

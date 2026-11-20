@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# disk-guard — cảnh báo khi pool btrfs (/ và /home chung một pool) đầy. Chạy bằng systemd --user timer mỗi 30 phút.
+# Cảnh báo ≥85%, nghiêm trọng ≥92%. Ghi log ~/.local/state/disk-guard.log. Không xóa gì.
+set -u
+LOG="$HOME/.local/state/disk-guard.log"; mkdir -p "$(dirname "$LOG")"
+read -r size used < <(df -B1 --output=size,used / | tail -1); pct=$(( used * 100 / size ))
+echo "$(date -Is) used=${pct}% ($(numfmt --to=iec "$used")/$(numfmt --to=iec "$size"))" >> "$LOG"
+lvl=""; [ "$pct" -ge 92 ] && lvl=critical || { [ "$pct" -ge 85 ] && lvl=normal; }
+[ -n "$lvl" ] && command -v notify-send >/dev/null && notify-send -u "$lvl" "Ổ đĩa ${pct}% đầy" "Chạy: snapper -c root list ; compsize / ; docker system df ; paccache -d -k2"
+exit 0
