@@ -61,3 +61,10 @@
 .scene--projects .projects strong{font:italic 800 1.5em/1.1 'Barlow Condensed',Impact,sans-serif}
 .scene--projects .projects em{font:12px ui-monospace,monospace;opacity:.7;font-style:normal}
 @media (max-width:700px){.scene--projects .scene__body{left:3vw;width:94vw;top:15vh}.scene--projects .projects{grid-template-columns:1fr}}
+/* portfolio: text on the white disc, kept left of the character */
+.scene--portfolio .scene__body{width:min(44vw,560px);top:20vh;max-height:70vh;overflow:auto;background:rgba(247,251,255,.94);padding:1em 1.2em;border-left:6px solid #FF3B4A;color:#05060F;font:16px/1.55 system-ui,sans-serif}
+.scene--portfolio .portfolio h2{font:italic 900 clamp(30px,6vh,56px)/1 'Barlow Condensed',Impact,sans-serif;margin:0 0 .2em}
+.scene--portfolio .portfolio ul{padding-left:1.1em;margin:.6em 0}
+.scene--portfolio .portfolio__links{display:flex;flex-wrap:wrap;gap:.4em 1em}
+.scene--portfolio .portfolio a{color:#0A2BB0;min-height:32px;display:inline-flex;align-items:center}
+@media (max-width:700px){.scene--portfolio .scene__body{left:3vw;width:94vw;top:15vh}}
