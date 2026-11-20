@@ -1,8 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
 import SceneStub from '../components/SceneStub.astro';
+import { projects } from '../data/projects';
 ---
 <Base title="Projects" lang="vi">
   <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800;1,900&display=swap" />
-  <SceneStub kind="projects" label="PROJECTS" question="Dự án nào?" />
+  <SceneStub kind="projects" label="PROJECTS" question="Dự án nào?">
+    <ul class="projects" data-projects>
+      {projects.map((p) => <li>{p.href
+        ? <a href={p.href} target="_blank" rel="noopener noreferrer"><strong>{p.name}</strong><em>{p.stack}</em><small>{p.blurb}</small></a>
+        : <div class="projects__item"><strong>{p.name}</strong><em>{p.stack}</em><small>{p.blurb}</small></div>}</li>)}
+    </ul>
+  </SceneStub>
 </Base>

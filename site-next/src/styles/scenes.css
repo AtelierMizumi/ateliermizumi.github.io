@@ -53,3 +53,11 @@
 .scene--journal .post :where(h3,h4){margin:1.4em 0 .4em;font:italic 800 1.5em/1.15 'Barlow Condensed',Impact,sans-serif}
 .scene--journal .post__meta a{margin-right:.6em}
 .scene--journal .post :where(h2:not(:first-child)){margin:1.4em 0 .4em;font-size:1.7em}
+/* projects list: sits on the white band, dark text (no per-item colours or scenes) */
+.scene--projects .scene__body{width:min(58vw,780px);top:17vh;max-height:70vh;overflow:auto;color:#05060F;font:15px/1.35 system-ui,sans-serif}
+.scene--projects .projects{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.4em .8em}
+.scene--projects .projects :is(a,.projects__item){display:flex;flex-direction:column;gap:.1em;padding:.5em .7em;color:#05060F;text-decoration:none;background:rgba(247,251,255,.9);border-left:4px solid #0A2BB0}
+.scene--projects .projects a:hover,.scene--projects .projects a:focus-visible{background:#05060F;color:#F7FBFF;border-left-color:#FF3B4A;outline:none}
+.scene--projects .projects strong{font:italic 800 1.5em/1.1 'Barlow Condensed',Impact,sans-serif}
+.scene--projects .projects em{font:12px ui-monospace,monospace;opacity:.7;font-style:normal}
+@media (max-width:700px){.scene--projects .scene__body{left:3vw;width:94vw;top:15vh}.scene--projects .projects{grid-template-columns:1fr}}

@@ -56,5 +56,6 @@ The working roadmap is now **experience first**: `site/2026-11-19-roadmap-for-ap
 - Done and committed: E0, E1, E2 (water), E3 (clock loading), E5 (blot forward, droplets back: removed once, restored at the author's request), E7a (Journal list and post reading, `1c9f3ac`). E4 (per-item scenes/colours/poses) was tried and removed: the original menu has none, do not re-add.
 - Test baseline: 35 Playwright (`npx playwright test` in `site-next`, WebGL via SwiftShader flags in the config) and 26 vitest, all green.
 - Known: Enter pressed during the 560 ms droplet transition is dropped by the router.
-- Next: E7b Projects (list of 6 featured projects, awaiting the author's confirmation of the list: mizu-l2d, KotobaFlow, RiceBoot, Atelier6K, mizu-fetch, miraigo), then Portfolio, Lounge, Contact, Archive in the frame; then E6 sound, E8, E9 (needs the author's wrangler token).
-- Pending author inputs: Projects list confirmation, tracks (Q21), CV PDF, wrangler token. Real-Chrome FPS via `/?debug` not yet reported.
+- E7b Projects done (uncommitted): the 6 confirmed projects (`src/data/projects.ts`), list on the white band, no per-item colours/scenes. Tests now 38 Playwright, 26 vitest. Not yet checked by eye; miraigo has no public repo so no link, blurbs are mine from READMEs and need the author's read.
+- Next: Portfolio, Lounge, Contact, Archive in the frame; then E6 sound, E8, E9 (needs the author's wrangler token).
+- Pending author inputs: Projects blurbs review, tracks (Q21), CV PDF, wrangler token. Real-Chrome FPS via `/?debug` not yet reported.
