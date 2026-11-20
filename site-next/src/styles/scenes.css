@@ -82,3 +82,10 @@
 @media (max-width:700px){.scene--lounge .scene__body{left:3vw;width:94vw;top:15vh}}
 /* the bottom-right corner is a light shape on these two scenes: dark guide text (as Archive does) */
 .scene--lounge .scene__guide,.scene--lounge .scene__q,.scene--lounge .scene__back,.scene--contact .scene__guide,.scene--contact .scene__q,.scene--contact .scene__back{color:#05060F}
+/* the design system colours headings and strong with --ds-text (light); inside a plate they must follow the plate */
+.scene--portfolio .scene__body :where(h1,h2,h3,strong,b),.scene--projects .scene__body :where(h1,h2,h3,strong,b),.scene--contact .scene__body :where(h1,h2,h3,strong,b),.scene--archive .scene__body :where(h1,h2,h3,strong,b){color:inherit}
+/* seen by eye: the archive list needs its own plate (blue links ran onto the blue disc); the Back label must follow the corner colour */
+.scene--archive .scene__body{background:rgba(247,251,255,.96);padding:1em 1.2em;border-left:6px solid #FF3B4A;width:min(52vw,640px)}
+.scene__back b{color:inherit}
+@media (max-width:700px){.scene--archive .scene__body{left:3vw;width:94vw;top:15vh}}
+.scene--projects .scene__guide,.scene--projects .scene__q,.scene--projects .scene__back{color:#05060F}
