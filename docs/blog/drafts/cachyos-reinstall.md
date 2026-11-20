@@ -36,8 +36,6 @@ flowchart LR
 
 Giữa chừng có một sự cố. Hai ổ USB ngoài nằm chung một khay JMicron JMS56x cùng biến mất lúc đang backup, và kernel báo reset lặp đi lặp lại. Hai ổ sau cùng một bridge nên chỉ là một điểm hỏng, không phải hai bản độc lập. Mình đổi repo chính sang SSD SATA nội bộ.
 
-::shot{id="restic-snapshots" alt="Danh sách snapshot restic của repo chính" caption="Các snapshot restic trước khi xóa máy." ask="Chạy restic snapshots trên repo SSD, chụp danh sách snapshot. Che đường dẫn repo nếu có tên người dùng, không để lộ mật khẩu hay biến RESTIC_PASSWORD."}
-
 Trước khi format, cả ba repo đều qua `restic check` không lỗi và khớp số snapshot. Mình restore thử một số thứ (khóa, tài liệu, database) và chúng khớp với bản gốc. Mình còn thử mật khẩu restic từ nơi mình cất, không đọc từ file trên máy, vì thử từ file chỉ chứng minh file đúng.
 
 Máy này lúc đó đang chạy site TravelAI của nhóm, nên mình dừng nó trong buổi cài. Hôm đó rảnh nên nhóm không bị ảnh hưởng gì.
@@ -83,8 +81,6 @@ Tỉ số tổng giảm nhưng thuật toán nén không kém đi: phần nén �
 Mình chơi osu! nên phần này quan trọng với mình. Mình đo âm thanh trên chính máy, và kết quả khác với giả thuyết ban đầu. Card âm thanh trên bo và cổng HDMI của màn hình bị khóa period 21,3 ms, nên hạ quantum không giảm độ trễ phía thiết bị. USB DAC thì tự co period theo quantum và không có xrun trong 20 giây ở các mức 256, 128, 64 và 32.
 
 Sau đó mình đặt quantum 64 trên DAC và cho niri xuất thẳng ra HDMI. Phần mềm cộng period của DAC ở quantum 64 vào khoảng 2 ms, đó là ước tính, chưa gồm độ trễ bên trong DAC và USB. Một điểm mình đã đoán sai: niri vốn render trên NVIDIA, nên màn HDMI không bị copy giữa hai GPU, chỉ màn trong mới bị.
-
-::shot{id="pw-top-osu" alt="pw-top khi đang chơi osu!lazer, cột ERR đứng yên" caption="pw-top lúc chơi osu!lazer ở quantum 64." ask="Mở pw-top ở một terminal, chơi osu!lazer 10 phút, chụp lúc cột ERR còn hiện. Che tên thiết bị nếu hiện thông tin cá nhân."}
 
 Phần mình gọi là "vá" là gom các tinh chỉnh để giảm độ trễ: tham số kernel (`threadirqs`, `usbcore.autosuspend=-1`, `nvidia-drm.fbdev=1`, `nowatchdog`), bộ điều phối sched_ext (`scx_loader`, hiện chạy Lavd ở chế độ tự động), cấu hình PipeWire, và kiểm tra để GPU rời xuất thẳng ra màn ngoài thay vì copy sang card Intel trong. Kết quả mình cảm nhận được: osu!lazer khá ổn. Mình chưa đo độ trễ đầu cuối và chưa so với Windows, nên bài này không khẳng định máy ngang Windows.
 
