@@ -9,6 +9,7 @@
     "build": "astro build",
     "sync:ds": "node scripts/sync-ds.mjs",
     "port:posts": "node scripts/port-posts.mjs",
+    "blog:lint": "node scripts/blog-lint.mjs",
     "test": "vitest run"
   },
   "dependencies": {
