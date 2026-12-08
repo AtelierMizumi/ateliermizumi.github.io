@@ -14,7 +14,7 @@ If you only have room for one file, paste `PROMPT-PACK.md` instead of this guide
 | `CHECKLIST.md` | Self-check before handing the draft back | Writer runs |
 | `PROMPT-PACK.md` | Short system prompt plus a 3-step workflow for weaker models | Paste into the chat |
 | `examples/atelier6k-example.md` | A complete post in the right voice, using the blocks | Writer imitates |
-| `npm run blog:lint -- <file>` (in `site-next/`) | Machine check. Prints one fixable issue per line | Writer runs, then fixes |
+| `npm run blog:lint -- <file>` | Machine check. Prints one fixable issue per line | Writer runs, then fixes |
 
 Workflow in one line: **author fills a brief -> writer makes an outline -> writer drafts -> `blog:lint` is clean -> author adds screenshots and approves.**
 
@@ -163,10 +163,10 @@ Tables are normal Markdown tables. Footnotes are `[^1]`.
 
 ## 8. Quality gate
 
-From `site-next/`:
+From the repository root:
 
 ```
-npm run blog:lint -- ../docs/blog/drafts/<slug>.md
+npm run blog:lint -- docs/blog/drafts/<slug>.md
 ```
 
 Output lines look like `file:42 error [shot-attrs] ::shot is missing caption. Fix: add caption="...".` Fix every `error`. Fix `warn` unless the warning is a `TODO(author)` or a missing screenshot file, which only the author can resolve. The post is ready for `review` when there are no errors.
@@ -175,4 +175,4 @@ Output lines look like `file:42 error [shot-attrs] ::shot is missing caption. Fi
 
 These are planned and will be added later. Writing them now breaks the post: audio player, 3D hero scene, scrollytelling steps, animated graph beyond `::chart`, glossary tooltips, code tabs, KaTeX maths. If a post would benefit from one, add `TODO(author): <which block and why>` and carry on with the blocks above.
 
-Also note: the site does not render the `::` and `:::` blocks yet (the components are built after this guide). Drafts in `docs/blog/drafts/` are safe; do not copy a draft into `site-next/src/content/posts/` (that folder is wiped and rebuilt from the old Jekyll posts on every build).
+Drafts in `docs/blog/drafts/` stay outside the published blog until moved to `src/content/posts/` with `draft: false`. The site renders `:::tldr` and `:::callout` directives via Astro (`src/lib/remark-directives.mjs`).
