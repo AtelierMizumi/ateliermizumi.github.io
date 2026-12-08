@@ -1,0 +1,47 @@
+== Apps/ateliermizumi.github.io | 229M
+## editorial/walkthrough-three-posts...origin/editorial/walkthrough-three-posts
+?? _drafts/
+?? assets/img/posts/arch-cachyos/
+?? docs/editorial/evidence/2026-11-09/frontend-build.log
+?? docs/editorial/evidence/2026-11-09/frontend-lint.log
+?? docs/editorial/evidence/2026-11-09/riceboot-tests.log
+?? docs/editorial/evidence/2026-11-09/site-build.log
+?? docs/rebuild/
+== Tools/ateliermizumi.github.io | 227M
+## master...origin/master [behind 15]
+ M _config.yml
+ M _tabs/about.md
+== Tools/atelier-ds | 544K
+## release/0.1.0...origin/release/0.1.0
+ M CHANGELOG.md
+ M DESIGN.md
+ M package.json
+ M test/build.test.mjs
+?? dist/js/ambient.js
+?? src/js/ambient.js
+?? test/ambient.test.mjs
+== Experiments/atelier-hero-vrm | 1,7G
+## render-v4
+?? 2026-11-18-211339-chng-mnh-cng-tng-hp-vic-prep-backup-chuyn.txt
+== Experiments/atelier-hero-l2d | 124K
+== Experiments/midnight-atelier-codex | 95M
+== Experiments/AtelierMizumi | 135M
+## main...origin/main [ahead 1]
+ M README.md
+== Keyboards/atelier-keypad | 341M
+## revamp
+ D "PCB Printout/PCB Printout.rar"
+ D atelier-alter/atelier-alter-backups/atelier-alter-2022-06-02_025914.zip
+ D atelier-alter/atelier-alter-backups/atelier-alter-2022-06-02_060715.zip
+ D atelier-alter/atelier-alter-backups/atelier-alter-2022-06-02_164856.zip
+ D atelier-alter/atelier-alter-backups/atelier-alter-2022-06-03_192830.zip
+ D atelier-alter/atelier-alter-backups/atelier-alter-2022-06-03_193830.zip
+ D atelier-alter/atelier-alter-backups/atelier-alter-2022-06-03_195507.zip
+ D atelier-alter/atelier-alter-backups/atelier-alter-2022-06-03_200514.zip
+ D atelier-alter/atelier-alter-backups/atelier-alter-2022-06-03_202252.zip
+ D atelier-alter/atelier-alter-backups/atelier-alter-2022-06-05_052342.zip
+ D atelier-alter/atelier-alter-backups/atelier-alter-2022-06-05_052843.zip
+== Keyboards/atelier-keypad-ds | 86M
+## design/atelier-ds
+== Keyboards/atelier-keypad-he | 132M
+## plan/hall-effect...origin/plan/hall-effect [ahead 5]

@@ -1,0 +1,5 @@
+[Unit]
+Description=Cảnh báo dung lượng btrfs
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/disk-guard

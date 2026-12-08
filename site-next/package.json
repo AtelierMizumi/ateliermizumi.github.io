@@ -1,0 +1,30 @@
+{
+  "name": "midnight-atelier-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "preview": "astro preview",
+    "predev": "node scripts/port-posts.mjs",
+    "prebuild": "node scripts/port-posts.mjs",
+    "build": "astro build",
+    "sync:ds": "node scripts/sync-ds.mjs",
+    "port:posts": "node scripts/port-posts.mjs",
+    "blog:lint": "node scripts/blog-lint.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/rss": "^4.0.19",
+    "@pixiv/three-vrm": "^3.5.5",
+    "@pixiv/three-vrm-animation": "^3.5.5",
+    "astro": "^7.4.13",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "pngjs": "^7.0.0",
+    "vitest": "^5.1.1",
+    "yaml": "^2.9.1"
+  }
+}

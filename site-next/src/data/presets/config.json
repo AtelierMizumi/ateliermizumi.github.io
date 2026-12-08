@@ -1,0 +1,73 @@
+{
+  "version": 2,
+  "sceneId": "config",
+  "shaderProfile": "p3r-closeup-soft",
+  "characterMode": "ghost",
+  "lookdev": {
+    "face": {
+      "sdfThreshold": 0.50,
+      "skinShadeColor": "#72C8FA",
+      "jawRimColor": "#62E6FF",
+      "jawRimThreshold": 0.78,
+      "blushStrength": 0.30
+    },
+    "lips": {
+      "lipSoft": 0.85,
+      "creaseColor": "#0F214C",
+      "washColor": "#62E6FF",
+      "washAlpha": 0.45,
+      "glossCut": 0.76,
+      "glossPower": 0.78
+    },
+    "hair": {
+      "outerWaterMix": 0.68,
+      "outerWaterTint": "#001FB8",
+      "innerCyanColor": "#00DCFF",
+      "innerTipColor": "#7DF6FF",
+      "accentMagentaColor": "#FF2E88",
+      "accentAmount": 0.58,
+      "depthShadowOffset": [0.03, 0.04],
+      "depthShadowBias": 0.0025,
+      "eyeThroughAlpha": 0.45
+    },
+    "outlines": {
+      "clothInkColor": "#0D4AE6",
+      "featureInkColor": "#05060F",
+      "baseWidthPx": 1.55
+    },
+    "silhouetteShadow": {
+      "enabled": false,
+      "color": "#7797D8",
+      "offsetViewport": [0.02, 0.02]
+    }
+  },
+  "camera": {
+    "anchorBone": "head",
+    "distInHeadUnits": 3.85,
+    "fovDeg": 20,
+    "shiftViewport": [-0.30, 0.02],
+    "yawDeg": -12,
+    "pitchDeg": 0.8,
+    "rollDeg": 0
+  },
+  "pose": {
+    "vrmaClipKey": null,
+    "rootEulerRad": [0.02, 0.16, 0],
+    "boneOffsetsRad": {
+      "spine": [0.04, 0.04, 0],
+      "chest": [0.04, 0.04, 0],
+      "neck": [-0.03, 0.04, 0],
+      "head": [-0.04, -0.12, 0.02],
+      "leftShoulder": [0, -0.08, 0.10],
+      "leftUpperArm": [0.10, -0.40, -0.58],
+      "leftLowerArm": [0.10, -1.78, 0.18],
+      "rightUpperArm": [0.10, 0.20, 1.24],
+      "rightLowerArm": [0.12, 0.42, 0]
+    },
+    "expression": { "relaxed": 0.15 },
+    "lidClose": 0.05
+  },
+  "props": {
+    "active": []
+  }
+}

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# osu!stable (Wine vá bởi osu-winello) với cấu hình độ trễ thấp. Độ trễ âm thanh do pipewire-pulse.conf.d (pulse.min.*).
+set -u
+CORES="${OSU_CORES:-0-7}"
+GPU="${OSU_GPU:-auto}"
+if [ "$GPU" = auto ]; then   # khớp GPU mà niri đang render => client và compositor cùng GPU, không copy giữa GPU
+  p="$(pgrep -x niri | head -1)"; node="$(ls -l /proc/${p:-0}/fd 2>/dev/null | grep -o '/dev/dri/renderD[0-9]*' | head -1)"
+  [ "$(cat "/sys/class/drm/$(basename "${node:-x}")/device/vendor" 2>/dev/null)" = 0x10de ] && GPU=dgpu || GPU=igpu
+fi
+export vblank_mode=0 __GL_SYNC_TO_VBLANK=0 __GL_MaxFramesAllowed=1
+export WINEFSYNC=0 WINENTSYNC=1          # wine>=11 dùng /dev/ntsync nếu có; bỏ nếu osu-winello đã tự đặt
+[ "$GPU" = dgpu ] && export __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only
+pre="taskset -c $CORES"; command -v gamemoderun >/dev/null && pre="$pre gamemoderun"
+export PRE_LAUNCH_ARGS="$pre"            # biến mà script osu-wine của osu-winello đọc
+exec osu-wine "$@"

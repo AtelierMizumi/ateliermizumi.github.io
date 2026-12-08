@@ -1,0 +1,62 @@
+# SDD ledger — plan: /home/thuanc177/Projects/Apps/ateliermizumi.github.io/docs/rebuild/hero/2026-11-18-hero-render-v4-plan.md
+Spec: docs/rebuild/hero/2026-11-18-p3r-render-pipeline.md (read). Branch render-v4 from render-v2 73067c9. Blender 5.3.0 installed by the user.
+Setup: Ruling: headings renumbered Task 1..9 (A1 A2 A3 B0 B1 B2 B3 C1 C2) so task-brief can find them — no content change — cost: none.
+Pre-flight: T1 produces waterRT (stack) consumed by the DARK branch (throughwater) and T3's composite — consistent. T2 splits the backdrop that T3 masks the ghost with (panel.a) — T2 before T3, consistent. T5 produces makoto-p3r consumed by T6/T7 framing/props — consistent. T8 confetti consumes character pixels (charRT) and hips from T6 scenes; on the sample VRM hips come from the humanoid — consistent. T9 consumes menu:confirm (exists) and adds menu:back — consistent.
+Task 1: Ruling: causticMask2 keeps a solid core and lets the streaks break up only the edge (streak weight smoothstep(.2,.9,d)) — the plan's plain multiply gave .23 at the center, contradicting its own test (> .5) and the spec's dense glint — cost if wrong: a less streaky glint core.
+Task 1: Ruling: noise is procedural in the shader (cellular for caustic 1, value fbm for bubbles and caustic 2) instead of Godot noise textures; scroll speeds are the spec values scaled by the noise frequency (x4 / x3) so the visible drift matches — cost if wrong: a slightly different caustic texture.
+Task 1: Ruling: throughwater excludes pixels that are exactly the authored cyan rim (#62E6FF) or the navy outline line (#0A1A6E), +-8 — those are drawn lines, not cloth fill; the claim (fill = water x tint) is unchanged — cost if wrong: none for fill. The sample runs it on item 5 (items 0/4 show no DARK, v2 ruling).
+Task 1: Ruling: waterflow is retired as the plan says; the water below the surface is now calm by design, so 'changes everywhere over time' no longer holds.
+Task 1: results — causticband lowShare .005-.010 / topShare .47-.57 (both models, items 0 and 4); stepped ok; throughwater makoto item0 .982, item4 .976, sample item5 .969. Chrome makoto item 0/4: top #40FFFF, mid #1D6BCF, low #022D9B, bottom #00157C vs Acerola #5CFDFF / #0D4EB8 / #0629AE / #0013AA.
+Task 1: complete (commits 73067c9..67e7075, tests: npm test → ℹ duration_ms 239.258643)
+Task 2: results — crisp (Chrome) ok on item=4 and model=makoto&item=4: panel/type 900x700 = buffer, third 300x234 = ceil(buffer/3), after the resize.
+Task 2: complete (commits 67e7075..d5f1b2e, tests: npm test → ℹ duration_ms 282.418883)
+Task 3: Ruling: added test hooks compositeOnce() (full composite + panel alpha readback) and setGhost(op) to __hero — the plan named setGhost only; shadowonly needs the composite — cost: none (check-only API).
+Task 3: results — shadowonly RED ghostOnWater 23309 / 18192, GREEN 0 on makoto item0/4 and sample item0/4 (ghostOnPanel 700-3782).
+Task 3: complete (commits d5f1b2e..9683bc1, tests: npm test → ℹ duration_ms 227.357269)
+Task 4: Ruling: the user had already installed Blender 5.3.0, so step 1 needed no stop. The MCP server in .mcp.json loads only in a new Claude session, so this run authors poses with headless 'blender -b -P' scripts plus preview renders (Workbench engine, no GPU context needed) — the plan's 'scripts are the truth' rule makes the result identical. Cost if wrong: no live viewport iteration in this run.
+Task 4: Ruling: the add-on was installed from the reviewed clone (commit a5a8acf, sha256 b363e5b4…) into ~/.config/blender/5.3/scripts/addons with telemetry_consent False (default False, fails closed). get_scene_info over MCP could not be verified this session (needs a restart); the selftest render passed (256x256).
+Task 4: complete (commits 9683bc1..ef41a43, tests: npm test → ℹ duration_ms 187.323912)
+Task 5: Ruling: roles come from material names written by the import script (ROLE__part, one regex in src/roles.js, test-first) instead of a models/rolemaps/makoto-p3r.json — one source of truth in the import script; resolveModel keeps the existing shape {key,url,sdf,credit} (the plan's {kind,roles} shape never existed) — cost if wrong: one rename.
+Task 5: Ruling: the FBX has no texture assignment (nor the MTL); the PMX material table in the same archive was parsed read-only (python -I) for the authoritative material -> texture map. The MMD rig has no shape keys (expressions are face bones), so blink/mouth expressions are absent on this model for now — cost: no blinking until a bone-driven shim exists.
+Task 5: Ruling: tools/sdf-sink.py maps makoto-p3r to models/private/makoto-p3r/face-sdf.png (same pattern as makoto).
+Task 5: results — smoke roles FACE 17605 / LIGHT 53268 / DARK 257276 / HAIR 13233 / TEX 2469; flat 0 changed; flatlit 0 / .004; nose .144/.089, moved 4119; face (Chrome) ok (+60: .179/.41, -60: .537/.174). Model 1.7 m, 53 bones renamed.
+Task 5: complete (commits ef41a43..4d2511b, tests: npm test → ℹ duration_ms 186.464749)
+Task 6: Ruling: poses are authored headless (blender -b -P) with world-space helpers (blender/lib/posing.py: aim/rotate/twist/hand/frame) and Workbench previews, not live MCP (Task 4 ruling) — cost: coarser poses than hand posing; the scripts stay editable.
+Task 6: Ruling: build_scenes.py re-imports the FBX via import_makoto.load_makoto() rather than the exported glb, so the actions are keyed in exactly the rig makoto.glb was exported from (a glTF re-import can change bone axes) — cost: none.
+Task 6: Ruling: scenes.glb carries the armature + cameras + NLA-track actions (no mesh, no skin); three binds the clips to makoto.glb by node name. Scene mode drives raw bones with its own mixer, mirrors Godot mode (autoUpdateHumanBones off, raw-head face basis), and is used whenever the model entry has 'scenes'. Hooks showItem(i) and headScreen() added for checks.
+Task 6: Ruling: NLA tracks are muted while previewing each scene and unmuted before export; Blender camera creation now updates the view layer (stale matrix_world otherwise).
+Task 6: results — framing ok all six (head in frame; overMenu 0; Equip height .32); regression shadowonly sample/makoto ok, p3r flat 0 and throughwater .968. Previews in blender/out/*.png await the author's review (plan step 2) — reported in the final message, not a stop.
+Task 6: complete (commits 4d2511b..872b84f, tests: npm test → ℹ duration_ms 176.209828)
+Task 7: Ruling: prop materials use the ROLE__part prefix (Task 5 ruling) instead of the plan's LIGHT_*/DARK_*/INK_* — one naming rule; LIGHT__mirror is special-cased to the live mirror material.
+Task 7: Ruling: the mirror shard renders Makoto's own face (a second camera in front of his face, flipped) rather than the sample VRM's face — loading a second character is out of proportion here; the Persona-mask swap is a later content choice — cost if wrong: the shard shows the 'wrong' face until swapped.
+Task 7: Ruling: free props are keyed every frame (LINEAR), so a falling prop's wrap back to the top lasts one frame; held props are placed with posing.hold() (world target -> bone-local), not hand-typed offsets; scenes.glb uses export_optimize_animation_size (2.4 MB -> 265 KB; headless fetch stalls under virtual time with the larger file); framing head positions unchanged after the optimization.
+Task 7: Ruling: the prop material 'LIGHT__evoker' collided with the model's own textured material of the same name (the SEES texture leaked into scenes.glb); renamed LIGHT__evoker_prop.
+Task 7: results — props ok: prop pixels item0 4834 / item1 16499 / item2 460 / item3 30327 / item4 3623; mirror face share .228. framing ok on all six. Chrome: evoker by the head (Skill), shard facing the viewer (Stats), MP3 + tie (Equip), falling chair (Quest), held + falling cards (Social).
+Task 7: complete (commits 872b84f..e29cf86, tests: npm test → ℹ duration_ms 170.550614)
+Task 8: Ruling: confetti spawns at projected bones that are on screen (legs/hips only on About) instead of reading back character pixels each frame — same 'born on the character' result without a GPU readback; a scene change respawns it — cost: anchors are bones, not exact silhouette pixels.
+Task 8: Ruling: the 'below the waist on About' criterion is judged only when the hips are in frame; the legacy presets (sample VRM, old Makoto) crop About above the hips, where confetti clamps to the frame bottom — cost: none for the P3R scenes, where the hips are visible.
+Task 8: results — confetti RED near .46-.69 (old shards); GREEN makoto-p3r near 1/1, About below 1.0; sample and old makoto near 1/.96-1 (hips out of frame on About).
+Task 8: complete (commits e29cf86..5f2a83d, tests: npm test → ℹ duration_ms 287.625139)
+Task 9: Ruling: the 10 splash frames are drawn procedurally in the composite shader, indexed by frame number (stepped at 50 ms), instead of pre-rendering canvases in src/splash.js — same frame-by-frame look, no extra textures — cost: less hand-drawn character than P3R's frames.
+Task 9: Ruling: 'back' opens a navy double-circle iris (circles 0->1 shrinks the navy) and then rings rise (the return bubbles); Escape/Backspace, gamepad B and right-click emit menu:back.
+Task 9: Ruling: the still check reads the composite through WebGL (compositeLive) — a 2D-canvas readback of the WebGL canvas in headless SwiftShader varied for an unchanged canvas (type canvas hash changed with no draw call and no texture upload). It discriminates: RM 0 changed pixels on all three models, without RM 94550.
+Task 9: Ruling: the plan's GIF step was replaced by Chrome screenshots of held transition states (holdTransition hook): exporting a GIF downloads a file to the user's machine, which needs their consent — cost: no moving recording in this run.
+Task 9: results — npm test 56/56 (transitions 4/4); blot makoto-p3r .811, sample .689; still RM ok (p3r, sample item4, makoto item0). Chrome: splash frame 2, blot at 135 ms, circles at 150 ms, bubbles at 450 ms all as intended.
+Task 9: complete (commits 5f2a83d..1bd0705, tests: npm test → ℹ duration_ms 275.222837)
+Final review: opus reviewer, package review-73067c9..1bd0705.diff — Critical 0, Important 4, Minor 7.
+Final: fixed I1 mirror shard sampled one row (UV from position.xz, shard plane is xy after Y-up export) — check mirroruv RED span [.8,.02] -> GREEN [.8,.9], suite 58/58
+Final: fixed I2 ghost darkened the water share on the panel's AA edge — shadowonly now covers all six items and flags blue-led drops on edge pixels, RED edgeLeak 16 (p3r) / 9 (sample) -> GREEN 0 on p3r, sample, makoto, suite 58/58
+Final: fixed I3 ?bg= loaded any URL — resolveBackground(key) -> assets/bg/<key>.webp, test 'final review I3' RED -> GREEN, suite 58/58
+Final: fixed I4 16 __pycache__ .pyc files tracked (local paths) — test/repo.test.mjs RED -> GREEN after git rm --cached + .gitignore; they remain in earlier local commits (repo never pushed), suite 58/58
+Final: minor (deferred): bubble term in caustic 1 is not gated by mask1, bubbles reach v=.15 (lowShare .5-1 %, within the 2 % tolerance)
+Final: minor (deferred): blot order swapped vs spec (first blot tinted, delayed blot2 navy)
+Final: minor (deferred): About confetti fallback 'if (x === .5) x = hx' is dead after jitter; spawns near screen centre when no leg is on screen
+Final: minor (deferred): build_scenes LINEAR loop uses act.fcurves, likely a no-op on Blender 5 (keys are per frame anyway)
+Final: minor (deferred): mirror pass reuses full-screen res uniform (see-through parts sample the water corner, outlines thinner)
+Final: minor (deferred): causticPixels/waterPixels hooks leave an RT bound (check hooks only)
+Final: minor (deferred): transitions still play when the user pressed pause (non-reduced-motion)
+Final: Ruling: Ultipuk bubble-mask sign — kept as implemented; measured lowShare within tolerance — cost: a few bubbles mid-frame.
+Final: Ruling: blender-mcp telemetry env names — telemetry.py checks DISABLE_TELEMETRY / BLENDER_MCP_DISABLE_TELEMETRY / MCP_DISABLE_TELEMETRY (read in session), add-on consent off; transitive deps of uvx are unpinned — cost: an upstream dep change at next uvx resolve.
+Final: Ruling: pose/framing quality vs images 27-33 — for the author's review (previews blender/out/*.png).
+Final: Ruling: the enter blot vanishing at 270 ms with no submenu, fx canvas width-only resize — content / pre-existing, out of this range.
+Final: regression after fixes — npm test 58/58; makoto-p3r causticband, stepped, throughwater, framing, props, mirroruv, confetti, blot, flat, flatlit, nose ok; still (RM) 0 px.

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#0a1421">
+  <title>About · Midnight Atelier</title>
+  
+  <link rel="stylesheet" href="../player.css">
+  <script type="module" src="../main.js"></script>
+</head>
+<body data-view="about">
+  <a class="skip" href="#content">Đến nội dung</a>
+  <header class="site-header">
+    <a class="wordmark" data-route href="../">MIDNIGHT<span>ATELIER</span></a>
+    <nav aria-label="Điều hướng"><a data-route href="../">Home</a><a data-route href="../projects/mizu-l2d/">Projects</a><a data-route href="../archives/">Archive</a><a data-route href="../about/" aria-current="page">About</a></nav>
+  </header>
+  <main id="content" data-view="about" tabindex="-1">
+    
+<section class="section-head">
+  <div>
+    <p class="eyebrow">Atelier Mizumi</p>
+    <h1>About</h1>
+    <p>Mình là Thuận, còn dùng tên AtelierMizumi. Mình học ở VKU, thích viết phần mềm, chơi game thư giãn và osu!.</p>
+    <p><a href="https://github.com/AtelierMizumi">GitHub ↗</a> · <a href="mailto:me@minhthuan.dev">Email ↗</a></p>
+  </div>
+  <div class="stage stage-bust" data-stage aria-hidden="true"><img src="../media/avatars/twist-tide-about.webp" alt="" width="440" height="520"></div>
+</section>
+
+  </main>
+  <footer class="settings">
+    <button data-sound type="button" aria-pressed="false" hidden>Âm thanh giao diện</button>
+    <button data-ambient type="button" aria-pressed="false" hidden>Dừng hiệu ứng nền</button>
+  </footer>
+  <aside class="dock" aria-label="Nhạc nền">
+    <img data-listener src="../media/avatars/twist-tide-article.webp" alt="" width="360" height="420">
+    <div class="dock-controls">
+      <button data-play type="button" hidden><span data-play-icon aria-hidden="true">▶</span><span data-play-label>Nghe Nocturne</span></button>
+      <button data-collapse type="button" hidden aria-label="Thu gọn nhân vật" aria-expanded="true">−</button>
+    </div>
+    <p data-player-status class="dock-message" role="status" hidden></p>
+    <noscript><p>Bật JavaScript để dùng trình phát nhạc.</p></noscript>
+  </aside>
+  <audio src="../nocturne.wav" preload="none" loop></audio>
+</body>
+</html>

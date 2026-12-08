@@ -1,0 +1,14 @@
+{
+  "name": "midnight-spike",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:persist": "PUBLIC_STAGE_MODE=persist astro build --outDir dist-persist",
+    "build:recreate": "PUBLIC_STAGE_MODE=recreate astro build --outDir dist-recreate",
+    "build:none": "PUBLIC_STAGE_MODE=none astro build --outDir dist-none",
+    "build": "npm run build:persist && npm run build:recreate && npm run build:none",
+    "test": "playwright test"
+  },
+  "dependencies": { "astro": "^7.4.13", "three": "^0.187.0" },
+  "devDependencies": { "@playwright/test": "^1.65.1" }
+}

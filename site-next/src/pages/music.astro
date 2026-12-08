@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import SceneFrame from '../components/SceneFrame.astro';
+import musicPreset from '../data/presets/music.json';
+---
+<Base title="Music Studio" lang="vi">
+  <SceneFrame kind="music" label="MUSIC" question="Bạn muốn nghe gì?" preset={musicPreset} giantAngleDeg={-9}>
+    <div class="music-studio" data-music-studio>
+      <div class="music-studio__top">
+        <div>
+          <strong class="music-studio__title" data-mp3-title>Midnight Aqua (Synth Demo)</strong>
+          <small class="music-studio__artist" data-mp3-artist>Atelier Mizumi · WebAudio</small>
+        </div>
+        <span class="music-studio__meta" data-mp3-meta>Original Procedural CC0</span>
+      </div>
+
+      <canvas class="music-studio__bars" data-mp3-bars width="520" height="74" aria-hidden="true"></canvas>
+
+      <div class="music-studio__controls">
+        <button class="music-btn" type="button" data-mp3-prev aria-label="Bài trước">⏮ Trước</button>
+        <button class="music-btn music-btn--primary" type="button" data-mp3-toggle aria-pressed="false"><span>Phát</span></button>
+        <button class="music-btn" type="button" data-mp3-next aria-label="Bài tiếp">Tiếp ⏭</button>
+        <button class="music-btn" type="button" data-mp3-prop-toggle aria-pressed="true">3D MP3: BẬT</button>
+        <label class="music-studio__vol">
+          <span>Âm lượng</span>
+          <input type="range" min="0" max="100" value="65" data-mp3-volume />
+        </label>
+      </div>
+
+      <div class="music-studio__drop" data-mp3-drop>
+        <span>Kéo thả file <code>.mp3 / .ogg / .wav</code> vào đây hoặc chọn từ máy</span>
+        <button class="music-btn" type="button" data-mp3-pick>+ Chọn file nhạc</button>
+        <input type="file" accept="audio/*" multiple data-mp3-file hidden />
+      </div>
+
+      <ul class="music-studio__list" data-mp3-tracks></ul>
+
+      <div class="music-studio__foot">
+        <span>Zero autoplay · WebAudio AnalyserNode + 3D MP3 Prop</span>
+        <span>Energy: <strong data-mp3-energy>0.00</strong></span>
+      </div>
+    </div>
+  </SceneFrame>
+  <script>
+    let cleanup: (() => void) | null = null;
+    let bootSeq = 0;
+    const bootMusic = async () => {
+      const seq = ++bootSeq;
+      cleanup?.();
+      cleanup = null;
+      const root = document.querySelector<HTMLElement>('[data-music-studio]');
+      if (!root) return;
+      const { mountMp3UI } = await import('../scripts/mp3-dock');
+      if (seq !== bootSeq) return;
+      if (document.body.contains(root)) {
+        cleanup = mountMp3UI(root, { activeInScene: true });
+      }
+    };
+    document.addEventListener('astro:before-swap', () => { bootSeq++; cleanup?.(); cleanup = null; });
+    document.addEventListener('astro:page-load', () => { void bootMusic(); });
+  </script>
+</Base>

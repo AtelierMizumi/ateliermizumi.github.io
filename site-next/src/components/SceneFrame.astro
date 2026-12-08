@@ -1,0 +1,128 @@
+---
+import '../styles/scenes.css';
+import { computeCurvedTextRadius } from '../scripts/slab-shadow';
+
+interface CurvedTextConfig {
+  label: string;
+  discRadiusPx: number;
+  cxPercent?: number;
+  cyPercent?: number;
+  darkInk?: boolean;
+}
+
+interface Props {
+  kind: 'journal' | 'projects' | 'portfolio' | 'music' | 'lounge' | 'about' | 'archive' | 'contact' | 'config';
+  label: string;
+  question: string;
+  backHref?: string;
+  wide?: boolean;
+  preset?: unknown;
+  curvedText?: CurvedTextConfig;
+  giantAngleDeg?: number;
+}
+
+const {
+  kind,
+  label,
+  question,
+  backHref = '/',
+  wide = false,
+  preset,
+  curvedText,
+  giantAngleDeg,
+} = Astro.props;
+
+const pathId = `curved-arc-${kind}`;
+const arcR = curvedText ? computeCurvedTextRadius(curvedText.discRadiusPx) : 0;
+const boxSize = arcR ? arcR * 2 + 120 : 0;
+const cCenter = boxSize / 2;
+---
+<section class={`scene scene--${kind}${wide ? ' scene--wide' : ''}`} data-scene={kind} data-back-href={backHref}>
+  {kind === 'journal' && <canvas class="water" data-water aria-hidden="true"></canvas>}
+  <div class="scene__shape scene__shape--a" aria-hidden="true"></div>
+  <div class="scene__shape scene__shape--b" aria-hidden="true"></div>
+  <div class="scene__shape scene__shape--c" aria-hidden="true"></div>
+  {curvedText ? (
+    <svg
+      class={`scene__curved ${curvedText.darkInk ? 'scene__curved--dark' : ''}`}
+      data-curved-text
+      data-disc-radius={curvedText.discRadiusPx}
+      data-track-radius={arcR}
+      viewBox={`0 0 ${boxSize} ${boxSize}`}
+      style={`--cx:${curvedText.cxPercent ?? 70}vw;--cy:${curvedText.cyPercent ?? 45}vh;--track-d:${boxSize}px`}
+      aria-hidden="true"
+    >
+      <defs>
+        <path
+          id={pathId}
+          d={`M ${cCenter - arcR},${cCenter} A ${arcR},${arcR} 0 1,1 ${cCenter + arcR},${cCenter} A ${arcR},${arcR} 0 1,1 ${cCenter - arcR},${cCenter}`}
+        />
+      </defs>
+      <text class="scene__curved-label" dy="-2">
+        <textPath href={`#${pathId}`} startOffset="4%">{curvedText.label}</textPath>
+      </text>
+    </svg>
+  ) : (
+    <div
+      class="scene__giant"
+      aria-hidden="true"
+      style={giantAngleDeg !== undefined ? `rotate:${giantAngleDeg}deg` : undefined}
+    >{label}</div>
+  )}
+  <h1 class="scene__slab">{label}</h1>
+  <div class="scene__body"><slot /></div>
+  <aside class="scene__guide">
+    <span class="scene__q">{question}</span>
+    <div class="scene__actions">
+      {kind === 'journal' && (
+        <button class="scene__btn" type="button" data-water-pause aria-pressed="false">[P] <span>Dừng nước</span></button>
+      )}
+      <button class="scene__back" type="button" data-back><i aria-hidden="true">↶</i><b>Về</b></button>
+    </div>
+  </aside>
+</section>
+{preset && <script type="application/json" data-stage-preset-json set:html={JSON.stringify(preset)}></script>}
+<script>
+  import { navigate } from 'astro:transitions/client';
+  import { initHomeWater, destroyHomeWater } from '../scripts/home-water';
+  import { getSharedAudio } from '../scripts/procedural-fx';
+  import { readAtelierConfig } from '../scripts/layout-config';
+  const go = () => {
+    const cfg = readAtelierConfig();
+    const sfx = getSharedAudio();
+    sfx.setMuted(!cfg.sfxEnabled);
+    sfx.setVolume(cfg.sfxVolume);
+    if (cfg.sfxEnabled) sfx.play('back');
+    navigate(document.querySelector<HTMLElement>('[data-scene]')?.dataset.backHref ?? '/');
+  };
+  let off: (() => void) | null = null;
+  const bind = () => {
+    off?.();
+    const scene = document.querySelector<HTMLElement>('[data-scene]');
+    if (!scene) return;
+    const btn = document.querySelector('[data-back]');
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Backspace') {
+        const tgt = e.target as HTMLElement | null;
+        if (tgt?.closest?.('input, textarea, select')) return;
+        e.preventDefault();
+        go();
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'p') {
+        document.querySelector<HTMLButtonElement>('[data-water-pause]')?.click();
+      }
+    };
+    btn?.addEventListener('click', go);
+    addEventListener('keydown', onKey);
+    scene.dataset.bound = '1';
+    off = () => {
+      btn?.removeEventListener('click', go);
+      removeEventListener('keydown', onKey);
+      delete scene.dataset.bound;
+      off = null;
+    };
+  };
+  if (document.querySelector('[data-scene]')) bind();
+  document.addEventListener('astro:after-swap', () => { bind(); initHomeWater(); });
+  document.addEventListener('astro:page-load', () => { bind(); initHomeWater(); });
+  document.addEventListener('astro:before-swap', () => { off?.(); destroyHomeWater(); });
+</script>

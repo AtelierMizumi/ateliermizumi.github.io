@@ -1,0 +1,32 @@
+Processed 1622924 files, 1544217 regular extents (1647140 refs), 817759 inline.
+Type       Perc     Disk Usage   Uncompressed Referenced  
+TOTAL       73%      178G         244G         253G       
+none       100%      144G         144G         148G       
+zstd        33%       33G          99G         104G       
+prealloc   100%       50M          50M          41M       
+
+Overall:
+    Device size:		 472.92GiB
+    Device allocated:		 206.07GiB
+    Device unallocated:		 266.85GiB
+    Device missing:		     0.00B
+    Device slack:		     0.00B
+    Used:			 197.63GiB
+    Free (estimated):		 273.60GiB	(min: 140.17GiB)
+    Free (statfs, df):		 273.59GiB
+    Data ratio:			      1.00
+    Metadata ratio:		      2.00
+    Global reserve:		 386.91MiB	(used: 0.00B)
+    Multiple profiles:		        no
+
+Data,single: Size:200.01GiB, Used:193.26GiB (96.63%)
+   /dev/mapper/luks-…	 200.01GiB
+
+Metadata,DUP: Size:3.00GiB, Used:2.18GiB (72.77%)
+   /dev/mapper/luks-…	   6.00GiB
+
+System,DUP: Size:32.00MiB, Used:48.00KiB (0.15%)
+   /dev/mapper/luks-…	  64.00MiB
+
+Unallocated:
+   /dev/mapper/luks-…	 266.85GiB

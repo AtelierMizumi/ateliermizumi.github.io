@@ -1,0 +1,7 @@
+[Unit]
+Description=Kiểm tra dung lượng mỗi 30 phút
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=30min
+[Install]
+WantedBy=timers.target

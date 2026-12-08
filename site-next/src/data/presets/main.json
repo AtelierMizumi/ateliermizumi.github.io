@@ -1,0 +1,249 @@
+{
+  "version": 2,
+  "sceneId": "main",
+  "shaderProfile": "p3r-closeup-soft",
+  "characterMode": "hero",
+  "lookdev": {
+    "face": {
+      "sdfThreshold": 0.56,
+      "skinShadeColor": "#88EEFF",
+      "jawRimColor": "#7DF6FF",
+      "jawRimThreshold": 0.78,
+      "blushStrength": 0.48
+    },
+    "lips": {
+      "lipSoft": 1,
+      "creaseColor": "#0F214C",
+      "washColor": "#62E6FF",
+      "washAlpha": 0.62,
+      "glossCut": 0.72,
+      "glossPower": 0.96
+    },
+    "hair": {
+      "outerWaterMix": 0.8,
+      "outerWaterTint": "#001FB8",
+      "innerCyanColor": "#00DCFF",
+      "innerTipColor": "#7DF6FF",
+      "accentMagentaColor": "#FF2E88",
+      "accentAmount": 0.78,
+      "depthShadowOffset": [
+        0.032,
+        0.042
+      ],
+      "depthShadowBias": 0.0025,
+      "eyeThroughAlpha": 0.48
+    },
+    "outlines": {
+      "clothInkColor": "#0D4AE6",
+      "featureInkColor": "#060A18",
+      "baseWidthPx": 1.8
+    },
+    "silhouetteShadow": {
+      "enabled": true,
+      "color": "#B4BFD6",
+      "offsetViewport": [
+        -0.025,
+        0.02
+      ]
+    }
+  },
+  "camera": {
+    "anchorBone": "head",
+    "distInHeadUnits": 2.95,
+    "fovDeg": 20,
+    "shiftViewport": [
+      -0.27,
+      -0.05
+    ],
+    "yawDeg": 14,
+    "pitchDeg": 1.5,
+    "rollDeg": -3.0
+  },
+  "pose": {
+    "vrmaClipKey": null,
+    "rootEulerRad": [
+      0.02,
+      0.34,
+      -0.04
+    ],
+    "boneOffsetsRad": {
+      "spine": [
+        0.05,
+        0.06,
+        -0.02
+      ],
+      "chest": [
+        0.06,
+        0.08,
+        0.03
+      ],
+      "neck": [
+        -0.04,
+        0.08,
+        0.02
+      ],
+      "head": [
+        -0.05,
+        -0.22,
+        -0.06
+      ],
+      "leftShoulder": [
+        0,
+        -0.04,
+        -0.05
+      ],
+      "leftUpperArm": [
+        0.08,
+        -0.18,
+        -1.24
+      ],
+      "leftLowerArm": [
+        0.06,
+        -0.46,
+        0
+      ],
+      "leftHand": [
+        0.10,
+        -0.12,
+        -0.18
+      ],
+      "rightShoulder": [
+        0,
+        0.08,
+        -0.06
+      ],
+      "rightUpperArm": [
+        0.10,
+        0.48,
+        1.00
+      ],
+      "rightLowerArm": [
+        0.14,
+        1.62,
+        -0.12
+      ],
+      "rightHand": [
+        -0.12,
+        -0.16,
+        0.12
+      ],
+      "leftThumbProximal": [
+        0.15,
+        0.2,
+        -0.25
+      ],
+      "leftIndexProximal": [
+        0,
+        0,
+        -0.38
+      ],
+      "leftIndexIntermediate": [
+        0,
+        0,
+        -0.45
+      ],
+      "leftMiddleProximal": [
+        0,
+        0,
+        -0.42
+      ],
+      "leftMiddleIntermediate": [
+        0,
+        0,
+        -0.5
+      ],
+      "leftRingProximal": [
+        0,
+        0,
+        -0.48
+      ],
+      "leftRingIntermediate": [
+        0,
+        0,
+        -0.55
+      ],
+      "leftLittleProximal": [
+        0,
+        0,
+        -0.52
+      ],
+      "leftLittleIntermediate": [
+        0,
+        0,
+        -0.58
+      ],
+      "rightThumbProximal": [
+        0.15,
+        -0.2,
+        0.25
+      ],
+      "rightIndexProximal": [
+        0,
+        0,
+        0.38
+      ],
+      "rightIndexIntermediate": [
+        0,
+        0,
+        0.45
+      ],
+      "rightMiddleProximal": [
+        0,
+        0,
+        0.42
+      ],
+      "rightMiddleIntermediate": [
+        0,
+        0,
+        0.5
+      ],
+      "rightRingProximal": [
+        0,
+        0,
+        0.48
+      ],
+      "rightRingIntermediate": [
+        0,
+        0,
+        0.55
+      ],
+      "rightLittleProximal": [
+        0,
+        0,
+        0.52
+      ],
+      "rightLittleIntermediate": [
+        0,
+        0,
+        0.58
+      ],
+      "leftUpperLeg": [
+        -0.2,
+        0,
+        0.1
+      ],
+      "leftLowerLeg": [
+        0.28,
+        0,
+        0
+      ],
+      "rightUpperLeg": [
+        -0.08,
+        0,
+        -0.12
+      ],
+      "rightLowerLeg": [
+        0.18,
+        0,
+        0
+      ]
+    },
+    "expression": {
+      "sad": 0
+    },
+    "lidClose": 0.05
+  },
+  "props": {
+    "active": []
+  }
+}

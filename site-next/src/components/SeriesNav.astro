@@ -1,0 +1,48 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  series: string;
+  currentId: string;
+  posts: CollectionEntry<'posts'>[];
+}
+
+const { series, currentId, posts } = Astro.props;
+const SERIES_TITLES: Record<string, string> = {
+  atelier6k: 'Atelier6K Hardware Devlog',
+};
+const seriesTitle = SERIES_TITLES[series] ?? series;
+const isAtelier6k = series.toLowerCase() === 'atelier6k';
+---
+<nav class="series-nav" aria-label="Chuỗi bài viết" data-series-nav={series}>
+  <div class="series-nav__head">
+    <div>
+      <small class="series-nav__kicker">DEVLOG SERIES</small>
+      <strong class="series-nav__title">{seriesTitle}</strong>
+    </div>
+    <a class="series-nav__all" href={`/journal/?series=${encodeURIComponent(series)}`}>Xem toàn bộ series</a>
+  </div>
+
+  <ol class="series-nav__list">
+    {posts.map((item, idx) => (
+      <li aria-current={item.id === currentId ? 'page' : undefined}>
+        <span class="series-nav__idx">Part {idx + 1}</span>
+        {item.id === currentId
+          ? <strong>{item.data.title}</strong>
+          : <a href={`/posts/${item.id}/`}>{item.data.title}</a>}
+      </li>
+    ))}
+  </ol>
+
+  {isAtelier6k && (
+    <aside class="ds-callout ds-callout--tip series-nav__spoke" data-label="3D Hardware Showcase">
+      <p>Khám phá mô hình 3D, sơ đồ mạch KiCanvas & BOM theo từng revision:</p>
+      <div class="series-nav__links">
+        <a href="/atelier-keypad/#rev0" data-astro-reload>Rev 0 · ATmega32U4 (2022)</a>
+        <a href="/atelier-keypad/#rev1" data-astro-reload>Rev 1 · Python PCB (2026)</a>
+        <a href="/atelier-keypad/#rev2" data-astro-reload>Rev 2 · Hall Effect 8 kHz</a>
+        <a href="/atelier-keypad/?lang=ja#rev2" data-astro-reload>日本語デモ (HDK)</a>
+      </div>
+    </aside>
+  )}
+</nav>

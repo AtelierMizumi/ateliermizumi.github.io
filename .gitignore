@@ -23,3 +23,26 @@ package-lock.json
 !.vscode/tasks.json
 
 # Misc
+.wrangler/
+site-next/.wrangler/
+
+# Rebuild: private or third-party material never enters the repo
+docs/rebuild/**/private/
+docs/rebuild/**/*.vrm
+docs/rebuild/**/*.wav
+docs/rebuild/**/frames/
+site-next/node_modules
+site-next/dist
+site-next/**/node_modules
+site-next/**/dist*
+site-next/**/test-results
+site-next/**/playwright-report
+site-next/**/.astro
+site-next/**/public/tone.wav
+# site-next: content is generated from _posts/ and _tabs/ until cutover (single source of truth)
+site-next/src/content/posts/
+site-next/src/content/pages/about.md
+site-next/public/assets/img/posts/
+!site-next/package-lock.json
+!site-next/src/vendor/
+!site-next/src/vendor/**

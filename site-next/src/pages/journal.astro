@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import SceneFrame from '../components/SceneFrame.astro';
+import journalPreset from '../data/presets/journal.json';
+import { publishedPosts } from '../lib/posts';
+import { monthDay, yearOf } from '../lib/dates';
+const posts = await publishedPosts();
+---
+<Base title="Journal" lang="vi">
+  <SceneFrame kind="journal" label="JOURNAL" question="Bạn muốn đọc bài nào?" preset={journalPreset}>
+    <div class="series-filter" data-series-banner hidden>
+      <span data-series-label></span>
+      <span class="series-filter__actions">
+        <a class="series-filter__link" data-series-spoke href="/atelier-keypad/" data-astro-reload hidden>Mở 3D Demo & BOM</a>
+        <a class="series-filter__link" href="/journal/">Tất cả bài viết</a>
+      </span>
+    </div>
+    <ol class="posts" data-posts>
+      {posts.map((p) => (
+        <li data-series={p.data.series ?? ''}>
+          <a href={`/posts/${p.id}/`}>
+            <time datetime={p.data.date.toISOString()}>{yearOf(p.data.date)} · {monthDay(p.data.date)}</time>
+            <span><strong>{p.data.title}</strong>{p.data.description && <small>{p.data.description}</small>}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </SceneFrame>
+  <script>
+    const SERIES_LABELS: Record<string, string> = {
+      atelier6k: 'Atelier6K Hardware Devlog',
+    };
+
+    const syncSeriesFilter = () => {
+      const list = document.querySelector<HTMLElement>('[data-posts]');
+      const banner = document.querySelector<HTMLElement>('[data-series-banner]');
+      if (!list || !banner) return;
+
+      const labelEl = banner.querySelector<HTMLElement>('[data-series-label]');
+      const spokeEl = banner.querySelector<HTMLAnchorElement>('[data-series-spoke]');
+      const rawSeries = new URLSearchParams(location.search).get('series')?.trim().toLowerCase() ?? '';
+      const items = [...list.querySelectorAll<HTMLLIElement>('li[data-series]')];
+
+      if (!rawSeries) {
+        items.forEach((li) => { li.hidden = false; });
+        banner.hidden = true;
+        if (spokeEl) spokeEl.hidden = true;
+        return;
+      }
+
+      let count = 0;
+      for (const li of items) {
+        const match = (li.dataset.series ?? '').toLowerCase() === rawSeries;
+        li.hidden = !match;
+        if (match) count++;
+      }
+
+      if (labelEl) {
+        const display = SERIES_LABELS[rawSeries] ?? rawSeries;
+        labelEl.textContent = `Series: ${display} (${count} bài)`;
+      }
+      if (spokeEl) spokeEl.hidden = rawSeries !== 'atelier6k';
+      banner.hidden = false;
+    };
+
+    document.addEventListener('astro:page-load', syncSeriesFilter);
+    if (document.querySelector('[data-posts]')) syncSeriesFilter();
+  </script>
+</Base>

@@ -1,0 +1,87 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { MENU, CYANS, redClip, wedgeClip, wedgeBox } from '../data/menu';
+import mainPreset from '../data/presets/main.json';
+import '../styles/home.css';
+const posts = (await getCollection('posts')).filter((p) => !p.data.draft).length;
+---
+<Base title="Atelier Mizumi" lang="vi">
+  <div class="home" data-stage-zone="hero-left">
+    <canvas class="water" data-water aria-hidden="true"></canvas>
+    <div class="home__slab--left" aria-hidden="true"></div>
+    <div class="home__name" aria-hidden="true">MINH THUAN</div>
+    <div class="home__count"><b>{posts} bài</b><small>journal</small></div>
+    <aside class="home__rail" aria-hidden="true"><span>ATELIER // MIZUMI</span><span>01 · MAIN</span></aside>
+    <nav class="menu" aria-label="Menu chính" data-menu>
+      <ol class="menu__list">
+        {MENU.map((m, i) => (
+          <li class="menu__li" style={`--off:${m.off};--z:${i + 1}`}>
+            <a class="menu__item" href={m.href ?? '#'} data-index={i} data-soon={m.href ? undefined : ''}
+               data-command={m.command} data-question={m.question} data-note={m.tempNote ?? ''} data-w={m.w}
+               style={`--w:${m.w};--rot:${m.rot}deg;--tint:${CYANS[i % 3]};--clip:${redClip(m.w)};--wedge:${wedgeClip(m.w)};--wl:${wedgeBox(m.w).left}em;--wt:${wedgeBox(m.w).top}em;--ww:${wedgeBox(m.w).width}em;--wh:${wedgeBox(m.w).height}em`}>
+              <span class="menu__wedge menu__wedge--pink" aria-hidden="true"></span>
+              <span class="menu__wedge menu__wedge--white" aria-hidden="true"></span>
+              <span class="menu__text">{m.label}</span>
+              <span class="menu__red" aria-hidden="true">{m.label}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <div class="home__debug" data-debug hidden></div>
+    <aside class="guide" aria-live="polite">
+      <span class="guide__cmd" data-cmd></span>
+      <span class="guide__q" data-q></span>
+      <div class="guide__actions">
+        <button class="guide__btn" type="button" data-layout-toggle aria-pressed="false">[L] <span>MP3 Dock</span></button>
+        <button class="guide__btn" type="button" data-water-pause aria-pressed="false">[P] <span>Dừng nước</span></button>
+        <button class="guide__btn" type="button" data-audio-toggle aria-pressed="false">[M] <span>Âm thanh</span></button>
+        <button class="guide__btn" type="button" data-replay>[R] <span>Xem lại</span></button>
+      </div>
+      <div class="ds-prompts guide__prompts" data-prompts></div>
+    </aside>
+    <aside class="mp3-dock" data-mp3-dock hidden aria-label="Trình phát MP3 nhanh">
+      <div class="mp3-dock__head">
+        <span class="mp3-dock__badge">WALKMAN // DOCK</span>
+        <a class="mp3-dock__full" href="/music/">Mở Studio ↗</a>
+      </div>
+      <div class="mp3-dock__now">
+        <strong class="mp3-dock__title" data-mp3-title>Midnight Aqua (Synth Demo)</strong>
+        <small class="mp3-dock__artist" data-mp3-artist>Atelier Mizumi · WebAudio</small>
+      </div>
+      <canvas class="mp3-dock__bars" data-mp3-bars width="240" height="32" aria-hidden="true"></canvas>
+      <div class="mp3-dock__controls">
+        <button class="mp3-dock__btn" type="button" data-mp3-prev aria-label="Bài trước">⏮</button>
+        <button class="mp3-dock__btn mp3-dock__btn--play" type="button" data-mp3-toggle aria-pressed="false"><span>Phát</span></button>
+        <button class="mp3-dock__btn" type="button" data-mp3-next aria-label="Bài tiếp">⏭</button>
+        <button class="mp3-dock__btn" type="button" data-mp3-pick title="Mở file MP3 từ máy">+ MP3</button>
+        <input class="mp3-dock__file" type="file" data-mp3-file accept="audio/*" multiple hidden />
+      </div>
+      <div class="mp3-dock__foot">
+        <label class="mp3-dock__vol"><span>Vol</span><input type="range" min="0" max="100" value="65" data-mp3-volume /></label>
+        <span class="mp3-dock__energy" hidden data-mp3-energy>0.00</span>
+      </div>
+    </aside>
+  </div>
+  <script type="application/json" data-stage-preset-json set:html={JSON.stringify(mainPreset)}></script>
+  <script>
+    import { initMenu } from '../scripts/menu';
+    import { initHomeWater, destroyHomeWater } from '../scripts/home-water';
+    import { replayLoading } from '../scripts/loading';
+    (window as any).__menuInit = initMenu;
+    document.addEventListener('astro:before-swap', () => {
+      (window as any).__menu?.destroy();
+      destroyHomeWater();
+    });
+    document.addEventListener('astro:after-swap', () => {
+      initHomeWater();
+      if (!document.querySelector('[data-menu][data-bound="1"]')) initMenu();
+    });
+    document.addEventListener('astro:page-load', () => {
+      if (!document.querySelector('[data-menu][data-bound="1"]')) initMenu();
+      initHomeWater();
+      document.querySelector('[data-replay]')?.addEventListener('click', replayLoading);
+    });
+  </script>
+</Base>
