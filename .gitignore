@@ -23,6 +23,8 @@ package-lock.json
 !.vscode/tasks.json
 
 # Misc
+.wrangler/
+site-next/.wrangler/
 
 # Rebuild: private or third-party material never enters the repo
 docs/rebuild/**/private/

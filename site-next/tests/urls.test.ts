@@ -39,9 +39,11 @@ describe('URL contract', () => {
     const feed = readFileSync(join(DIST, 'feed.xml'), 'utf8');
     expect(feed).toContain('http://www.w3.org/2005/Atom');
     expect((feed.match(/<entry>/g) ?? []).length).toBe(5); // same limit as the live jekyll-feed
-    expect(feed).toContain('<id>https://blog.minhthuan.dev/posts/osu-beatmap-offline-cache-freshness/</id>');
+    expect(feed).toContain('<id>https://minhthuan.dev/posts/osu-beatmap-offline-cache-freshness/</id>');
     const sitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
-    for (const s of SLUGS) expect(sitemap, s).toContain(`<loc>https://blog.minhthuan.dev/posts/${s}/</loc>`);
+    expect(sitemap).toContain('<loc>https://minhthuan.dev/projects/</loc>');
+    expect(sitemap).toContain('<loc>https://minhthuan.dev/journal/</loc>');
+    for (const s of SLUGS) expect(sitemap, s).toContain(`<loc>https://minhthuan.dev/posts/${s}/</loc>`);
     expect(readFileSync(join(DIST, 'CNAME'), 'utf8').trim()).toBe('blog.minhthuan.dev');
   });
 

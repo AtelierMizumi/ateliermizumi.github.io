@@ -18,7 +18,7 @@ import { portfolio } from '../data/portfolio';
       <ul>{portfolio.facts.map((f) => <li>{f}</li>)}</ul>
       <p class="portfolio__links">{portfolio.links.map((l) => l.href.startsWith('http')
         ? <a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>
-        : <a href={l.href}>{l.label}</a>)}
+        : <a href={l.href} data-astro-reload={l.href.startsWith('/atelier-keypad') ? '' : undefined}>{l.label}</a>)}
         {portfolio.cv && <a data-cv href={portfolio.cv} target="_blank" rel="noopener noreferrer">CV (PDF)</a>}</p>
     </div>
   </SceneFrame>

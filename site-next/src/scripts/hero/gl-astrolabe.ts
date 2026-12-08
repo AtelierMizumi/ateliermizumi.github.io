@@ -68,16 +68,16 @@ interface SceneFraming {
 }
 
 const SCENE_FRAMING: Record<string, SceneFraming> = {
-  main:      { shiftX: -0.27, shiftXMobile: -0.08, shiftY: 0.01,  dist: 5.1, alpha: 1.0,  shadowOp: 0.45, lutTint: '#FFFFFF', lutStrength: 0.0  },
-  journal:   { shiftX:  0.27, shiftXMobile:  0.18, shiftY: -0.02, dist: 5.5, alpha: 0.34, shadowOp: 0.0,  lutTint: '#D7ECFF', lutStrength: 0.14 },
-  projects:  { shiftX:  0.27, shiftXMobile:  0.16, shiftY: -0.02, dist: 5.3, alpha: 1.0,  shadowOp: 0.42, lutTint: '#C2F2FF', lutStrength: 0.16 },
-  portfolio: { shiftX:  0.26, shiftXMobile:  0.16, shiftY: 0.02,  dist: 5.3, alpha: 1.0,  shadowOp: 0.42, lutTint: '#E9F2FF', lutStrength: 0.10 },
-  music:     { shiftX: -0.25, shiftXMobile: -0.10, shiftY: 0.04,  dist: 5.1, alpha: 1.0,  shadowOp: 0.36, lutTint: '#BCE8FF', lutStrength: 0.14 },
-  lounge:    { shiftX:  0.24, shiftXMobile:  0.14, shiftY: 0.04,  dist: 5.6, alpha: 0.65, shadowOp: 0.20, lutTint: '#B4D6FF', lutStrength: 0.18 },
-  about:     { shiftX:  0.27, shiftXMobile:  0.16, shiftY: 0.0,   dist: 5.3, alpha: 1.0,  shadowOp: 0.42, lutTint: '#D7EBFF', lutStrength: 0.12 },
-  archive:   { shiftX:  0.26, shiftXMobile:  0.14, shiftY: 0.0,   dist: 5.4, alpha: 0.92, shadowOp: 0.0,  lutTint: '#E8F2FF', lutStrength: 0.10 },
-  contact:   { shiftX:  0.26, shiftXMobile:  0.16, shiftY: 0.0,   dist: 5.3, alpha: 1.0,  shadowOp: 0.42, lutTint: '#DCEBFF', lutStrength: 0.12 },
-  config:    { shiftX: -0.24, shiftXMobile: -0.10, shiftY: 0.0,   dist: 5.6, alpha: 0.60, shadowOp: 0.0,  lutTint: '#B6DBFF', lutStrength: 0.18 },
+  main:      { shiftX: -0.31, shiftXMobile: -0.14, shiftY:  0.02, dist: 8.2, alpha: 1.0,  shadowOp: 0.42, lutTint: '#FFFFFF', lutStrength: 0.0  },
+  journal:   { shiftX:  0.29, shiftXMobile:  0.18, shiftY:  0.04, dist: 8.4, alpha: 0.30, shadowOp: 0.0,  lutTint: '#D7ECFF', lutStrength: 0.14 },
+  projects:  { shiftX:  0.27, shiftXMobile:  0.18, shiftY:  0.08, dist: 8.2, alpha: 1.0,  shadowOp: 0.38, lutTint: '#C2F2FF', lutStrength: 0.16 },
+  portfolio: { shiftX:  0.27, shiftXMobile:  0.18, shiftY:  0.08, dist: 8.2, alpha: 1.0,  shadowOp: 0.38, lutTint: '#E9F2FF', lutStrength: 0.10 },
+  music:     { shiftX: -0.29, shiftXMobile: -0.12, shiftY:  0.06, dist: 8.0, alpha: 1.0,  shadowOp: 0.32, lutTint: '#BCE8FF', lutStrength: 0.14 },
+  lounge:    { shiftX:  0.27, shiftXMobile:  0.16, shiftY:  0.08, dist: 8.4, alpha: 0.62, shadowOp: 0.18, lutTint: '#B4D6FF', lutStrength: 0.18 },
+  about:     { shiftX:  0.27, shiftXMobile:  0.18, shiftY:  0.08, dist: 8.2, alpha: 1.0,  shadowOp: 0.38, lutTint: '#D7EBFF', lutStrength: 0.12 },
+  archive:   { shiftX:  0.27, shiftXMobile:  0.16, shiftY:  0.08, dist: 8.3, alpha: 0.90, shadowOp: 0.0,  lutTint: '#E8F2FF', lutStrength: 0.10 },
+  contact:   { shiftX:  0.27, shiftXMobile:  0.18, shiftY:  0.08, dist: 8.2, alpha: 1.0,  shadowOp: 0.38, lutTint: '#DCEBFF', lutStrength: 0.12 },
+  config:    { shiftX: -0.27, shiftXMobile: -0.12, shiftY:  0.04, dist: 8.4, alpha: 0.58, shadowOp: 0.0,  lutTint: '#B6DBFF', lutStrength: 0.18 },
 };
 
 function createToonRamp3(): DataTexture {
@@ -165,7 +165,7 @@ export async function mountGlAstrolabe(
   const cyanMat = new MeshBasicMaterial({ color: 0x62e6ff });
   const paperMat = new MeshToonMaterial({ color: 0xf7fbff, gradientMap: rampTex });
   const warmMat = new MeshBasicMaterial({ color: 0xff2d2d });
-  const dialRingMat = new MeshBasicMaterial({ color: 0x061a6e, side: DoubleSide, transparent: true, opacity: 0.72 });
+  const dialRingMat = new MeshBasicMaterial({ color: 0x061a6e, side: DoubleSide, transparent: true, opacity: 0.42 });
 
   const root = new Group();
   scene.add(root);
@@ -361,12 +361,13 @@ export async function mountGlAstrolabe(
   function updateCamera() {
     const isMobile = window.innerWidth <= 760;
     const isTablet = !isMobile && window.innerWidth <= 1024;
-    const distScale = isMobile ? 1.48 : isTablet ? 1.18 : 1.0;
+    const distScale = isMobile ? 1.55 : isTablet ? 1.18 : 1.0;
     const dist = currentFraming.dist * distScale;
     const shiftX = isMobile ? currentFraming.shiftXMobile : currentFraming.shiftX;
+    const shiftY = isMobile ? -0.16 : currentFraming.shiftY;
     const viewH = 2 * Math.tan(MathUtils.degToRad(camera.fov / 2)) * dist;
     const offsetX = -shiftX * viewH * camera.aspect;
-    const offsetY = -currentFraming.shiftY * viewH;
+    const offsetY = -shiftY * viewH;
 
     camera.position.set(offsetX, offsetY, dist);
     camera.lookAt(offsetX, offsetY, 0);

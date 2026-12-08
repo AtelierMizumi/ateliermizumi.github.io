@@ -7,7 +7,12 @@ import { tracks } from '../data/tracks';
 <Base title="Lounge" lang="vi">
   <SceneFrame kind="lounge" label="LOUNGE" question="Bạn muốn nghe gì?" preset={loungePreset} giantAngleDeg={0}>
     {tracks.length === 0
-      ? <p class="lounge__empty" data-lounge-empty>Chưa có bài nào.</p>
+      ? (
+        <div>
+          <p class="lounge__empty" data-lounge-empty>Chưa có bài nào.</p>
+          <p style="margin-top:0.8em"><a class="music-btn" href="/music/">Mở Walkman Music Studio →</a></p>
+        </div>
+      )
       : <ul class="tracks" data-tracks>{tracks.map((t) => <li><strong>{t.title}</strong> <span>{t.artist}</span> <small>{t.license}</small><audio controls preload="none" src={t.src}></audio></li>)}</ul>}
   </SceneFrame>
 </Base>
