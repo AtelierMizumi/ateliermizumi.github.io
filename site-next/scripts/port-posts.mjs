@@ -107,7 +107,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     assetsSrc: join(repo, 'assets/img/posts'), assetsDest: join(site, 'public/assets/img/posts') });
   // /about/ (Chirpy tab): keep the URL; the page itself moves into Portfolio in S4
   mkdirSync(join(site, 'src/content/pages'), { recursive: true });
-  const about = readFileSync(join(repo, '_tabs/about.md'), 'utf8').replace(/^(icon|order|toc|date):.*\n/gm, '');
+  // Drop the external stat badges (vercel-hosted, flaky 503s); the source tab stays untouched.
+  const about = readFileSync(join(repo, '_tabs/about.md'), 'utf8')
+    .replace(/^(icon|order|toc|date):.*\n/gm, '')
+    .replace(/## GitHub Activity[\s\S]*?(?=## Support My Work)/, '');
   writeFileSync(join(site, 'src/content/pages/about.md'), about.replace(/^---\n/, '---\nlang: en\n'));
   console.log(`ported ${r.ported} posts, copied ${r.assets} images`);
 }
