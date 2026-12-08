@@ -52,9 +52,9 @@ console.log('viewport', W, H, 'start rot', JSON.stringify(start.rot), 'off', JSO
 const r0 = await report(); console.log('current  worst overlap per pair (any selection):', fmt(r0), '\n         max', (r0.max * 100).toFixed(0) + '%');
 if (tune) {
   const target = start.rot, off0 = start.off;
-  const bounds = target.map((t, i) => (i === 4 ? [1.5, 8] : [-30, -6]));   // keep the opposite-tilted word positive
+  const bounds = target.map((t, i) => (i === target.length - 1 ? [5.5, 11] : [-27, -1]));   // keep last item (CONFIG) counter-slanted +6..+11 deg
   let best = { rot: target.slice(), off: off0.slice(), cost: 1e9 }, cur = { rot: target.slice(), off: off0.slice() };
-  const LIMIT = +(process.env.LIMIT ?? .22);                    // worst allowed overlap of a pair, as a fraction of the smaller word
+  const LIMIT = +(process.env.LIMIT ?? .20);                    // worst allowed overlap of a pair, as a fraction of the smaller word
   const cost = (o, rot, off) => 40 * Math.max(0, o.max - LIMIT) + 2 * o.sumsq + .012 * rot.reduce((s, r, i) => s + (r - target[i]) ** 2, 0) + .6 * off.reduce((s, v, i) => s + (v - off0[i]) ** 2, 0);
   const evalp = async (rot, off) => { await page.evaluate(([r, o]) => window.__apply(r, o), [rot, off]); return report(); };
   let curC = cost(r0, cur.rot, cur.off); best.cost = curC;

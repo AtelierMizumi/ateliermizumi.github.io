@@ -1,15 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
-import SceneStub from '../components/SceneStub.astro';
+import SceneFrame from '../components/SceneFrame.astro';
+import contactPreset from '../data/presets/contact.json';
 import { contacts } from '../data/contact';
 ---
 <Base title="Contact" lang="vi">
-  <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800;1,900&display=swap" />
-  <SceneStub kind="contact" label="CONTACT" question="Bạn muốn gửi cho ai?">
+  <SceneFrame kind="contact" label="CONTACT" question="Bạn muốn gửi cho ai?" preset={contactPreset} giantAngleDeg={-9}>
     <ul class="contacts" data-contacts>
       {contacts.map((c) => <li>{c.href.startsWith('http')
         ? <a href={c.href} target="_blank" rel="noopener noreferrer"><strong>{c.label}</strong><span>{c.value}</span></a>
         : <a href={c.href}><strong>{c.label}</strong><span>{c.value}</span></a>}</li>)}
     </ul>
-  </SceneStub>
+  </SceneFrame>
 </Base>

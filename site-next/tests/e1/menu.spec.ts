@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => { await page.addInitScript(() => { navigator
 test('keyboard: arrows, w/s, j/k, Home/End and digits move the selection; exactly one item is selected', async ({ page }) => {
   await open(page);
   expect(await cur(page)).toBe(0);
-  for (const [key, want] of [['ArrowDown', 1], ['s', 2], ['j', 3], ['ArrowUp', 2], ['w', 1], ['k', 0], ['End', 5], ['Home', 0], ['5', 4], ['6', 5], ['1', 0]] as [string, number][]) {
+  for (const [key, want] of [['ArrowDown', 1], ['s', 2], ['j', 3], ['ArrowUp', 2], ['w', 1], ['k', 0], ['End', 8], ['Home', 0], ['5', 4], ['6', 5], ['9', 8], ['1', 0]] as [string, number][]) {
     await page.keyboard.press(key);
     expect(await cur(page), key).toBe(want);
     expect(await selectedCount(page)).toBe(1);
@@ -69,9 +69,9 @@ test('re-initialising three times (as a ClientRouter swap would) does not stack 
 test('touch: first tap selects, second tap opens', async ({ browser }) => {
   const ctx = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 }, baseURL: 'http://127.0.0.1:4430' });
   const page = await ctx.newPage(); await page.addInitScript(() => { navigator.getGamepads = () => []; (window as any).__skipLoading = true; }); await open(page);
-  const archive = page.locator('.menu__item').nth(4);
+  const archive = page.locator('.menu__item').nth(6);
   await archive.tap();
-  expect(await cur(page)).toBe(4); expect(new URL(page.url()).pathname).toBe('/');
+  expect(await cur(page)).toBe(6); expect(new URL(page.url()).pathname).toBe('/');
   await archive.tap();
   await page.waitForURL('**/archives/');
   await ctx.close();
@@ -88,7 +88,7 @@ test('reduced motion: no endless animation and nothing longer than 20 ms', async
 for (const [w, h] of [[1440, 810], [390, 844]]) {
   test(`layout at ${w}x${h}: every menu word is inside the viewport and clear of the count box and the guide`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h }); await open(page);
-    for (let i = 0; i < 6; i++) {                              // check with each item selected (the selected word is larger)
+    for (let i = 0; i < 9; i++) {                              // check with each item selected (the selected word is larger)
       await page.keyboard.press(i === 0 ? 'Home' : 'ArrowDown'); await page.waitForTimeout(250);
       const r = await page.evaluate(() => {
         const box = (e: Element) => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, r: b.right, b: b.bottom }; };

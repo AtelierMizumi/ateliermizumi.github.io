@@ -15,8 +15,18 @@ beforeAll(() => {
 
 describe('URL contract', () => {
   it('serves every post at /posts/<slug>/', () => {
-    expect(SLUGS).toHaveLength(14);
+    expect(SLUGS).toHaveLength(15);
     for (const s of SLUGS) expect(existsSync(join(DIST, 'posts', s, 'index.html')), s).toBe(true);
+  });
+
+  it('renders SeriesNav and Atelier6K spoke links on the Atelier6K devlog post', () => {
+    const page = html('posts/atelier6k-chiec-keypad-dau-tien');
+    expect(page).toContain('lang="vi"');
+    expect(page).toContain('data-series-nav="atelier6k"');
+    expect(page).toContain('/atelier-keypad/#rev0');
+    expect(page).toContain('/atelier-keypad/#rev1');
+    expect(page).toContain('/atelier-keypad/#rev2');
+    expect(page).toContain('/atelier-keypad/?lang=ja#rev2');
   });
 
   it('renders the post title and language into the page', () => {

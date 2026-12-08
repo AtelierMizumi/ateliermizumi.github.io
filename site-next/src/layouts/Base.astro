@@ -2,7 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import '../vendor/atelier-ds/atelier-ds.css';
 import '../styles/transitions.css';
-interface Props { title: string; lang?: 'vi' | 'en'; description?: string }
+interface Props { title: string; lang?: 'vi' | 'en' | 'ja'; description?: string }
 const { title, lang = 'en', description } = Astro.props;
 ---
 <!doctype html>
@@ -11,6 +11,7 @@ const { title, lang = 'en', description } = Astro.props;
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>{title}</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   {description && <meta name="description" content={description} />}
   <link rel="alternate" type="application/rss+xml" title="Feed" href="/feed.xml" />
   <ClientRouter />
@@ -18,6 +19,16 @@ const { title, lang = 'en', description } = Astro.props;
 </head>
 <body>
   <main><slot /></main>
-  <script>import '../scripts/transitions'; import { initLoading } from '../scripts/loading'; initLoading();</script>
+  <div id="atelier-stage-host" class="stage-host" transition:persist="atelier-stage" aria-hidden="true">
+    <canvas class="stage__hero" data-hero></canvas>
+    <canvas class="stage__fx" data-fx></canvas>
+    <div class="stage-fallback" hidden>WebGL tạm gián đoạn — đang hiển thị nền an toàn.</div>
+  </div>
+  <script>
+    import '../scripts/transitions';
+    import { initLoading } from '../scripts/loading';
+    import '../scripts/stage-host';
+    initLoading();
+  </script>
 </body>
 </html>

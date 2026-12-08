@@ -2,22 +2,32 @@
 import { formatDate } from '../../lib/dates';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import SceneStub from '../../components/SceneStub.astro';
+import SceneFrame from '../../components/SceneFrame.astro';
+import SeriesNav from '../../components/SeriesNav.astro';
+import journalPreset from '../../data/presets/journal.json';
 import { publishedPosts } from '../../lib/posts';
 export async function getStaticPaths() {
   const posts = await publishedPosts();
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+  return posts.map((post) => {
+    const series = post.data.series;
+    const seriesPosts = series
+      ? posts
+          .filter((p) => p.data.series === series)
+          .sort((a, b) => a.data.date.getTime() - b.data.date.getTime())
+      : [];
+    return { params: { slug: post.id }, props: { post, seriesPosts } };
+  });
 }
-const { post } = Astro.props;
+const { post, seriesPosts } = Astro.props;
 const { Content } = await render(post);
 ---
 <Base title={post.data.title} lang={post.data.lang} description={post.data.description}>
-  <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800;1,900&display=swap" />
-  <SceneStub kind="journal" label="JOURNAL" question="Đọc xong rồi?" backHref="/journal/" wide>
+  <SceneFrame kind="journal" label="JOURNAL" question="Đọc xong rồi?" backHref="/journal/" wide preset={journalPreset}>
     <article class="post">
       <h2>{post.data.title}</h2>
       <p class="post__meta"><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time> · {post.data.tags.map((t) => <a href={`/tags/${t}/`}>#{t}</a>)}</p>
       <Content />
+      {post.data.series && <SeriesNav series={post.data.series} currentId={post.id} posts={seriesPosts} />}
     </article>
-  </SceneStub>
+  </SceneFrame>
 </Base>

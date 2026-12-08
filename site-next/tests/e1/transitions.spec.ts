@@ -19,7 +19,7 @@ test('forward: a water blob (not a circle) reveals the new page, covering the wh
   await waitAnims(page);
   expect(await page.evaluate(() => document.documentElement.dataset.vt)).toBe('forward');
   const a = (await pseudoAnims(page))[0];
-  expect(a.dur).toBeGreaterThanOrEqual(450); expect(a.dur).toBeLessThanOrEqual(600);
+  expect(a.dur).toBeGreaterThanOrEqual(180); expect(a.dur).toBeLessThanOrEqual(260);
   expect(a.kf.length).toBeGreaterThanOrEqual(20);
   const w = 1280, h = 720;                                    // the Playwright default viewport
   const last = a.kf[a.kf.length - 1].clipPath as string;
@@ -71,7 +71,7 @@ test('reduced motion: no custom reveal is applied', async ({ page }) => {
 });
 
 test('every menu item reaches a screen and Esc returns home', async ({ page }) => {
-  for (const [i, path] of ['/journal/', '/projects/', '/portfolio/', '/lounge/', '/archives/', '/contact/'].entries()) {
+  for (const [i, path] of ['/journal/', '/projects/', '/portfolio/', '/music/', '/lounge/', '/about/', '/archives/', '/contact/', '/config/'].entries()) {
     await open(page); await page.keyboard.press(String(i + 1)); await page.keyboard.press('Enter');
     await page.waitForURL('**' + path); await expect(page.locator('[data-scene]')).toBeVisible();
     await page.keyboard.press('Escape'); await page.waitForURL((u) => u.pathname === '/');

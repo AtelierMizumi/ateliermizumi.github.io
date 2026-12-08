@@ -11,7 +11,7 @@ const posts = defineCollection({
     description: z.string().optional(),
     categories: z.array(z.string()).default([]),
     tags: z.array(z.string()).default([]),
-    lang: z.enum(['vi', 'en']).default('en'),
+    lang: z.enum(['vi', 'en', 'ja']).default('en'),
     draft: z.boolean().default(false),
     series: z.string().optional(),
     source_revision: z.string().optional(),
