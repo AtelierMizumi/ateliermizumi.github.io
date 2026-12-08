@@ -1,4 +1,4 @@
-name: "Site-Next CI"
+name: "Midnight Atelier CI"
 on:
   push:
     branches:
@@ -13,15 +13,12 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: "site-next-ci-${{ github.ref }}"
+  group: "midnight-atelier-ci-${{ github.ref }}"
   cancel-in-progress: true
 
 jobs:
   verify:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: site-next
 
     steps:
       - name: Checkout
@@ -32,15 +29,15 @@ jobs:
         with:
           node-version: "22"
           cache: "npm"
-          cache-dependency-path: site-next/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
       - name: Lint Atelier6K post
-        run: npm run blog:lint -- ../_posts/2026-11-16-atelier6k-chiec-keypad-dau-tien.md
+        run: npm run blog:lint -- src/content/posts/atelier6k-chiec-keypad-dau-tien.md
 
-      - name: Build site-next
+      - name: Build Astro site
         run: npm run build
 
       - name: Run unit and contract tests

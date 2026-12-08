@@ -2,63 +2,36 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Run Jekyll Server",
+      "label": "Astro Dev Server",
       "type": "shell",
-      "command": "./tools/run.sh",
+      "command": "npm run dev",
       "group": {
         "kind": "build",
         "isDefault": true
       },
       "problemMatcher": [],
-      "detail": "Runs the Jekyll server with live reload."
+      "detail": "Starts the Midnight Atelier Astro dev server."
     },
     {
-      "label": "Build Jekyll Site",
-      "type": "shell",
-      "command": "./tools/test.sh",
-      "group": {
-        "kind": "build"
-      },
-      "problemMatcher": [],
-      "detail": "Build the Jekyll site for production."
-    },
-    {
-      "label": "Build JS (watch)",
-      "type": "shell",
-      "command": "npm run watch:js",
-      "group": {
-        "kind": "build"
-      },
-      "problemMatcher": [],
-      "detail": "Build JS files in watch mode."
-    },
-    {
-      "label": "Build CSS",
-      "type": "shell",
-      "command": "npm run build:css",
-      "group": {
-        "kind": "build"
-      },
-      "problemMatcher": [],
-      "detail": "Build CSS files."
-    },
-    {
-      "label": "Build JS & CSS",
+      "label": "Astro Production Build",
       "type": "shell",
       "command": "npm run build",
       "group": {
         "kind": "build"
       },
       "problemMatcher": [],
-      "detail": "Build JS & CSS for production."
+      "detail": "Builds the static site into dist/."
     },
     {
-      "label": "Run Jekyll Server + Build JS (watch)",
-      "dependsOn": ["Run Jekyll Server", "Build JS (watch)"],
+      "label": "Run Unit & Contract Tests",
+      "type": "shell",
+      "command": "npm test",
       "group": {
-        "kind": "build"
+        "kind": "test",
+        "isDefault": true
       },
-      "detail": "Runs both the Jekyll server with live reload and build JS files in watch mode."
+      "problemMatcher": [],
+      "detail": "Runs Vitest unit and bundle/URL contract tests."
     }
   ]
 }

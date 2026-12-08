@@ -2,6 +2,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import zlib from 'node:zlib';
 import { chromium } from '@playwright/test';
 
@@ -39,7 +40,7 @@ function parseArgs(argv) {
   const opts = {
     phase: 1,
     routes: ['/'],
-    out: '../docs/superpowers/evidence/2026-11-23-p3r/gate1',
+    out: path.join(os.homedir(), '.local/state/agent-artifacts/ateliermizumi.github.io/visual-gate'),
   };
   for (const arg of argv) {
     if (arg.startsWith('--phase=')) opts.phase = Number(arg.slice(8)) || 1;

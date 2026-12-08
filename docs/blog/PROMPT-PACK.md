@@ -78,10 +78,10 @@ Finish with: the number of TODO(author), and the list of screenshots the author 
 
 ## After the model answers
 
-Save the Markdown as `docs/blog/drafts/<slug>.md`, then from `site-next/` run:
+Save the Markdown as `docs/blog/drafts/<slug>.md`, then from the repository root run:
 
 ```
-npm run blog:lint -- ../docs/blog/drafts/<slug>.md
+npm run blog:lint -- docs/blog/drafts/<slug>.md
 ```
 
 Paste any `error` lines back to the model with: `Fix these lint errors and output the full post again.` Repeat until there are 0 errors. Then add the screenshots and set `editorial_status: review`.
