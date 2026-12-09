@@ -5,6 +5,8 @@
 import { COLORS, rgb, steppedTime } from './waterstack';
 import { placeholderRoomCanvas } from './room';
 import { isReducedMotion } from './layout-config';
+import { t } from '../lib/i18n';
+import { getActiveLocale } from './i18n-runtime';
 
 const VS = 'attribute vec2 p;varying vec2 vUv;void main(){vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
 const HEAD = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 vUv;\n';
@@ -124,10 +126,17 @@ export function createWater(canvas: HTMLCanvasElement, opts: { pauseButton?: HTM
   try { paused = localStorage.getItem('water-paused') === '1'; } catch { /* storage blocked */ }
   const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }); io.observe(canvas);
   const btn = opts.pauseButton;
+  const syncPauseBtn = () => {
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', String(paused));
+    const sp = btn.querySelector('span');
+    if (sp) sp.textContent = t(getActiveLocale(), paused ? 'home.btn.waterResume' : 'home.btn.waterPause');
+  };
   const setPaused = (p: boolean) => {
     paused = p; try { localStorage.setItem('water-paused', p ? '1' : '0'); } catch { /* storage blocked */ }
-    if (btn) { btn.setAttribute('aria-pressed', String(p)); btn.querySelector('span')!.textContent = p ? 'Chạy nước' : 'Dừng nước'; }
+    syncPauseBtn();
     if (p) pausedAt = (performance.now() - t0) / 1000;
+    window.dispatchEvent(new CustomEvent('atelier:stage-pause', { detail: { paused: p } }));
   };
   if (btn) { btn.addEventListener('click', () => setPaused(!paused)); if (reduce) btn.hidden = true; }
   setPaused(paused);
@@ -135,7 +144,8 @@ export function createWater(canvas: HTMLCanvasElement, opts: { pauseButton?: HTM
   addEventListener('resize', onResize);
   const frame = (now: number) => {
     const inVt = document.documentElement.hasAttribute('data-vt');
-    if (!document.hidden && onScreen && !paused && !reduce && !inVt) {
+    const makotoOwnsBackdrop = document.documentElement.dataset.makotoActive === '1';
+    if (!document.hidden && onScreen && !paused && !reduce && !inVt && !makotoOwnsBackdrop) {
       const a = performance.now(); renderAt((now - t0) / 1000); if (opts.debug) gl.finish?.();
       acc += performance.now() - a; if (++frames === 30) { ms = acc / frames; acc = 0; frames = 0; if (opts.debug) opts.debug.textContent = `water ${ms.toFixed(2)} ms/frame CPU-side · ${canvas.width}×${canvas.height}`; }
     }
@@ -155,6 +165,7 @@ export function createWater(canvas: HTMLCanvasElement, opts: { pauseButton?: HTM
   };
   mql.addEventListener?.('change', onReduceChange);
   addEventListener('atelier:config-change', onReduceChange);
+  window.addEventListener('atelier:lang-change', syncPauseBtn);
   renderAt(3);                                                                                                 // first frame at once: the page snapshot of a view transition must never be flat
   if (!reduce) raf = requestAnimationFrame(frame);
   const readPx = (x: number, y: number, fb: WebGLFramebuffer | null, w: number, h: number) => { const px = new Uint8Array(4); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.readPixels(Math.min(w - 1, Math.floor(x * w)), Math.min(h - 1, Math.floor(y * h)), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return px; };
@@ -169,7 +180,7 @@ export function createWater(canvas: HTMLCanvasElement, opts: { pauseButton?: HTM
         renderAt(paused || reduce ? pausedAt : (performance.now() - t0) / 1000);
       }
     },
-    destroy() { cancelAnimationFrame(raf); mql.removeEventListener?.('change', onReduceChange); removeEventListener('atelier:config-change', onReduceChange); removeEventListener('resize', onResize); io.disconnect(); freeRTs(); Object.values(progs).forEach((p) => gl.deleteProgram(p)); gl.getExtension('WEBGL_lose_context')?.loseContext(); window.__waterCount = (window.__waterCount ?? 1) - 1; if (window.__water === water) window.__water = undefined; },
+    destroy() { cancelAnimationFrame(raf); mql.removeEventListener?.('change', onReduceChange); removeEventListener('atelier:config-change', onReduceChange); window.removeEventListener('atelier:lang-change', syncPauseBtn); removeEventListener('resize', onResize); io.disconnect(); freeRTs(); Object.values(progs).forEach((p) => gl.deleteProgram(p)); gl.getExtension('WEBGL_lose_context')?.loseContext(); window.__waterCount = (window.__waterCount ?? 1) - 1; if (window.__water === water) window.__water = undefined; },
     debug: {
       pixel: (t, x, y) => { renderAt(t); const p = readPx(x, y, null, canvas.width, canvas.height); return [p[0], p[1], p[2]]; },
       caustic: (t, x, y) => { renderAt(t); const p = readPx(x, y, rts.causBlur.fb, third[0], third[1]); return [p[0] / 255, p[1] / 255]; },

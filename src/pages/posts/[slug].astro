@@ -4,7 +4,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import SceneFrame from '../../components/SceneFrame.astro';
 import SeriesNav from '../../components/SeriesNav.astro';
-import journalPreset from '../../data/presets/journal.json';
+import postPreset from '../../data/presets/post.json';
 import { publishedPosts } from '../../lib/posts';
 export async function getStaticPaths() {
   const posts = await publishedPosts();
@@ -22,12 +22,48 @@ const { post, seriesPosts } = Astro.props;
 const { Content } = await render(post);
 ---
 <Base title={post.data.title} lang={post.data.lang} description={post.data.description}>
-  <SceneFrame kind="journal" label="JOURNAL" question="Đọc xong rồi?" backHref="/journal/" wide preset={journalPreset}>
-    <article class="post">
-      <h2>{post.data.title}</h2>
-      <p class="post__meta"><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time> · {post.data.tags.map((t) => <a href={`/tags/${t}/`}>#{t}</a>)}</p>
-      <Content />
-      {post.data.series && <SeriesNav series={post.data.series} currentId={post.id} posts={seriesPosts} />}
-    </article>
+  <SceneFrame kind="journal" label="JOURNAL" question="Đọc xong rồi?" backHref="/journal/" wide postMode preset={postPreset}>
+    <div class="post-layout">
+      <article class="post post-main">
+        <h2 class="post__title">{post.data.title}</h2>
+        <p class="post__meta">
+          <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+          <span> · </span>
+          <span class="post__readtime" data-post-readtime></span>
+          {post.data.tags.length > 0 && <span> · </span>}
+          {post.data.tags.map((t) => <a href={`/tags/${t}/`}>#{t}</a>)}
+        </p>
+        <details class="post-toc-mobile">
+          <summary data-i18n="post.tocToggle">Mục lục bài viết</summary>
+          <nav class="post-toc" data-post-toc-mobile></nav>
+        </details>
+        <Content />
+        {post.data.series && <SeriesNav series={post.data.series} currentId={post.id} posts={seriesPosts} />}
+      </article>
+      <aside class="post-rail" data-post-rail aria-label="Table of contents">
+        <div class="post-rail__head" data-i18n="post.tocTitle">Mục lục</div>
+        <nav class="post-toc" data-post-toc></nav>
+      </aside>
+    </div>
   </SceneFrame>
+  <div class="post-lightbox" data-post-lightbox data-open="0" hidden role="dialog" aria-modal="true" aria-label="Image viewer">
+    <button type="button" class="post-lightbox__close" data-lightbox-close data-i18n="post.closeLightbox">Đóng ảnh (Esc / Chuột phải)</button>
+    <figure class="post-lightbox__fig" data-lightbox-fig>
+      <figcaption class="post-lightbox__cap" data-lightbox-caption></figcaption>
+    </figure>
+  </div>
+  <script>
+    import { mountPostReading } from '../../scripts/post-reading';
+    let cleanup: (() => void) | null = null;
+    const init = () => {
+      cleanup?.();
+      cleanup = mountPostReading();
+    };
+    document.addEventListener('astro:before-swap', () => {
+      cleanup?.();
+      cleanup = null;
+    });
+    document.addEventListener('astro:page-load', init);
+    if (document.querySelector('.scene--post')) init();
+  </script>
 </Base>

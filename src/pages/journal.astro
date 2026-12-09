@@ -11,8 +11,8 @@ const posts = await publishedPosts();
     <div class="series-filter" data-series-banner hidden>
       <span data-series-label></span>
       <span class="series-filter__actions">
-        <a class="series-filter__link" data-series-spoke href="/atelier-keypad/" data-astro-reload hidden>Mở 3D Demo & BOM</a>
-        <a class="series-filter__link" href="/journal/">Tất cả bài viết</a>
+        <a class="series-filter__link" data-series-spoke data-keypad-demo-link data-i18n="journal.openDemo" href="/atelier-keypad/" data-astro-reload hidden>Mở 3D Demo & BOM</a>
+        <a class="series-filter__link" data-i18n="journal.allPosts" href="/journal/">Tất cả bài viết</a>
       </span>
     </div>
     <ol class="posts" data-posts>
@@ -27,6 +27,9 @@ const posts = await publishedPosts();
     </ol>
   </SceneFrame>
   <script>
+    import { formatSeriesBanner } from '../lib/i18n';
+    import { getActiveLocale } from '../scripts/i18n-runtime';
+
     const SERIES_LABELS: Record<string, string> = {
       atelier6k: 'Atelier6K Hardware Devlog',
     };
@@ -57,13 +60,14 @@ const posts = await publishedPosts();
 
       if (labelEl) {
         const display = SERIES_LABELS[rawSeries] ?? rawSeries;
-        labelEl.textContent = `Series: ${display} (${count} bài)`;
+        labelEl.textContent = formatSeriesBanner(display, count, getActiveLocale());
       }
       if (spokeEl) spokeEl.hidden = rawSeries !== 'atelier6k';
       banner.hidden = false;
     };
 
     document.addEventListener('astro:page-load', syncSeriesFilter);
+    window.addEventListener('atelier:lang-change', syncSeriesFilter);
     if (document.querySelector('[data-posts]')) syncSeriesFilter();
   </script>
 </Base>

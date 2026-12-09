@@ -7,6 +7,23 @@ import { isReducedMotion } from './layout-config';
 
 export type TransitionState = 'IDLE' | 'ENTERING' | 'SETTLED' | 'RETURNING';
 
+export function routeDepth(pathname: string): number {
+  const clean = pathname.replace(/index\.html$/, '').replace(/\/+$/, '') || '/';
+  if (clean === '/') return 0;
+  if (
+    clean.startsWith('/posts/') ||
+    clean.startsWith('/tags/') ||
+    clean.startsWith('/categories/')
+  ) {
+    return 2;
+  }
+  return 1;
+}
+
+export function isBackNavigation(fromPath: string, toPath: string): boolean {
+  return routeDepth(toPath) < routeDepth(fromPath);
+}
+
 const reduce = () => isReducedMotion();
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
 export const BLOB_MS = 240, DROP_MS = 340;
@@ -148,7 +165,9 @@ if (typeof document !== 'undefined') {
   });
   document.addEventListener('astro:before-swap', (e: any) => {
     cancelAll();
-    const isBack = new URL(e.to).pathname === '/' && new URL(e.from).pathname !== '/';
+    const fromPath = new URL(e.from).pathname;
+    const toPath = new URL(e.to).pathname;
+    const isBack = isBackNavigation(fromPath, toPath);
     if (isBack) getSharedAudio().play('back');
     if (reduce()) {
       dir = null;

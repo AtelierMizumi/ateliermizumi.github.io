@@ -11,9 +11,9 @@ const { Content } = await render(entry);
   <SceneFrame kind="about" label="ABOUT" question="Hồ sơ & công cụ" preset={aboutPreset} giantAngleDeg={-9}>
     <div class="about-dossier" data-about>
       <div class="about-dossier__meta">
-        <div class="about-dossier__stat"><small>Chủ nhân</small><strong>Minh Thuan</strong></div>
-        <div class="about-dossier__stat"><small>Chuyên môn</small><strong>Systems & UI Engine</strong></div>
-        <div class="about-dossier__stat"><small>Ghi chú</small><strong>Midnight Atelier</strong></div>
+        <div class="about-dossier__stat"><small data-i18n="about.ownerLabel">Chủ nhân</small><strong>Minh Thuan</strong></div>
+        <div class="about-dossier__stat"><small data-i18n="about.roleLabel">Chuyên môn</small><strong>Systems & UI Engine</strong></div>
+        <div class="about-dossier__stat"><small data-i18n="about.noteLabel">Ghi chú</small><strong>Midnight Atelier</strong></div>
       </div>
       <div class="about-dossier__content">
         <Content />

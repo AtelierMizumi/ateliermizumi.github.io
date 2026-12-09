@@ -4,6 +4,9 @@ import { redClip } from '../data/menu';
 import { BEZIER_MAP } from './easing';
 import { getSharedAudio } from './procedural-fx';
 import { readAtelierConfig, writeAtelierConfig, toggleLayoutMode, isReducedMotion } from './layout-config';
+import { t } from '../lib/i18n';
+import { getActiveLocale } from './i18n-runtime';
+import { mountKeyHelp, type KeyHelpDevice } from './keyhelp';
 import { navigate } from 'astro:transitions/client';
 
 type Nav = { index: number; select(i: number, focus?: boolean): void; destroy(): void };
@@ -38,7 +41,7 @@ export function initMenu() {
     if (!audioBtn) return;
     audioBtn.setAttribute('aria-pressed', String(!audio.muted));
     const sp = audioBtn.querySelector('span');
-    if (sp) sp.textContent = audio.muted ? 'Âm thanh' : 'Đang bật';
+    if (sp) sp.textContent = t(getActiveLocale(), audio.muted ? 'home.btn.sfxOff' : 'home.btn.sfxOn');
   };
   const onAudioClick = () => {
     audio.toggle();
@@ -54,7 +57,7 @@ export function initMenu() {
     if (layoutBtn) {
       layoutBtn.setAttribute('aria-pressed', String(show));
       const sp = layoutBtn.querySelector('span');
-      if (sp) sp.textContent = show ? 'P3R Classic' : 'MP3 Dock';
+      if (sp) sp.textContent = t(getActiveLocale(), show ? 'home.btn.classic' : 'home.btn.mp3Dock');
     }
     if (mp3DockEl) {
       mp3DockEl.hidden = !show;
@@ -198,7 +201,7 @@ export function initMenu() {
     if (a.hasAttribute('data-soon')) {
       a.animate({ translate: ['0 0', '-.12em 0', '.12em 0', '-.08em 0', '0 0'] }, { duration: 260, easing: 'ease-out' });
       const keep = q.textContent;
-      q.textContent = 'Mục này sắp có';
+      q.textContent = t(getActiveLocale(), 'home.soon');
       clearTimeout(noteTimer);
       noteTimer = window.setTimeout(() => { if (cur === i) q.textContent = keep; }, 1600);
       return;
@@ -209,15 +212,61 @@ export function initMenu() {
     navigate(a.href);
   }
 
+  const initLoc = getActiveLocale();
   const nav = createNavigator({
-    items, prompts, labels: { nav: 'Chọn', confirm: 'Mở', back: 'Về' },
+    items,
+    labels: {
+      nav: t(initLoc, 'home.prompts.nav'),
+      confirm: t(initLoc, 'home.prompts.confirm'),
+      back: t(initLoc, 'home.prompts.back'),
+    },
     onSelect: (i: number) => apply(i),
     onConfirm: (i: number) => open(i),
     onBack: () => {
       audio.play('back');
-      apply(0);
+      nav.select(0, false);
     },
-  }) as Nav;
+  }) as Nav & { mode?: string };
+
+  const unmountKeyHelp = mountKeyHelp(prompts, {
+    mode: 'home',
+    onSelect: () => nav.select(cur + 1, false),
+    onOpen: () => { if (cur >= 0) open(cur); },
+    onBack: () => { audio.play('back'); nav.select(0, false); },
+  });
+
+  let lastPadMode = 'kb';
+  let padCheckRaf = 0;
+  const checkDeviceMode = () => {
+    const m = nav.mode || 'kb';
+    if (m !== lastPadMode) {
+      lastPadMode = m;
+      const dev = (m === 'xbox' || m === 'ps' || m === 'nintendo' ? m : 'kb') as KeyHelpDevice;
+      window.dispatchEvent(new CustomEvent('atelier:input-device', { detail: { device: dev } }));
+    }
+    padCheckRaf = requestAnimationFrame(checkDeviceMode);
+  };
+  padCheckRaf = requestAnimationFrame(checkDeviceMode);
+
+  let lastWheelAt = 0;
+  const onWheel = (e: WheelEvent) => {
+    if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) < 8) return;
+    const tgt = e.target as Element | null;
+    if (tgt?.closest('.mp3-dock, .lang-switcher')) return;
+    const now = performance.now();
+    if (now - lastWheelAt < 90) return;
+    lastWheelAt = now;
+    e.preventDefault();
+    nav.select(cur + (e.deltaY > 0 ? 1 : -1), false);
+  };
+  addEventListener('wheel', onWheel, { passive: false });
+
+  const onLangChange = () => {
+    syncAudioBtn();
+    syncDockMode(readAtelierConfig().layoutMode);
+    if (cur >= 0) setGuide(cur);
+  };
+  window.addEventListener('atelier:lang-change', onLangChange);
   window.__menu = Object.assign(nav, { cur }) as any;
   Object.defineProperty(window.__menu, 'cur', { get: () => cur, configurable: true });
 
@@ -246,8 +295,12 @@ export function initMenu() {
   const destroy = nav.destroy.bind(nav);
   const currentDestroy = () => {
     destroy();
+    unmountKeyHelp();
+    cancelAnimationFrame(padCheckRaf);
+    removeEventListener('wheel', onWheel);
     unbindDock?.();
     unbindDock = null;
+    window.removeEventListener('atelier:lang-change', onLangChange);
     removeEventListener('keydown', onSpace);
     root.removeEventListener('pointerdown', onPointerDown);
     audioBtn?.removeEventListener('click', onAudioClick);

@@ -1,6 +1,7 @@
 {
   "version": 2,
   "sceneId": "config",
+  "framing": { "x": -0.1, "y": 0, "scale": 1.3 },
   "shaderProfile": "p3r-closeup-soft",
   "characterMode": "ghost",
   "lookdev": {

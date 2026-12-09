@@ -1,5 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
-import { handleRequest, type WorkerEnv } from '../worker/index';
+import {
+  handleRequest,
+  injectLocaleIntoHtml,
+  resolveLocaleFromRequest,
+  type WorkerEnv,
+} from '../worker/index';
 
 function makeEnv(assetText = 'asset-ok'): { env: WorkerEnv; assetFetch: ReturnType<typeof vi.fn> } {
   const assetFetch = vi.fn(async () => new Response(assetText, { status: 200 }));
@@ -98,5 +103,111 @@ describe('Cloudflare Worker routing (minhthuan.dev + blog.minhthuan.dev)', () =>
     expect(res.status).toBe(200);
     expect(await res.text()).toBe('projects-html');
     expect(assetFetch).toHaveBeenCalledWith(req);
+  });
+
+  it('resolves locale from Cloudflare cf.country, Accept-Language, cookie, and query precedence', () => {
+    const withCf = (url: string, country?: string, headers?: Record<string, string>) => {
+      const req = new Request(url, { headers });
+      if (country !== undefined) {
+        (req as Request & { cf?: { country?: string } }).cf = { country };
+      }
+      return req;
+    };
+
+    expect(resolveLocaleFromRequest(withCf('https://minhthuan.dev/', 'VN'))).toEqual({
+      lang: 'vi',
+      country: 'VN',
+      source: 'geo',
+    });
+    expect(resolveLocaleFromRequest(withCf('https://minhthuan.dev/', 'JP'))).toEqual({
+      lang: 'ja',
+      country: 'JP',
+      source: 'geo',
+    });
+    expect(resolveLocaleFromRequest(withCf('https://minhthuan.dev/', 'US'))).toEqual({
+      lang: 'en',
+      country: 'US',
+      source: 'geo',
+    });
+    expect(
+      resolveLocaleFromRequest(withCf('https://minhthuan.dev/', undefined, { 'Accept-Language': 'ja-JP,ja;q=0.9,en;q=0.8' })),
+    ).toEqual({
+      lang: 'ja',
+      country: '',
+      source: 'accept-language',
+    });
+    expect(
+      resolveLocaleFromRequest(withCf('https://minhthuan.dev/', undefined, { 'Accept-Language': 'vi-VN,vi;q=0.9' })),
+    ).toEqual({
+      lang: 'vi',
+      country: '',
+      source: 'accept-language',
+    });
+    expect(
+      resolveLocaleFromRequest(withCf('https://minhthuan.dev/', 'US', { Cookie: 'foo=1; atelier_lang=ja' })),
+    ).toEqual({
+      lang: 'ja',
+      country: 'US',
+      source: 'cookie',
+    });
+    expect(
+      resolveLocaleFromRequest(withCf('https://minhthuan.dev/?lang=en', 'VN', { Cookie: 'atelier_lang=ja' })),
+    ).toEqual({
+      lang: 'en',
+      country: 'VN',
+      source: 'query',
+    });
+  });
+
+  it('serves /api/geo with resolved locale JSON and no-store caching', async () => {
+    const { env, assetFetch } = makeEnv();
+    const req = new Request('https://minhthuan.dev/api/geo');
+    (req as Request & { cf?: { country?: string } }).cf = { country: 'JP' };
+    const res = await handleRequest(req, env);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Type')).toBe('application/json; charset=utf-8');
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+    expect(res.headers.get('Vary')).toBe('Cookie, Accept-Language');
+    expect(await res.json()).toEqual({ lang: 'ja', country: 'JP', source: 'geo' });
+    expect(assetFetch).not.toHaveBeenCalled();
+  });
+
+  it('injects locale attributes and atelier-geo meta into HTML responses while leaving JS assets untouched', async () => {
+    const htmlEnv: WorkerEnv = {
+      ASSETS: {
+        fetch: vi.fn(async (req: Request) => {
+          const url = new URL(req.url);
+          if (url.pathname.endsWith('.js')) {
+            return new Response('console.log("hi");', {
+              status: 200,
+              headers: { 'Content-Type': 'application/javascript; charset=utf-8' },
+            });
+          }
+          return new Response('<!doctype html><html lang="vi"><head><title>Test</title></head><body>ok</body></html>', {
+            status: 200,
+            headers: { 'Content-Type': 'text/html; charset=utf-8', ETag: '"abc"' },
+          });
+        }),
+      },
+    };
+
+    const htmlReq = new Request('https://minhthuan.dev/');
+    (htmlReq as Request & { cf?: { country?: string } }).cf = { country: 'JP' };
+    const htmlRes = await handleRequest(htmlReq, htmlEnv);
+    expect(htmlRes.status).toBe(200);
+    expect(htmlRes.headers.get('Cache-Control')).toBe('private, no-cache');
+    expect(htmlRes.headers.get('Vary')).toBe('Cookie, Accept-Language');
+    expect(htmlRes.headers.get('ETag')).toBeNull();
+    const body = await htmlRes.text();
+    expect(body).toContain('<html lang="ja" data-lang="ja" data-geo-country="JP" data-geo-source="geo">');
+    expect(body).toContain('<meta name="atelier-geo" content="ja:JP:geo">');
+
+    const jsRes = await handleRequest(new Request('https://minhthuan.dev/_astro/app.js'), htmlEnv);
+    expect(jsRes.status).toBe(200);
+    expect(await jsRes.text()).toBe('console.log("hi");');
+
+    expect(injectLocaleIntoHtml('<html lang="vi"><head></head></html>', { lang: 'en', country: 'US', source: 'geo' })).toBe(
+      '<html lang="en" data-lang="en" data-geo-country="US" data-geo-source="geo"><head><meta name="atelier-geo" content="en:US:geo"></head></html>',
+    );
   });
 });

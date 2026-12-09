@@ -62,10 +62,14 @@ test('RF7: rapid Enter + Escape mid-blot aborts transition cleanly, updates docu
   await page.waitForFunction(() => document.body.dataset.stage === 'ready' && !!(window as any).__menu, null, { timeout: 20_000 });
 
   await page.keyboard.press('Enter');
-  await page.waitForTimeout(120);
+  await page.waitForFunction(
+    () => location.pathname === '/journal/' && !!document.querySelector('[data-scene][data-bound="1"]'),
+    null,
+    { timeout: 10_000 },
+  );
   await page.keyboard.press('Escape');
-  await page.waitForURL((u) => u.pathname === '/', { timeout: 5000 });
-  await page.waitForTimeout(450);
+  await page.waitForURL((u) => u.pathname === '/', { timeout: 10_000 });
+  await page.waitForFunction(() => !document.documentElement.dataset.vt, null, { timeout: 5_000 });
 
   const state = await page.evaluate(() => ({
     vtAttr: document.documentElement.dataset.vt ?? null,

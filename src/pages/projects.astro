@@ -13,7 +13,7 @@ import { projects } from '../data/projects';
             <div class="projects__item projects__item--multi">
               <strong>{p.name}</strong>
               <em>{p.stack}</em>
-              <small>{p.blurb}</small>
+              <small data-project-blurb={p.name}>{p.blurb}</small>
               <div class="projects__links">
                 {p.links.map((l) => (
                   <a
@@ -32,13 +32,13 @@ import { projects } from '../data/projects';
             <a href={p.href} target="_blank" rel="noopener noreferrer">
               <strong>{p.name}</strong>
               <em>{p.stack}</em>
-              <small>{p.blurb}</small>
+              <small data-project-blurb={p.name}>{p.blurb}</small>
             </a>
           ) : (
             <div class="projects__item">
               <strong>{p.name}</strong>
               <em>{p.stack}</em>
-              <small>{p.blurb}</small>
+              <small data-project-blurb={p.name}>{p.blurb}</small>
             </div>
           )}
         </li>

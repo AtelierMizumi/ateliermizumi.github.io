@@ -7,6 +7,8 @@
 import { getSharedMusicPlayer, type MusicPlayerState } from './music-player';
 import { getSharedAudio } from './procedural-fx';
 import { readAtelierConfig, writeAtelierConfig, isReducedMotion } from './layout-config';
+import { t } from '../lib/i18n';
+import { getActiveLocale } from './i18n-runtime';
 
 export interface MountMp3Options {
   activeInScene?: boolean;
@@ -76,48 +78,55 @@ export function mountMp3UI(root: HTMLElement, opts: MountMp3Options = {}): () =>
     const h = barsCanvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    const count = 24;
+    const count = 40;
     const gap = 3;
     const barW = Math.max(2, Math.floor((w - gap * (count - 1)) / count));
     const nowSec = performance.now() / 1000;
+    const grad = ctx.createLinearGradient(0, h, 0, 0);
+    grad.addColorStop(0, '#1237d6');
+    grad.addColorStop(0.6, '#62E6FF');
+    grad.addColorStop(1, '#FF7AD0');
 
     for (let i = 0; i < count; i++) {
       const frac = i / count;
-      let mag = 0.08;
+      let mag = 0.06;
       if (playing) {
         const band = frac < 0.35 ? bass : mid;
         const ripple = reduce ? 0.5 : 0.5 + 0.5 * Math.sin(nowSec * 6.5 + i * 0.65);
-        mag = Math.min(1, Math.max(0.14, level * 0.55 + band * 0.45 * ripple));
+        mag = Math.min(1, Math.max(0.1, level * 0.55 + band * 0.45 * ripple));
       }
       const bh = Math.max(3, Math.round(mag * (h - 4)));
       const x = i * (barW + gap);
-      const y = h - bh;
-      ctx.fillStyle = playing
-        ? i % 5 === 0
-          ? '#FF7AD0'
-          : '#62E6FF'
-        : 'rgba(143, 244, 255, 0.25)';
-      ctx.fillRect(x, y, barW, bh);
+      ctx.fillStyle = playing ? grad : 'rgba(143, 244, 255, 0.22)';
+      ctx.beginPath();
+      ctx.moveTo(x + 2, h - bh);
+      ctx.lineTo(x + barW + 2, h - bh);
+      ctx.lineTo(x + barW, h);
+      ctx.lineTo(x, h);
+      ctx.closePath();
+      ctx.fill();
     }
   };
 
   const renderState = (st: MusicPlayerState) => {
+    const lang = getActiveLocale();
     const track = st.currentTrack;
-    if (titleEl) titleEl.textContent = track ? track.title : 'Chưa có track';
+    if (titleEl) titleEl.textContent = track ? track.title : t(lang, 'mp3.noTrack');
     if (artistEl) artistEl.textContent = track ? track.artist : 'Atelier Audio';
     if (metaEl) metaEl.textContent = track ? track.license : '';
     if (toggleBtn) {
       toggleBtn.setAttribute('aria-pressed', String(st.playing));
+      const labelText = t(lang, st.playing ? 'mp3.pause' : 'mp3.play');
       const label = toggleBtn.querySelector('span');
-      if (label) label.textContent = st.playing ? 'Tạm dừng' : 'Phát';
-      else toggleBtn.textContent = st.playing ? '❚❚ Tạm dừng' : '▶ Phát';
+      if (label) label.textContent = labelText;
+      else toggleBtn.textContent = st.playing ? `❚❚ ${labelText}` : `▶ ${labelText}`;
     }
     if (volInput && document.activeElement !== volInput) {
       volInput.value = String(Math.round(st.volume * 100));
     }
     if (propToggleBtn) {
       propToggleBtn.setAttribute('aria-pressed', String(propEnabled));
-      propToggleBtn.textContent = propEnabled ? '3D MP3: BẬT' : '3D MP3: TẮT';
+      propToggleBtn.textContent = t(lang, propEnabled ? 'mp3.propOn' : 'mp3.propOff');
     }
 
     if (tracksEl) {
@@ -244,7 +253,9 @@ export function mountMp3UI(root: HTMLElement, opts: MountMp3Options = {}): () =>
   dropZone?.addEventListener('dragleave', onDragLeave);
   dropZone?.addEventListener('drop', onDrop);
   propToggleBtn?.addEventListener('click', onPropToggle);
+  const onLangChange = () => renderState(player.getState());
   addEventListener('atelier:config-change', onConfigChange);
+  addEventListener('atelier:lang-change', onLangChange);
   mql.addEventListener?.('change', onReduceChange);
 
   const unsub = player.subscribe(renderState);
@@ -265,6 +276,7 @@ export function mountMp3UI(root: HTMLElement, opts: MountMp3Options = {}): () =>
     dropZone?.removeEventListener('drop', onDrop);
     propToggleBtn?.removeEventListener('click', onPropToggle);
     removeEventListener('atelier:config-change', onConfigChange);
+    removeEventListener('atelier:lang-change', onLangChange);
     mql.removeEventListener?.('change', onReduceChange);
     delete root.dataset.mp3Bound;
     if ((root as any).__mp3Cleanup === teardown) delete (root as any).__mp3Cleanup;

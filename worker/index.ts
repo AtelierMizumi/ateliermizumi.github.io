@@ -8,6 +8,105 @@ export interface WorkerEnv {
 
 export type FetchLike = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
+export type SupportedLocale = 'vi' | 'en' | 'ja';
+export type LocaleSource = 'query' | 'cookie' | 'geo' | 'accept-language' | 'default';
+
+export interface ResolvedGeo {
+  lang: SupportedLocale;
+  country: string;
+  source: LocaleSource;
+}
+
+const VALID_LOCALES = new Set<SupportedLocale>(['vi', 'en', 'ja']);
+const LANG_COOKIE_NAME = 'atelier_lang';
+
+function parseSupportedLocale(raw: string | null | undefined): SupportedLocale | null {
+  if (!raw) return null;
+  const norm = raw.trim().toLowerCase().slice(0, 2);
+  return VALID_LOCALES.has(norm as SupportedLocale) ? (norm as SupportedLocale) : null;
+}
+
+function readCookieLocale(cookieHeader: string | null): SupportedLocale | null {
+  if (!cookieHeader) return null;
+  for (const part of cookieHeader.split(';')) {
+    const eq = part.indexOf('=');
+    if (eq <= 0) continue;
+    if (part.slice(0, eq).trim() === LANG_COOKIE_NAME) {
+      return parseSupportedLocale(decodeURIComponent(part.slice(eq + 1).trim()));
+    }
+  }
+  return null;
+}
+
+function parseAcceptLanguage(header: string | null): SupportedLocale | null {
+  if (!header) return null;
+  for (const token of header.split(',')) {
+    const tag = token.split(';')[0]?.trim().toLowerCase();
+    if (!tag) continue;
+    const primary = tag.split('-')[0];
+    const parsed = parseSupportedLocale(primary);
+    if (parsed) return parsed;
+  }
+  return null;
+}
+
+function normalizeCountry(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const code = raw.trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(code) || code === 'XX' || code === 'T1') return '';
+  return code;
+}
+
+function countryToLocale(country: string): SupportedLocale | null {
+  if (!country) return null;
+  if (country === 'VN') return 'vi';
+  if (country === 'JP') return 'ja';
+  return 'en';
+}
+
+export function resolveLocaleFromRequest(request: Request): ResolvedGeo {
+  const url = new URL(request.url);
+  const cfCountry = normalizeCountry(
+    (request as Request & { cf?: { country?: unknown } }).cf?.country ?? request.headers.get('CF-IPCountry'),
+  );
+
+  const queryLang = parseSupportedLocale(url.searchParams.get('lang'));
+  if (queryLang) {
+    return { lang: queryLang, country: cfCountry, source: 'query' };
+  }
+
+  const cookieLang = readCookieLocale(request.headers.get('Cookie'));
+  if (cookieLang) {
+    return { lang: cookieLang, country: cfCountry, source: 'cookie' };
+  }
+
+  const geoLang = countryToLocale(cfCountry);
+  if (geoLang) {
+    return { lang: geoLang, country: cfCountry, source: 'geo' };
+  }
+
+  const acceptLang = parseAcceptLanguage(request.headers.get('Accept-Language'));
+  if (acceptLang) {
+    return { lang: acceptLang, country: '', source: 'accept-language' };
+  }
+
+  return { lang: 'vi', country: '', source: 'default' };
+}
+
+export function injectLocaleIntoHtml(html: string, geo: ResolvedGeo): string {
+  const updatedHtmlTag = html.replace(/<html\b[^>]*>/i, (tag) => {
+    const cleaned = tag
+      .replace(/\s+(?:lang|data-lang|data-geo-country|data-geo-source)="[^"]*"/gi, '')
+      .replace(/>$/, '');
+    return `${cleaned} lang="${geo.lang}" data-lang="${geo.lang}" data-geo-country="${geo.country}" data-geo-source="${geo.source}">`;
+  });
+  const metaTag = `<meta name="atelier-geo" content="${geo.lang}:${geo.country}:${geo.source}">`;
+  if (/<\/head>/i.test(updatedHtmlTag)) {
+    return updatedHtmlTag.replace(/<\/head>/i, `${metaTag}</head>`);
+  }
+  return updatedHtmlTag;
+}
+
 const CANONICAL_ORIGIN = 'https://minhthuan.dev';
 const KEYPAD_ORIGIN = 'https://ateliermizumi.github.io';
 const KEYPAD_PREFIX = '/atelier-keypad';
@@ -101,7 +200,36 @@ export async function handleRequest(
     });
   }
 
-  return env.ASSETS.fetch(request);
+  if (url.pathname === '/api/geo') {
+    const geo = resolveLocaleFromRequest(request);
+    return new Response(JSON.stringify(geo), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+        Vary: 'Cookie, Accept-Language',
+      },
+    });
+  }
+
+  const assetRes = await env.ASSETS.fetch(request);
+  const contentType = (assetRes.headers.get('Content-Type') ?? '').toLowerCase();
+  if (assetRes.status === 200 && contentType.includes('text/html')) {
+    const geo = resolveLocaleFromRequest(request);
+    const rewritten = injectLocaleIntoHtml(await assetRes.text(), geo);
+    const headers = new Headers(assetRes.headers);
+    headers.set('Cache-Control', 'private, no-cache');
+    headers.set('Vary', 'Cookie, Accept-Language');
+    headers.delete('Content-Length');
+    headers.delete('ETag');
+    return new Response(rewritten, {
+      status: assetRes.status,
+      statusText: assetRes.statusText,
+      headers,
+    });
+  }
+
+  return assetRes;
 }
 
 export default {

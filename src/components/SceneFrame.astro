@@ -16,6 +16,7 @@ interface Props {
   question: string;
   backHref?: string;
   wide?: boolean;
+  postMode?: boolean;
   preset?: unknown;
   curvedText?: CurvedTextConfig;
   giantAngleDeg?: number;
@@ -27,6 +28,7 @@ const {
   question,
   backHref = '/',
   wide = false,
+  postMode = false,
   preset,
   curvedText,
   giantAngleDeg,
@@ -36,8 +38,14 @@ const pathId = `curved-arc-${kind}`;
 const arcR = curvedText ? computeCurvedTextRadius(curvedText.discRadiusPx) : 0;
 const boxSize = arcR ? arcR * 2 + 120 : 0;
 const cCenter = boxSize / 2;
+const sceneClasses = [
+  'scene',
+  `scene--${kind}`,
+  wide ? 'scene--wide' : '',
+  postMode ? 'scene--post' : '',
+].filter(Boolean).join(' ');
 ---
-<section class={`scene scene--${kind}${wide ? ' scene--wide' : ''}`} data-scene={kind} data-back-href={backHref}>
+<section class={sceneClasses} data-scene={kind} data-back-href={backHref}>
   {kind === 'journal' && <canvas class="water" data-water aria-hidden="true"></canvas>}
   <div class="scene__shape scene__shape--a" aria-hidden="true"></div>
   <div class="scene__shape scene__shape--b" aria-hidden="true"></div>
@@ -72,12 +80,12 @@ const cCenter = boxSize / 2;
   <h1 class="scene__slab">{label}</h1>
   <div class="scene__body"><slot /></div>
   <aside class="scene__guide">
-    <span class="scene__q">{question}</span>
+    <span class="scene__q" data-i18n={postMode ? 'scene.post.question' : `scene.${kind}.question`}>{question}</span>
     <div class="scene__actions">
       {kind === 'journal' && (
-        <button class="scene__btn" type="button" data-water-pause aria-pressed="false">[P] <span>Dừng nước</span></button>
+        <button class="scene__btn" type="button" data-water-pause aria-pressed="false">[P] <span data-i18n="home.btn.waterPause">Dừng nước</span></button>
       )}
-      <button class="scene__back" type="button" data-back><i aria-hidden="true">↶</i><b>Về</b></button>
+      <div class="p3r-keyhelp" data-scene-prompts></div>
     </div>
   </aside>
 </section>
@@ -87,6 +95,9 @@ const cCenter = boxSize / 2;
   import { initHomeWater, destroyHomeWater } from '../scripts/home-water';
   import { getSharedAudio } from '../scripts/procedural-fx';
   import { readAtelierConfig } from '../scripts/layout-config';
+  import { mountKeyHelp } from '../scripts/keyhelp';
+  import { bindSceneListNav } from '../scripts/smart-nav';
+
   const go = () => {
     const cfg = readAtelierConfig();
     const sfx = getSharedAudio();
@@ -95,12 +106,35 @@ const cCenter = boxSize / 2;
     if (cfg.sfxEnabled) sfx.play('back');
     navigate(document.querySelector<HTMLElement>('[data-scene]')?.dataset.backHref ?? '/');
   };
+
   let off: (() => void) | null = null;
   const bind = () => {
     off?.();
     const scene = document.querySelector<HTMLElement>('[data-scene]');
     if (!scene) return;
-    const btn = document.querySelector('[data-back]');
+    const kind = scene.dataset.scene ?? '';
+    const isPost = scene.classList.contains('scene--post');
+    const isList = !isPost && (kind === 'journal' || kind === 'projects' || kind === 'contact' || kind === 'archive');
+
+    const promptsEl = scene.querySelector<HTMLElement>('[data-scene-prompts]');
+    const unmountKh = mountKeyHelp(promptsEl, {
+      mode: isList ? 'list' : isPost ? 'read' : 'sub',
+      includeSceneBackClass: true,
+      onSelect: () => {
+        dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+      },
+      onOpen: () => {
+        const active = document.activeElement as HTMLElement | null;
+        if (active && active.matches('.scene__body a, .scene__body button')) {
+          active.click();
+        } else {
+          scene.querySelector<HTMLElement>('.scene__body a')?.click();
+        }
+      },
+      onBack: go,
+    });
+    const unbindList = bindSceneListNav();
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'Backspace') {
         const tgt = e.target as HTMLElement | null;
@@ -111,11 +145,11 @@ const cCenter = boxSize / 2;
         document.querySelector<HTMLButtonElement>('[data-water-pause]')?.click();
       }
     };
-    btn?.addEventListener('click', go);
     addEventListener('keydown', onKey);
     scene.dataset.bound = '1';
     off = () => {
-      btn?.removeEventListener('click', go);
+      unmountKh();
+      unbindList();
       removeEventListener('keydown', onKey);
       delete scene.dataset.bound;
       off = null;
