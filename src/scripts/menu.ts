@@ -6,6 +6,7 @@ import { getSharedAudio } from './procedural-fx';
 import { readAtelierConfig, writeAtelierConfig, toggleLayoutMode, isReducedMotion } from './layout-config';
 import { t } from '../lib/i18n';
 import { getActiveLocale } from './i18n-runtime';
+import { mountKeyHelp, type KeyHelpDevice } from './keyhelp';
 import { navigate } from 'astro:transitions/client';
 
 type Nav = { index: number; select(i: number, focus?: boolean): void; destroy(): void };
@@ -214,7 +215,6 @@ export function initMenu() {
   const initLoc = getActiveLocale();
   const nav = createNavigator({
     items,
-    prompts,
     labels: {
       nav: t(initLoc, 'home.prompts.nav'),
       confirm: t(initLoc, 'home.prompts.confirm'),
@@ -224,9 +224,43 @@ export function initMenu() {
     onConfirm: (i: number) => open(i),
     onBack: () => {
       audio.play('back');
-      apply(0);
+      nav.select(0, false);
     },
-  }) as Nav;
+  }) as Nav & { mode?: string };
+
+  const unmountKeyHelp = mountKeyHelp(prompts, {
+    mode: 'home',
+    onSelect: () => nav.select(cur + 1, false),
+    onOpen: () => { if (cur >= 0) open(cur); },
+    onBack: () => { audio.play('back'); nav.select(0, false); },
+  });
+
+  let lastPadMode = 'kb';
+  let padCheckRaf = 0;
+  const checkDeviceMode = () => {
+    const m = nav.mode || 'kb';
+    if (m !== lastPadMode) {
+      lastPadMode = m;
+      const dev = (m === 'xbox' || m === 'ps' || m === 'nintendo' ? m : 'kb') as KeyHelpDevice;
+      window.dispatchEvent(new CustomEvent('atelier:input-device', { detail: { device: dev } }));
+    }
+    padCheckRaf = requestAnimationFrame(checkDeviceMode);
+  };
+  padCheckRaf = requestAnimationFrame(checkDeviceMode);
+
+  let lastWheelAt = 0;
+  const onWheel = (e: WheelEvent) => {
+    if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) < 8) return;
+    const tgt = e.target as Element | null;
+    if (tgt?.closest('.mp3-dock, .lang-switcher')) return;
+    const now = performance.now();
+    if (now - lastWheelAt < 90) return;
+    lastWheelAt = now;
+    e.preventDefault();
+    nav.select(cur + (e.deltaY > 0 ? 1 : -1), false);
+  };
+  addEventListener('wheel', onWheel, { passive: false });
+
   const onLangChange = () => {
     syncAudioBtn();
     syncDockMode(readAtelierConfig().layoutMode);
@@ -261,6 +295,9 @@ export function initMenu() {
   const destroy = nav.destroy.bind(nav);
   const currentDestroy = () => {
     destroy();
+    unmountKeyHelp();
+    cancelAnimationFrame(padCheckRaf);
+    removeEventListener('wheel', onWheel);
     unbindDock?.();
     unbindDock = null;
     window.removeEventListener('atelier:lang-change', onLangChange);

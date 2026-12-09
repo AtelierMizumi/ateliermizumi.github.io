@@ -2,6 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import '../vendor/atelier-ds/atelier-ds.css';
 import '../styles/transitions.css';
+import '../styles/keyhelp.css';
 interface Props { title: string; lang?: 'vi' | 'en' | 'ja'; description?: string }
 const { title, lang = 'vi', description } = Astro.props;
 ---
@@ -32,11 +33,20 @@ const { title, lang = 'vi', description } = Astro.props;
   </div>
   <script>
     import '../scripts/transitions';
-    import { initLoading } from '../scripts/loading';
+    import { initLoading, replayLoading } from '../scripts/loading';
     import { initI18n } from '../scripts/i18n-runtime';
+    import { initSmartNav } from '../scripts/smart-nav';
     import '../scripts/stage-host';
     initI18n();
+    initSmartNav();
     initLoading();
+    document.addEventListener('astro:page-load', () => {
+      document.querySelectorAll('[data-replay]').forEach((btn) => {
+        if ((btn as HTMLElement).dataset.replayBound === '1') return;
+        (btn as HTMLElement).dataset.replayBound = '1';
+        btn.addEventListener('click', replayLoading);
+      });
+    });
   </script>
 </body>
 </html>

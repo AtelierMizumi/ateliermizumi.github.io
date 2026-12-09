@@ -1,0 +1,118 @@
+.p3r-keyhelp {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.p3r-keyhelp__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 5px 11px 5px 7px;
+  background: rgba(5, 6, 15, .86);
+  color: #F7FBFF;
+  border: 1px solid rgba(98, 230, 255, .45);
+  clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+  box-shadow: 3px 3px 0 rgba(5, 6, 15, .85);
+  font: 700 12px/1 'Be Vietnam Pro', 'Hiragino Sans', 'Yu Gothic UI', ui-monospace, sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms cubic-bezier(.2, 0, 0, 1), background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+@media (hover: hover) {
+  .p3r-keyhelp__btn:hover {
+    background: #F7FBFF;
+    color: #05060F;
+    border-color: #62E6FF;
+    transform: translateY(-1px);
+  }
+  .p3r-keyhelp__btn:hover .p3r-keyhelp__glyph {
+    background: #05060F;
+    color: #62E6FF;
+  }
+  .p3r-keyhelp__btn--back:hover {
+    border-color: #FF3B4A;
+  }
+  .p3r-keyhelp__btn--back:hover .p3r-keyhelp__glyph {
+    background: #FF3B4A;
+    color: #FFFFFF;
+  }
+}
+
+.p3r-keyhelp__btn:active {
+  transform: scale(.96);
+}
+
+.p3r-keyhelp__btn:focus-visible {
+  outline: 2px solid #7DF6FF;
+  outline-offset: 2px;
+}
+
+.p3r-keyhelp__glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  background: #F7FBFF;
+  color: #05060F;
+  clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
+  font: italic 900 11px/1 ui-monospace, monospace;
+  letter-spacing: .02em;
+}
+
+.p3r-keyhelp__svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+.p3r-keyhelp__btn--back .p3r-keyhelp__glyph {
+  background: #FF3B4A;
+  color: #FFFFFF;
+}
+
+.scene--lounge .scene__back,
+.scene--contact .scene__back,
+.scene--projects .scene__back,
+.scene--archive .scene__back {
+  background: #F7FBFF;
+  color: #05060F;
+  border-color: #05060F;
+}
+
+.scene--lounge .scene__back .p3r-keyhelp__glyph,
+.scene--contact .scene__back .p3r-keyhelp__glyph,
+.scene--projects .scene__back .p3r-keyhelp__glyph,
+.scene--archive .scene__back .p3r-keyhelp__glyph {
+  background: #FF3B4A;
+  color: #FFFFFF;
+}
+
+.p3r-keyhelp__label {
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+
+@media (max-width: 760px) {
+  .p3r-keyhelp {
+    gap: 6px;
+  }
+  .p3r-keyhelp__btn {
+    min-height: 40px;
+    padding: 6px 9px 6px 6px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p3r-keyhelp__btn {
+    transition: none;
+  }
+}

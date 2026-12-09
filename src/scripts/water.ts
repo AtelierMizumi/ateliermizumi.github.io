@@ -136,6 +136,7 @@ export function createWater(canvas: HTMLCanvasElement, opts: { pauseButton?: HTM
     paused = p; try { localStorage.setItem('water-paused', p ? '1' : '0'); } catch { /* storage blocked */ }
     syncPauseBtn();
     if (p) pausedAt = (performance.now() - t0) / 1000;
+    window.dispatchEvent(new CustomEvent('atelier:stage-pause', { detail: { paused: p } }));
   };
   if (btn) { btn.addEventListener('click', () => setPaused(!paused)); if (reduce) btn.hidden = true; }
   setPaused(paused);
@@ -143,7 +144,8 @@ export function createWater(canvas: HTMLCanvasElement, opts: { pauseButton?: HTM
   addEventListener('resize', onResize);
   const frame = (now: number) => {
     const inVt = document.documentElement.hasAttribute('data-vt');
-    if (!document.hidden && onScreen && !paused && !reduce && !inVt) {
+    const makotoOwnsBackdrop = document.documentElement.dataset.makotoActive === '1';
+    if (!document.hidden && onScreen && !paused && !reduce && !inVt && !makotoOwnsBackdrop) {
       const a = performance.now(); renderAt((now - t0) / 1000); if (opts.debug) gl.finish?.();
       acc += performance.now() - a; if (++frames === 30) { ms = acc / frames; acc = 0; frames = 0; if (opts.debug) opts.debug.textContent = `water ${ms.toFixed(2)} ms/frame CPU-side · ${canvas.width}×${canvas.height}`; }
     }
