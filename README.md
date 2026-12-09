@@ -3,13 +3,13 @@
 Personal portfolio, technical blog, and interactive WebGL2 stage unified as a single **Astro** + **Cloudflare Worker** (`minhthuan-dev`) project.
 
 - **Live site:** https://minhthuan.dev/
-- **Spoke project routing:** https://minhthuan.dev/atelier-keypad/ & https://blog.minhthuan.dev/atelier-keypad/ reverse-proxy/pass-through to the standalone `AtelierMizumi/atelier-keypad` GitHub Pages deployment while preserving deep links.
+- **Spoke project routing:** `https://minhthuan.dev/atelier-keypad/` reverse-proxies `https://ateliermizumi.github.io/atelier-keypad/` while preserving deep links. All `https://blog.minhthuan.dev/*` URLs redirect (`301`) to `https://minhthuan.dev/*` (except `/sw.min.js` & `/sw.js`, which serve a self-destructing Service Worker to purge legacy Chirpy caches).
 
 ## Structure
 
 - `src/` — Astro pages (`/`, `/projects/`, `/journal/`, `/portfolio/`, `/lounge/`, `/archives/`, `/about/`, `/posts/<slug>/`), layouts, styles, Three.js WebGL2 hero (`src/scripts/hero/gl-astrolabe.ts`), and canonical Markdown posts (`src/content/posts/`).
-- `worker/index.ts` & `wrangler.jsonc` — Cloudflare Worker handling domain canonicalization (`www.minhthuan.dev` & non-keypad `blog.minhthuan.dev/*` -> `301` `minhthuan.dev`) and `/atelier-keypad/*` routing.
-- `public/` — Self-hosted fonts, post images, and `CNAME` (`blog.minhthuan.dev`, inherited by `atelier-keypad`).
+- `worker/index.ts` & `wrangler.jsonc` — Cloudflare Worker handling domain canonicalization (`www.minhthuan.dev` & `blog.minhthuan.dev/*` -> `301` `minhthuan.dev`), legacy Service Worker cleanup, and `/atelier-keypad/*` proxying.
+- `public/` — Self-hosted fonts and post images (no legacy `CNAME`).
 - `docs/` — Blog writing guides (`docs/blog/`) and rebuild specifications (`docs/rebuild/`).
 - `tests/` — Vitest unit/contract suite & Playwright E2E specs.
 

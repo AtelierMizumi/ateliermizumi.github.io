@@ -9,12 +9,27 @@ export interface WorkerEnv {
 export type FetchLike = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
 const CANONICAL_ORIGIN = 'https://minhthuan.dev';
-const KEYPAD_ORIGIN = 'https://blog.minhthuan.dev';
+const KEYPAD_ORIGIN = 'https://ateliermizumi.github.io';
 const KEYPAD_PREFIX = '/atelier-keypad';
+const LEGACY_SW_PATHS = new Set(['/sw.min.js', '/sw.js']);
 
-function isKeypadPath(pathname: string): boolean {
-  return pathname === KEYPAD_PREFIX || pathname.startsWith(`${KEYPAD_PREFIX}/`);
-}
+const SELF_DESTRUCT_SW_SCRIPT = `self.addEventListener('install', () => {
+  self.skipWaiting();
+});
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((key) => caches.delete(key)));
+      await self.registration.unregister();
+      const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const client of clients) {
+        client.navigate(client.url);
+      }
+    })(),
+  );
+});
+`;
 
 function copyProxyHeaders(src: Headers): Headers {
   const out = new Headers();
@@ -26,12 +41,17 @@ function copyProxyHeaders(src: Headers): Headers {
 }
 
 function rewriteKeypadLocation(location: string): string {
-  return location.replace(/^https?:\/\/blog\.minhthuan\.dev(?=\/atelier-keypad(?:\/|$|\?|#))/i, CANONICAL_ORIGIN);
+  return location.replace(
+    /^https?:\/\/(?:ateliermizumi\.github\.io|blog\.minhthuan\.dev)(?=\/atelier-keypad(?:\/|$|\?|#))/i,
+    CANONICAL_ORIGIN,
+  );
 }
 
 /**
- * Route apex `minhthuan.dev`, `www.minhthuan.dev`, and legacy `blog.minhthuan.dev/*`
- * while keeping `/atelier-keypad/*` live on both origins with zero redirect loops.
+ * Route apex `minhthuan.dev`, `www.minhthuan.dev`, and legacy `blog.minhthuan.dev/*`.
+ * Serves a self-destructing SW for legacy Chirpy `/sw.min.js` & `/sw.js`, redirects
+ * all other `blog.minhthuan.dev/*` traffic to `https://minhthuan.dev/*`, and
+ * reverse-proxies `/atelier-keypad/*` from `https://ateliermizumi.github.io`.
  */
 export async function handleRequest(
   request: Request,
@@ -46,8 +66,14 @@ export async function handleRequest(
   }
 
   if (host === 'blog.minhthuan.dev') {
-    if (isKeypadPath(url.pathname)) {
-      return originFetch(request);
+    if (LEGACY_SW_PATHS.has(url.pathname)) {
+      return new Response(SELF_DESTRUCT_SW_SCRIPT, {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/javascript; charset=utf-8',
+          'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+        },
+      });
     }
     return Response.redirect(`${CANONICAL_ORIGIN}${url.pathname}${url.search}`, 301);
   }

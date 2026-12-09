@@ -14,25 +14,42 @@ describe('Cloudflare Worker routing (minhthuan.dev + blog.minhthuan.dev)', () =>
     expect(res.headers.get('Location')).toBe('https://minhthuan.dev/projects/?a=1');
   });
 
-  it('passes through blog.minhthuan.dev/atelier-keypad/?lang=ja directly to GitHub Pages origin without redirect', async () => {
+  it('serves a self-destructing Service Worker at blog.minhthuan.dev/sw.min.js and /sw.js', async () => {
+    for (const path of ['/sw.min.js', '/sw.js']) {
+      const { env, assetFetch } = makeEnv();
+      const originFetch = vi.fn();
+      const res = await handleRequest(new Request(`https://blog.minhthuan.dev${path}`), env, originFetch);
+      expect(res.status).toBe(200);
+      expect(res.headers.get('Content-Type')).toBe('application/javascript; charset=utf-8');
+      expect(res.headers.get('Cache-Control')).toBe('no-store, no-cache, must-revalidate, max-age=0');
+      const body = await res.text();
+      expect(body).toContain('self.skipWaiting()');
+      expect(body).toContain('caches.keys()');
+      expect(body).toContain('self.registration.unregister()');
+      expect(body).toContain('client.navigate(client.url)');
+      expect(originFetch).not.toHaveBeenCalled();
+      expect(assetFetch).not.toHaveBeenCalled();
+    }
+  });
+
+  it('redirects blog.minhthuan.dev/atelier-keypad/?lang=ja to https://minhthuan.dev/atelier-keypad/?lang=ja with 301', async () => {
     const { env, assetFetch } = makeEnv();
-    const originFetch = vi.fn(async () => new Response('keypad-ok', { status: 200 }));
-    const req = new Request('https://blog.minhthuan.dev/atelier-keypad/?lang=ja');
-    const res = await handleRequest(req, env, originFetch);
-    expect(res.status).toBe(200);
-    expect(await res.text()).toBe('keypad-ok');
-    expect(originFetch).toHaveBeenCalledTimes(1);
-    expect(originFetch).toHaveBeenCalledWith(req);
+    const originFetch = vi.fn();
+    const res = await handleRequest(new Request('https://blog.minhthuan.dev/atelier-keypad/?lang=ja'), env, originFetch);
+    expect(res.status).toBe(301);
+    expect(res.headers.get('Location')).toBe('https://minhthuan.dev/atelier-keypad/?lang=ja');
+    expect(originFetch).not.toHaveBeenCalled();
     expect(assetFetch).not.toHaveBeenCalled();
   });
 
-  it('passes through blog.minhthuan.dev/atelier-keypad (no trailing slash) directly to origin', async () => {
-    const { env } = makeEnv();
-    const originFetch = vi.fn(async () => new Response('', { status: 301, headers: { Location: 'https://blog.minhthuan.dev/atelier-keypad/' } }));
-    const req = new Request('https://blog.minhthuan.dev/atelier-keypad');
-    const res = await handleRequest(req, env, originFetch);
+  it('redirects blog.minhthuan.dev/atelier-keypad (no trailing slash) to https://minhthuan.dev/atelier-keypad with 301', async () => {
+    const { env, assetFetch } = makeEnv();
+    const originFetch = vi.fn();
+    const res = await handleRequest(new Request('https://blog.minhthuan.dev/atelier-keypad'), env, originFetch);
     expect(res.status).toBe(301);
-    expect(originFetch).toHaveBeenCalledWith(req);
+    expect(res.headers.get('Location')).toBe('https://minhthuan.dev/atelier-keypad');
+    expect(originFetch).not.toHaveBeenCalled();
+    expect(assetFetch).not.toHaveBeenCalled();
   });
 
   it('redirects non-keypad blog.minhthuan.dev/* paths to https://minhthuan.dev/* with 301', async () => {
@@ -58,7 +75,7 @@ describe('Cloudflare Worker routing (minhthuan.dev + blog.minhthuan.dev)', () =>
       expect(init?.redirect).toBe('manual');
       return new Response('showcase', {
         status: 200,
-        headers: { Location: 'http://blog.minhthuan.dev/atelier-keypad/sub/' },
+        headers: { Location: 'http://ateliermizumi.github.io/atelier-keypad/sub/' },
       });
     });
 
@@ -70,7 +87,7 @@ describe('Cloudflare Worker routing (minhthuan.dev + blog.minhthuan.dev)', () =>
     expect(await res.text()).toBe('showcase');
     expect(res.headers.get('Location')).toBe('https://minhthuan.dev/atelier-keypad/sub/');
     const calledReq = originFetch.mock.calls[0][0] as Request;
-    expect(calledReq.url).toBe('https://blog.minhthuan.dev/atelier-keypad/?lang=ja');
+    expect(calledReq.url).toBe('https://ateliermizumi.github.io/atelier-keypad/?lang=ja');
     expect(assetFetch).not.toHaveBeenCalled();
   });
 
