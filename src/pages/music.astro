@@ -2,6 +2,15 @@
 import Base from '../layouts/Base.astro';
 import SceneFrame from '../components/SceneFrame.astro';
 import musicPreset from '../data/presets/music.json';
+
+// Official Atlus releases, streamed through Spotify's own embed. No audio is hosted on this site.
+const ostAlbums = [
+  { id: '20Bf2RVERC5Bc2eo3vyvJv', label: 'P3 Reload' },
+  { id: '4yyExVOiwrE7TDZfxAGgki', label: 'P3' },
+  { id: '2mKbWJHV5HhgjTAoVLHILj', label: 'P3 FES' },
+  { id: '4pJT0WKggr4xk149X8A6KC', label: 'P5' },
+  { id: '5DFy4n6tGVadO1bqkEQw1I', label: 'P5 Royal' },
+];
 ---
 <Base title="Music Studio" lang="vi">
   <SceneFrame kind="music" label="MUSIC" question="Bạn muốn nghe gì?" preset={musicPreset} giantAngleDeg={-9}>
@@ -35,6 +44,17 @@ import musicPreset from '../data/presets/music.json';
 
       <ul class="music-studio__list" data-mp3-tracks></ul>
 
+      <section class="ost" data-ost aria-label="Persona OST">
+        <div class="ost__tabs" role="tablist">
+          {ostAlbums.map((a, i) => (
+            <button class="music-btn" type="button" role="tab" aria-selected="false" data-ost-id={a.id} data-ost-index={i}>{a.label}</button>
+          ))}
+        </div>
+        <div class="ost__stage" data-ost-stage>
+          <p class="ost__hint">Chọn một album để mở trình phát Spotify. Bản nghe đầy đủ cần đăng nhập Spotify; nếu không chỉ có bản nghe thử 30 giây.</p>
+        </div>
+      </section>
+
       <div class="music-studio__foot">
         <span>Zero autoplay · WebAudio AnalyserNode + 3D MP3 Prop</span>
         <span>Energy: <strong data-mp3-energy>0.00</strong></span>
@@ -56,6 +76,26 @@ import musicPreset from '../data/presets/music.json';
         cleanup = mountMp3UI(root, { activeInScene: true });
       }
     };
+    const bootOst = () => {
+      const root = document.querySelector<HTMLElement>('[data-ost]');
+      const stage = root?.querySelector<HTMLElement>('[data-ost-stage]');
+      if (!root || !stage || root.dataset.ostBound) return;
+      root.dataset.ostBound = '1';
+      root.addEventListener('click', (ev) => {
+        const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-ost-id]');
+        if (!btn) return;
+        root.querySelectorAll('[data-ost-id]').forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+        const frame = document.createElement('iframe');
+        frame.src = `https://open.spotify.com/embed/album/${btn.dataset.ostId}?theme=0`;
+        frame.title = `Spotify: ${btn.textContent}`;
+        frame.loading = 'lazy';
+        frame.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+        frame.className = 'ost__frame';
+        stage.replaceChildren(frame);
+      });
+    };
+    document.addEventListener('astro:page-load', bootOst);
+    bootOst();
     document.addEventListener('astro:before-swap', () => { bootSeq++; cleanup?.(); cleanup = null; });
     document.addEventListener('astro:page-load', () => { void bootMusic(); });
   </script>
