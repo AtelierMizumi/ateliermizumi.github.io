@@ -250,11 +250,28 @@ html[data-makoto-active="1"] .scene--about .scene__back{color:#F7FBFF}
 @media (max-width:760px){.scene--config .scene__body{left:3vw;right:3vw;width:auto;top:14vh;max-height:60vh}.config-row{flex-direction:column;align-items:flex-start}}
 @media (prefers-reduced-motion:reduce){.scene__btn,.scene__back,.music-btn,.mp3-track-btn{transition:none}}
 
-/* OST library: Spotify embed, mounted on demand */
-.ost{margin-top:14px;display:grid;gap:8px}
-.ost__tabs{display:flex;flex-wrap:wrap;gap:6px}
-.ost__tabs [aria-selected="true"]{background:#fff;color:#05060f}
-.ost__stage{min-height:80px}
-.ost__hint{margin:0;font-size:.8rem;opacity:.75}
-.ost__frame{width:100%;height:352px;border:0;border-radius:10px;background:#05060f}
-@media (max-height:760px){.ost__frame{height:232px}}
+/* Music deck: two sources (own files / Persona OST), slanted P3R chrome */
+.scene--music .scene__body{background:linear-gradient(165deg,rgba(8,20,96,.96) 0%,rgba(4,9,48,.97) 55%,rgba(3,6,30,.98) 100%);clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%);box-shadow:none;border-top:2px solid #62E6FF;border-left:6px solid #FF7AD0}
+.music-studio{display:grid;gap:12px}
+.music-studio__title{text-shadow:0 2px 0 rgba(255,122,208,.35)}
+.music-studio__bars{background:linear-gradient(180deg,rgba(3,8,32,.9),rgba(8,22,86,.7));border:0;border-bottom:2px solid #62E6FF;clip-path:polygon(0 0,100% 0,100% 100%,14px 100%,0 calc(100% - 14px))}
+.deck-modes{display:flex;gap:6px}
+.deck-mode{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 14px;color:#CFE4FF;background:rgba(10,43,176,.4);border:0;border-bottom:2px solid rgba(98,230,255,.25);font:800 13px/1 'Be Vietnam Pro',sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);transition:background-color 150ms cubic-bezier(.2,0,0,1),color 150ms cubic-bezier(.2,0,0,1)}
+.deck-mode[aria-selected="true"]{background:#F7FBFF;color:#05060F;border-bottom-color:#FF7AD0}
+@media (hover:hover){.deck-mode:hover:not([aria-selected="true"]){background:rgba(10,43,176,.8);color:#fff}}
+.deck-mode:focus-visible{outline:2px solid #7DF6FF;outline-offset:-3px}
+.deck-panel{display:grid;gap:10px}
+.deck-panel[hidden]{display:none}
+.ost__viz{width:100%;height:96px;display:block;background:linear-gradient(180deg,rgba(3,8,32,.9),rgba(10,28,110,.55));border-bottom:2px solid #FF7AD0;clip-path:polygon(0 0,100% 0,100% 100%,14px 100%,0 calc(100% - 14px))}
+.ost__note{margin:0;font:11px/1.4 ui-monospace,monospace;color:#8FB6E8}
+.ost__tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ost__tab{display:grid;gap:2px;padding:8px 6px;text-align:center;color:#CFE4FF;background:rgba(10,43,176,.45);border:0;border-left:3px solid transparent;cursor:pointer;transition:background-color 150ms cubic-bezier(.2,0,0,1),border-color 150ms cubic-bezier(.2,0,0,1)}
+.ost__tab b{color:inherit;font:900 14px/1 'Be Vietnam Pro',sans-serif;font-style:italic}
+.ost__tab small{font:10px/1 ui-monospace,monospace;opacity:.7}
+.ost__tab[aria-selected="true"]{background:#F7FBFF;color:#05060F;border-left-color:#FF3B4A}
+@media (hover:hover){.ost__tab:hover:not([aria-selected="true"]){background:rgba(18,70,230,.8);border-left-color:#62E6FF}}
+.ost__tab:focus-visible{outline:2px solid #7DF6FF;outline-offset:2px}
+.ost__stage{min-height:84px;border-radius:12px;overflow:hidden}
+.ost__stage iframe{display:block;width:100%;border:0;border-radius:12px}
+.ost__hint{margin:0;padding:14px;font:12px/1.5 ui-monospace,monospace;color:#CFE4FF;border:1px dashed rgba(98,230,255,.4)}
+@media (prefers-reduced-motion:reduce){.deck-mode,.ost__tab{transition:none}}

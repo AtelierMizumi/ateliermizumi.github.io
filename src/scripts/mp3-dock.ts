@@ -78,28 +78,33 @@ export function mountMp3UI(root: HTMLElement, opts: MountMp3Options = {}): () =>
     const h = barsCanvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    const count = 24;
+    const count = 40;
     const gap = 3;
     const barW = Math.max(2, Math.floor((w - gap * (count - 1)) / count));
     const nowSec = performance.now() / 1000;
+    const grad = ctx.createLinearGradient(0, h, 0, 0);
+    grad.addColorStop(0, '#1237d6');
+    grad.addColorStop(0.6, '#62E6FF');
+    grad.addColorStop(1, '#FF7AD0');
 
     for (let i = 0; i < count; i++) {
       const frac = i / count;
-      let mag = 0.08;
+      let mag = 0.06;
       if (playing) {
         const band = frac < 0.35 ? bass : mid;
         const ripple = reduce ? 0.5 : 0.5 + 0.5 * Math.sin(nowSec * 6.5 + i * 0.65);
-        mag = Math.min(1, Math.max(0.14, level * 0.55 + band * 0.45 * ripple));
+        mag = Math.min(1, Math.max(0.1, level * 0.55 + band * 0.45 * ripple));
       }
       const bh = Math.max(3, Math.round(mag * (h - 4)));
       const x = i * (barW + gap);
-      const y = h - bh;
-      ctx.fillStyle = playing
-        ? i % 5 === 0
-          ? '#FF7AD0'
-          : '#62E6FF'
-        : 'rgba(143, 244, 255, 0.25)';
-      ctx.fillRect(x, y, barW, bh);
+      ctx.fillStyle = playing ? grad : 'rgba(143, 244, 255, 0.22)';
+      ctx.beginPath();
+      ctx.moveTo(x + 2, h - bh);
+      ctx.lineTo(x + barW + 2, h - bh);
+      ctx.lineTo(x + barW, h);
+      ctx.lineTo(x, h);
+      ctx.closePath();
+      ctx.fill();
     }
   };
 
