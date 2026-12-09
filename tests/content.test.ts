@@ -19,11 +19,12 @@ const ARCHIVED_COURSE_SLUGS = [
 describe('canonical src/content/posts/ collection', () => {
   const files = readdirSync(POSTS_DIR).filter((n) => n.endsWith('.md')).sort();
 
-  it('stores all 15 canonical posts (11 published, 4 archived course notes as draft)', () => {
-    expect(files).toHaveLength(15);
+  it('stores all 16 canonical posts (12 published, 4 archived course notes as draft)', () => {
+    expect(files).toHaveLength(16);
     expect(files).toContain('window-manager-typescript-state-to-rectangles.md');
     expect(files).toContain('btrfs-snapshots-with-btrfs-assistant.md');
     expect(files).toContain('atelier6k-chiec-keypad-dau-tien.md');
+    expect(files).toContain('pipewire-clean-voice-mic-dorm-dsp.md');
 
     const drafts = files.filter((f) => frontMatter(join(POSTS_DIR, f)).draft === true);
     expect(drafts.sort()).toEqual(ARCHIVED_COURSE_SLUGS);

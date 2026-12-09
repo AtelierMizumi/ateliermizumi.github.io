@@ -24,7 +24,7 @@ beforeAll(() => {
 
 describe('URL contract', () => {
   it('serves every published post at /posts/<slug>/ and omits drafted legacy course notes', () => {
-    expect(PUBLISHED_SLUGS).toHaveLength(11);
+    expect(PUBLISHED_SLUGS).toHaveLength(12);
     expect(DRAFT_SLUGS).toHaveLength(4);
     for (const s of PUBLISHED_SLUGS) {
       expect(existsSync(join(DIST, 'posts', s, 'index.html')), s).toBe(true);
