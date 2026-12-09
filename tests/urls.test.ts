@@ -55,7 +55,7 @@ describe('URL contract', () => {
     expect(page).toContain('Window manager bằng TypeScript');
   });
 
-  it('serves the Atom feed, the sitemap at /sitemap.xml and the CNAME', () => {
+  it('serves the Atom feed and the sitemap at /sitemap.xml without legacy CNAME', () => {
     const feed = readFileSync(join(DIST, 'feed.xml'), 'utf8');
     expect(feed).toContain('http://www.w3.org/2005/Atom');
     expect((feed.match(/<entry>/g) ?? []).length).toBe(5);
@@ -64,7 +64,7 @@ describe('URL contract', () => {
     expect(sitemap).toContain('<loc>https://minhthuan.dev/projects/</loc>');
     expect(sitemap).toContain('<loc>https://minhthuan.dev/journal/</loc>');
     for (const s of PUBLISHED_SLUGS) expect(sitemap, s).toContain(`<loc>https://minhthuan.dev/posts/${s}/</loc>`);
-    expect(readFileSync(join(DIST, 'CNAME'), 'utf8').trim()).toBe('blog.minhthuan.dev');
+    expect(existsSync(join(DIST, 'CNAME'))).toBe(false);
   });
 
   it('serves /archives/, /tags/, one /tags/<tag>/ and /about/', () => {
