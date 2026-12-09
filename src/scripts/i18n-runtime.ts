@@ -84,6 +84,11 @@ export function applyLocaleToDocument(lang: SupportedLocale): void {
     if (key) el.setAttribute('aria-label', t(lang, key));
   });
 
+  document.querySelectorAll<HTMLElement>('[data-i18n-placeholder]').forEach((el) => {
+    const key = el.dataset.i18nPlaceholder;
+    if (key) el.setAttribute('placeholder', t(lang, key));
+  });
+
   document.querySelectorAll<HTMLElement>('[data-i18n-title]').forEach((el) => {
     const key = el.dataset.i18nTitle;
     if (key) el.setAttribute('title', t(lang, key));

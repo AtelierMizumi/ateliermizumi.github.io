@@ -64,7 +64,7 @@ function syncMakotoControl(preset: any) {
     type: 'atelier:control',
     paused,
     quality: cfg.waterQuality,
-    accessories: cfg.mp3PropVisible,
+    accessories: true,
     objectPosition: resolveObjectPosition(preset?.sceneId ?? 'main'),
   });
 }

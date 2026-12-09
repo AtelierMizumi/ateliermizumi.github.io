@@ -1,8 +1,10 @@
 ---
+import FloatingPlayer from '../components/FloatingPlayer.astro';
 import { ClientRouter } from 'astro:transitions';
 import '../vendor/atelier-ds/atelier-ds.css';
 import '../styles/transitions.css';
 import '../styles/keyhelp.css';
+import '../styles/player.css';
 interface Props { title: string; lang?: 'vi' | 'en' | 'ja'; description?: string }
 const { title, lang = 'vi', description } = Astro.props;
 ---
@@ -31,15 +33,18 @@ const { title, lang = 'vi', description } = Astro.props;
     <canvas class="stage__fx" data-fx></canvas>
     <div class="stage-fallback" data-i18n="stage.fallback" hidden>WebGL tạm gián đoạn — đang hiển thị nền an toàn.</div>
   </div>
+  <FloatingPlayer />
   <script>
     import '../scripts/transitions';
     import { initLoading, replayLoading } from '../scripts/loading';
     import { initI18n } from '../scripts/i18n-runtime';
     import { initSmartNav } from '../scripts/smart-nav';
     import '../scripts/stage-host';
+    import { mountFloatingPlayer } from '../scripts/floating-player';
     initI18n();
     initSmartNav();
     initLoading();
+    mountFloatingPlayer();
     document.addEventListener('astro:page-load', () => {
       document.querySelectorAll('[data-replay]').forEach((btn) => {
         if ((btn as HTMLElement).dataset.replayBound === '1') return;

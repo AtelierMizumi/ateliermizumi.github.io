@@ -9,7 +9,7 @@ export interface ContextMenuCheckInput {
 }
 
 const NATIVE_CONTEXT_SELECTOR =
-  'pre, code, input, textarea, select, [contenteditable=""], [contenteditable="true"], img, a[href^="http"], a[target="_blank"]';
+  '#atelier-player, pre, code, input, textarea, select, [contenteditable=""], [contenteditable="true"], img, a[href^="http"], a[target="_blank"]';
 
 const NATIVE_TAGS = new Set(['PRE', 'CODE', 'INPUT', 'TEXTAREA', 'SELECT', 'IMG']);
 
@@ -60,14 +60,7 @@ export function triggerSmartBack(): void {
     return;
   }
 
-  // 3. Home page -> close MP3 dock if open, otherwise reset cursor to slot 0
-  const dock = document.querySelector<HTMLElement>('[data-mp3-dock]:not([hidden])');
-  if (dock) {
-    playBackSfx();
-    document.querySelector<HTMLButtonElement>('[data-layout-toggle]')?.click();
-    return;
-  }
-
+  // 3. Home page -> reset cursor to slot 0
   if (typeof window !== 'undefined' && (window as any).__menu) {
     playBackSfx();
     (window as any).__menu.select(0, false);

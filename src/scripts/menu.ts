@@ -3,7 +3,7 @@ import { createNavigator } from '../vendor/atelier-ds/js/input.js';
 import { redClip } from '../data/menu';
 import { BEZIER_MAP } from './easing';
 import { getSharedAudio } from './procedural-fx';
-import { readAtelierConfig, writeAtelierConfig, toggleLayoutMode, isReducedMotion } from './layout-config';
+import { readAtelierConfig, writeAtelierConfig, isReducedMotion } from './layout-config';
 import { t } from '../lib/i18n';
 import { getActiveLocale } from './i18n-runtime';
 import { mountKeyHelp, type KeyHelpDevice } from './keyhelp';
@@ -31,9 +31,6 @@ export function initMenu() {
   audio.setMuted(!initialCfg.sfxEnabled);
   audio.setVolume(initialCfg.sfxVolume);
   const audioBtn = document.querySelector<HTMLButtonElement>('[data-audio-toggle]');
-  const layoutBtn = document.querySelector<HTMLButtonElement>('[data-layout-toggle]');
-  const mp3DockEl = document.querySelector<HTMLElement>('[data-mp3-dock]');
-  let unbindDock: (() => void) | null = null;
   let cur = -1, pulse: Animation | null = null, lastPointer = 'mouse', curAtDown = -1, noteTimer = 0;
   let activeAnims: Animation[] = [];
 
@@ -52,36 +49,6 @@ export function initMenu() {
   audioBtn?.addEventListener('click', onAudioClick);
   syncAudioBtn();
 
-  const syncDockMode = (mode: 'classic' | 'mp3-dock') => {
-    const show = mode === 'mp3-dock';
-    if (layoutBtn) {
-      layoutBtn.setAttribute('aria-pressed', String(show));
-      const sp = layoutBtn.querySelector('span');
-      if (sp) sp.textContent = t(getActiveLocale(), show ? 'home.btn.classic' : 'home.btn.mp3Dock');
-    }
-    if (mp3DockEl) {
-      mp3DockEl.hidden = !show;
-      if (show && !unbindDock) {
-        import('./mp3-dock')
-          .then(({ mountMp3UI }) => {
-            if (!mp3DockEl.hidden && root.dataset.bound === '1') {
-              unbindDock = mountMp3UI(mp3DockEl);
-            }
-          })
-          .catch((err) => console.error('[mp3-dock] load failed:', err));
-      } else if (!show && unbindDock) {
-        unbindDock();
-        unbindDock = null;
-      }
-    }
-  };
-  const onLayoutClick = () => {
-    const next = toggleLayoutMode();
-    if (!audio.muted) audio.play('layoutSwitch');
-    syncDockMode(next);
-  };
-  layoutBtn?.addEventListener('click', onLayoutClick);
-  syncDockMode(initialCfg.layoutMode);
 
   const emitRippleAtItem = (el: HTMLElement, color = '#62E6FF') => {
     const rect = el.getBoundingClientRect();
@@ -252,7 +219,7 @@ export function initMenu() {
   const onWheel = (e: WheelEvent) => {
     if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) < 8) return;
     const tgt = e.target as Element | null;
-    if (tgt?.closest('.mp3-dock, .lang-switcher')) return;
+    if (tgt?.closest('#atelier-player, .lang-switcher')) return;
     const now = performance.now();
     if (now - lastWheelAt < 90) return;
     lastWheelAt = now;
@@ -263,7 +230,6 @@ export function initMenu() {
 
   const onLangChange = () => {
     syncAudioBtn();
-    syncDockMode(readAtelierConfig().layoutMode);
     if (cur >= 0) setGuide(cur);
   };
   window.addEventListener('atelier:lang-change', onLangChange);
@@ -298,13 +264,10 @@ export function initMenu() {
     unmountKeyHelp();
     cancelAnimationFrame(padCheckRaf);
     removeEventListener('wheel', onWheel);
-    unbindDock?.();
-    unbindDock = null;
     window.removeEventListener('atelier:lang-change', onLangChange);
     removeEventListener('keydown', onSpace);
     root.removeEventListener('pointerdown', onPointerDown);
     audioBtn?.removeEventListener('click', onAudioClick);
-    layoutBtn?.removeEventListener('click', onLayoutClick);
     clearActiveAnims();
     pulse?.cancel();
     delete root.dataset.bound;

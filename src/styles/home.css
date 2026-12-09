@@ -61,23 +61,5 @@ main{max-width:none!important;padding:0!important;margin:0!important}
 @media (max-width:760px){.guide{left:4vw;right:4vw;bottom:2vh}.guide__q{font-size:clamp(18px,3.2vh,28px)}.guide__btn{min-width:44px;min-height:44px;padding:6px 9px;font-size:11px}}
 .guide__prompts{display:flex;gap:14px;justify-content:flex-end;margin-top:8px;font:13px ui-monospace,monospace;color:#CFE4FF}
 
-.mp3-dock{position:absolute;right:3.5vw;top:5vh;width:min(310px,24vw);padding:12px 14px;background:rgba(4,10,48,.92);border:1px solid rgba(98,230,255,.55);border-left:5px solid #FF7AD0;color:#F7FBFF;display:flex;flex-direction:column;gap:8px;z-index:8;box-shadow:6px 6px 0 rgba(5,6,15,.85);overscroll-behavior:contain;animation:dock-in 220ms cubic-bezier(.2,0,0,1)}
-.mp3-dock[hidden]{display:none}
 @keyframes dock-in{from{opacity:1;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
-.mp3-dock__head{display:flex;justify-content:space-between;align-items:center;font:700 10px/1 ui-monospace,monospace;letter-spacing:.12em;color:#7DF6FF}
-.mp3-dock__full{color:#FF7AD0;text-decoration:none;font-weight:700}
-.mp3-dock__now{display:flex;flex-direction:column;gap:2px}
-.mp3-dock__title{font:italic 800 15px/1.15 'Be Vietnam Pro',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mp3-dock__artist{font:11px/1.2 ui-monospace,monospace;color:#CFE4FF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mp3-dock__bars{width:100%;height:32px;display:block;background:rgba(3,10,42,.65);border:1px solid rgba(98,230,255,.22)}
-.mp3-dock__controls{display:flex;gap:6px;align-items:center}
-.mp3-dock__btn{min-width:36px;min-height:36px;padding:6px 10px;background:rgba(10,43,176,.75);color:#F7FBFF;border:1px solid rgba(98,230,255,.45);font:700 12px/1 'Be Vietnam Pro',ui-monospace,monospace;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform 150ms cubic-bezier(.2,0,0,1),background-color 150ms cubic-bezier(.2,0,0,1)}
-.mp3-dock__btn--play{flex:1;background:#F7FBFF;color:#05060F;border-color:#F7FBFF}
-.mp3-dock__btn--play[aria-pressed="true"]{background:#62E6FF;color:#05060F}
-.mp3-dock__btn:active:not(:disabled){transform:scale(.96)}
-.mp3-dock__btn:focus-visible,.mp3-dock__full:focus-visible{outline:2px solid #7DF6FF;outline-offset:2px}
-.mp3-dock__foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.mp3-dock__vol{display:flex;align-items:center;gap:6px;width:100%;font:11px ui-monospace,monospace;color:#CFE4FF}
-.mp3-dock__vol input{flex:1;accent-color:#62E6FF}
-@media (max-width:760px){.mp3-dock{left:4vw;right:4vw;top:43vh;bottom:auto;width:auto;padding:8px 10px;gap:5px}.mp3-dock__bars{height:22px}}
-@media (prefers-reduced-motion:reduce){.menu__item,.menu__li,.guide__btn,.mp3-dock,.mp3-dock__btn{transition:none;animation:none}}
+@media (prefers-reduced-motion:reduce){.menu__item,.menu__li,.guide__btn{transition:none;animation:none}}

@@ -190,30 +190,17 @@ html[data-makoto-active="1"] .scene--archive .scene__q{
 .scene--music{background:linear-gradient(155deg,#092488 0%,#051042 58%,#030820 100%)}
 .scene--music .scene__shape--a{left:4vw;top:12vh;width:36vw;height:36vw;border-radius:50%;border:2px solid rgba(98,230,255,.32);background:radial-gradient(circle,rgba(22,207,251,.16) 0%,transparent 70%)}
 .scene--music .scene__shape--b{left:-1vw;bottom:-1vh;width:102vw;height:28vh;background:#0D1C66;clip-path:polygon(0 28%,100% 0,100% 100%,0 100%)}
-.scene--music .scene__body{left:auto;right:4vw;top:11vh;width:min(49vw,580px);max-height:70vh;overflow:auto;background:rgba(4,9,48,.93);padding:1.1em 1.3em;border-left:6px solid #FF7AD0;border-top:1px solid rgba(98,230,255,.45);box-shadow:8px 8px 0 rgba(3,8,32,.85);color:#EAF3FF;font:15px/1.45 system-ui,sans-serif}
-.music-studio__top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid rgba(98,230,255,.28);padding-bottom:.7em}
-.music-studio__title{display:block;font:italic 900 clamp(20px,3vh,28px)/1.1 'Be Vietnam Pro',sans-serif;color:#F7FBFF}
-.music-studio__artist{display:block;font:12px/1.3 ui-monospace,monospace;color:#7DF6FF;margin-top:4px}
-.music-studio__meta{display:inline-block;padding:4px 8px;border:1px solid rgba(255,122,208,.55);color:#FF7AD0;font:700 11px/1 ui-monospace,monospace;white-space:nowrap}
-.music-studio__bars{width:100%;height:74px;display:block;background:rgba(3,8,32,.75);border:1px solid rgba(98,230,255,.25)}
-.music-studio__controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scene--music .scene__body{left:auto;right:4vw;top:16vh;width:min(42vw,480px);background-color:#04093a;background-image:linear-gradient(165deg,rgba(8,20,96,.96),rgba(3,6,30,.98));padding:1.2em 1.4em;border-top:2px solid #62E6FF;border-left:6px solid #FF7AD0;color:#EAF3FF;font:15px/1.55 system-ui,sans-serif}
 .music-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:42px;padding:8px 14px;background:rgba(10,43,176,.78);color:#F7FBFF;border:1px solid rgba(98,230,255,.5);font:700 13px/1 'Be Vietnam Pro',ui-monospace,monospace;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform 150ms cubic-bezier(.2,0,0,1),background-color 150ms cubic-bezier(.2,0,0,1)}
 .music-btn--primary{background:#F7FBFF;color:#05060F;border-color:#F7FBFF}
 .music-btn--primary[aria-pressed="true"]{background:#62E6FF;color:#05060F}
 @media (hover:hover){.music-btn:hover{border-color:#FF7AD0}}
 .music-btn:active:not(:disabled){transform:scale(.96)}
 .music-btn:focus-visible{outline:2px solid #7DF6FF;outline-offset:2px}
-.music-studio__vol{display:flex;align-items:center;gap:8px;font:12px ui-monospace,monospace;color:#CFE4FF;margin-left:auto}
-.music-studio__vol input{width:108px;accent-color:#62E6FF}
-.music-studio__drop{border:1px dashed rgba(98,230,255,.5);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(6,26,110,.35);font:12px ui-monospace,monospace;color:#CFE4FF}
-.music-studio__drop[data-dragover="1"]{border-color:#FF7AD0;background:rgba(255,122,208,.18)}
-.music-studio__list{list-style:none;padding:0;display:flex;flex-direction:column;gap:4px;max-height:18vh;overflow:auto}
 .mp3-track-btn{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 10px;background:rgba(3,10,42,.68);color:#EAF3FF;border:1px solid transparent;border-left:3px solid rgba(98,230,255,.35);font:14px/1.3 'Be Vietnam Pro',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .mp3-track-btn strong{color:inherit;font-weight:800}
 .mp3-track-btn[aria-current="true"]{background:#F7FBFF;color:#05060F;border-left-color:#FF3B4A}
 .mp3-track-btn small{font:11px ui-monospace,monospace;opacity:.78;white-space:nowrap;color:inherit}
-.music-studio__foot{display:flex;justify-content:space-between;align-items:center;gap:10px;font:11px ui-monospace,monospace;color:#8FF4FF}
-@media (max-width:760px){.scene--music .scene__body{left:3vw;right:3vw;width:auto;top:14vh;max-height:58vh}.music-studio__drop{flex-direction:column;align-items:flex-start}}
 
 /* about: Persona Dossier on the left, Makoto Equip pose on right */
 .scene--about{background:#092BB8}
@@ -250,28 +237,8 @@ html[data-makoto-active="1"] .scene--about .scene__back{color:#F7FBFF}
 @media (max-width:760px){.scene--config .scene__body{left:3vw;right:3vw;width:auto;top:14vh;max-height:60vh}.config-row{flex-direction:column;align-items:flex-start}}
 @media (prefers-reduced-motion:reduce){.scene__btn,.scene__back,.music-btn,.mp3-track-btn{transition:none}}
 
-/* Music deck: two sources (own files / Persona OST), slanted P3R chrome */
-.scene--music .scene__body{background:linear-gradient(165deg,rgba(8,20,96,.96) 0%,rgba(4,9,48,.97) 55%,rgba(3,6,30,.98) 100%);clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%);box-shadow:none;border-top:2px solid #62E6FF;border-left:6px solid #FF7AD0}
-.music-studio{display:grid;gap:12px}
-.music-studio__title{text-shadow:0 2px 0 rgba(255,122,208,.35)}
-.music-studio__bars{background:linear-gradient(180deg,rgba(3,8,32,.9),rgba(8,22,86,.7));border:0;border-bottom:2px solid #62E6FF;clip-path:polygon(0 0,100% 0,100% 100%,14px 100%,0 calc(100% - 14px))}
-.deck-modes{display:flex;gap:6px}
-.deck-mode{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 14px;color:#CFE4FF;background:rgba(10,43,176,.4);border:0;border-bottom:2px solid rgba(98,230,255,.25);font:800 13px/1 'Be Vietnam Pro',sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);transition:background-color 150ms cubic-bezier(.2,0,0,1),color 150ms cubic-bezier(.2,0,0,1)}
-.deck-mode[aria-selected="true"]{background:#F7FBFF;color:#05060F;border-bottom-color:#FF7AD0}
 @media (hover:hover){.deck-mode:hover:not([aria-selected="true"]){background:rgba(10,43,176,.8);color:#fff}}
-.deck-mode:focus-visible{outline:2px solid #7DF6FF;outline-offset:-3px}
-.deck-panel{display:grid;gap:10px}
-.deck-panel[hidden]{display:none}
-.ost__viz{width:100%;height:96px;display:block;background:linear-gradient(180deg,rgba(3,8,32,.9),rgba(10,28,110,.55));border-bottom:2px solid #FF7AD0;clip-path:polygon(0 0,100% 0,100% 100%,14px 100%,0 calc(100% - 14px))}
-.ost__note{margin:0;font:11px/1.4 ui-monospace,monospace;color:#8FB6E8}
-.ost__tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.ost__tab{display:grid;gap:2px;padding:8px 6px;text-align:center;color:#CFE4FF;background:rgba(10,43,176,.45);border:0;border-left:3px solid transparent;cursor:pointer;transition:background-color 150ms cubic-bezier(.2,0,0,1),border-color 150ms cubic-bezier(.2,0,0,1)}
-.ost__tab b{color:inherit;font:900 14px/1 'Be Vietnam Pro',sans-serif;font-style:italic}
-.ost__tab small{font:10px/1 ui-monospace,monospace;opacity:.7}
-.ost__tab[aria-selected="true"]{background:#F7FBFF;color:#05060F;border-left-color:#FF3B4A}
 @media (hover:hover){.ost__tab:hover:not([aria-selected="true"]){background:rgba(18,70,230,.8);border-left-color:#62E6FF}}
-.ost__tab:focus-visible{outline:2px solid #7DF6FF;outline-offset:2px}
-.ost__stage{min-height:84px;border-radius:12px;overflow:hidden}
-.ost__stage iframe{display:block;width:100%;border:0;border-radius:12px}
-.ost__hint{margin:0;padding:14px;font:12px/1.5 ui-monospace,monospace;color:#CFE4FF;border:1px dashed rgba(98,230,255,.4)}
-@media (prefers-reduced-motion:reduce){.deck-mode,.ost__tab{transition:none}}
+
+.music-intro{display:grid;gap:14px;justify-items:start}
+.music-intro p{margin:0}

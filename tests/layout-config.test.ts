@@ -4,7 +4,6 @@ import {
   readAtelierConfig,
   writeAtelierConfig,
   resetAtelierConfig,
-  toggleLayoutMode,
   sanitizeAtelierConfig,
   isReducedMotion,
 } from '../src/scripts/layout-config';
@@ -26,30 +25,22 @@ describe('Atelier layout & user config store', () => {
     expect(readAtelierConfig()).toEqual(DEFAULT_ATELIER_CONFIG);
   });
 
-  it('clamps volumes, validates enums, persists writes, and toggles layoutMode', () => {
+  it('clamps volumes, validates enums, persists writes', () => {
     const saved = writeAtelierConfig({
-      layoutMode: 'mp3-dock',
       sfxEnabled: true,
       sfxVolume: 1.8,
       musicVolume: -0.4,
       waterQuality: 'eco',
-      mp3PropVisible: false,
       motionMode: 'reduced',
     });
-    expect(saved.layoutMode).toBe('mp3-dock');
     expect(saved.sfxVolume).toBe(1);
     expect(saved.musicVolume).toBe(0);
     expect(saved.waterQuality).toBe('eco');
-    expect(saved.mp3PropVisible).toBe(false);
     expect(saved.motionMode).toBe('reduced');
     expect(readAtelierConfig()).toEqual(saved);
 
     expect(sanitizeAtelierConfig({ motionMode: 'full' }).motionMode).toBe('full');
     expect(sanitizeAtelierConfig({ motionMode: 'bogus' }).motionMode).toBe('auto');
-
-    const nextMode = toggleLayoutMode();
-    expect(nextMode).toBe('classic');
-    expect(readAtelierConfig().layoutMode).toBe('classic');
 
     expect(resetAtelierConfig()).toEqual(DEFAULT_ATELIER_CONFIG);
   });

@@ -21,17 +21,6 @@ import configPreset from '../data/presets/config.json';
 
       <div class="config-row">
         <div class="config-row__label">
-          <strong data-i18n="config.layoutTitle">Chế độ bố cục Menu chính</strong>
-          <small data-i18n="config.layoutDesc">Chuyển đổi P3R Classic thuần túy hoặc gắn thêm MP3 Dock</small>
-        </div>
-        <div class="config-seg" role="group" aria-label="Bố cục">
-          <button type="button" data-cfg-layout="classic" aria-pressed="true">P3R Classic</button>
-          <button type="button" data-cfg-layout="mp3-dock" aria-pressed="false">MP3 Dock</button>
-        </div>
-      </div>
-
-      <div class="config-row">
-        <div class="config-row__label">
           <strong data-i18n="config.sfxTitle">Hiệu ứng âm thanh Menu (SFX)</strong>
           <small data-i18n="config.sfxDesc">Âm thanh WebAudio sạch (tắt mặc định cho tới khi bật)</small>
         </div>
@@ -74,17 +63,6 @@ import configPreset from '../data/presets/config.json';
 
       <div class="config-row">
         <div class="config-row__label">
-          <strong data-i18n="config.propTitle">Đạo cụ 3D MP3 &amp; Tai nghe</strong>
-          <small data-i18n="config.propDesc">Hiển thị máy MP3 gắn trên tay &amp; đầu nhân vật ở /music/</small>
-        </div>
-        <div class="config-seg" role="group" aria-label="3D MP3 prop">
-          <button type="button" data-cfg-prop="on" data-i18n="config.on" aria-pressed="true">HIỆN</button>
-          <button type="button" data-cfg-prop="off" data-i18n="config.off" aria-pressed="false">ẨN</button>
-        </div>
-      </div>
-
-      <div class="config-row">
-        <div class="config-row__label">
           <strong data-i18n="config.replayTitle">Màn hình đồng hồ Dark Hour</strong>
           <small data-i18n="config.replayDesc">Phát lại hiệu ứng đồng hồ &amp; chuyển cảnh mở màn</small>
         </div>
@@ -122,9 +100,6 @@ import configPreset from '../data/presets/config.json';
           const v = b.dataset.cfgLang;
           b.setAttribute('aria-pressed', String(storedLang ? v === storedLang : v === 'auto'));
         });
-        panel.querySelectorAll<HTMLButtonElement>('[data-cfg-layout]').forEach((b) =>
-          b.setAttribute('aria-pressed', String(b.dataset.cfgLayout === cfg.layoutMode)),
-        );
         panel.querySelectorAll<HTMLButtonElement>('[data-cfg-sfx]').forEach((b) =>
           b.setAttribute('aria-pressed', String((b.dataset.cfgSfx === 'on') === cfg.sfxEnabled)),
         );
@@ -133,9 +108,6 @@ import configPreset from '../data/presets/config.json';
         );
         panel.querySelectorAll<HTMLButtonElement>('[data-cfg-motion]').forEach((b) =>
           b.setAttribute('aria-pressed', String(b.dataset.cfgMotion === cfg.motionMode)),
-        );
-        panel.querySelectorAll<HTMLButtonElement>('[data-cfg-prop]').forEach((b) =>
-          b.setAttribute('aria-pressed', String((b.dataset.cfgProp === 'on') === cfg.mp3PropVisible)),
         );
         if (sfxVolInput && document.activeElement !== sfxVolInput) {
           sfxVolInput.value = String(Math.round(cfg.sfxVolume * 100));
@@ -163,10 +135,6 @@ import configPreset from '../data/presets/config.json';
           }
           sync(t(getActiveLocale(), 'config.statusDefault'));
           if (readAtelierConfig().sfxEnabled) getSharedAudio().play('select');
-        } else if (btn.dataset.cfgLayout) {
-          writeAtelierConfig({ layoutMode: btn.dataset.cfgLayout === 'mp3-dock' ? 'mp3-dock' : 'classic' });
-          sync(t(lang, 'config.statusDefault'));
-          if (readAtelierConfig().sfxEnabled) getSharedAudio().play('layoutSwitch');
         } else if (btn.dataset.cfgSfx) {
           const on = btn.dataset.cfgSfx === 'on';
           writeAtelierConfig({ sfxEnabled: on });
@@ -180,10 +148,6 @@ import configPreset from '../data/presets/config.json';
           const m = btn.dataset.cfgMotion;
           const motionMode = m === 'full' || m === 'reduced' ? m : 'auto';
           writeAtelierConfig({ motionMode });
-          sync(t(lang, 'config.statusDefault'));
-          if (readAtelierConfig().sfxEnabled) getSharedAudio().play('select');
-        } else if (btn.dataset.cfgProp) {
-          writeAtelierConfig({ mp3PropVisible: btn.dataset.cfgProp === 'on' });
           sync(t(lang, 'config.statusDefault'));
           if (readAtelierConfig().sfxEnabled) getSharedAudio().play('select');
         }

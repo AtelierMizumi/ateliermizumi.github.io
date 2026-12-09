@@ -34,34 +34,11 @@ const posts = (await getCollection('posts')).filter((p) => !p.data.draft).length
       <span class="guide__cmd" data-cmd></span>
       <span class="guide__q" data-q></span>
       <div class="guide__actions">
-        <button class="guide__btn" type="button" data-layout-toggle aria-pressed="false">[L] <span data-i18n="home.btn.mp3Dock">MP3 Dock</span></button>
         <button class="guide__btn" type="button" data-water-pause aria-pressed="false">[P] <span data-i18n="home.btn.waterPause">Dừng nước</span></button>
         <button class="guide__btn" type="button" data-audio-toggle aria-pressed="false">[M] <span data-i18n="home.btn.sfxOff">Âm thanh</span></button>
         <button class="guide__btn" type="button" data-replay>[R] <span data-i18n="home.btn.replay">Xem lại</span></button>
       </div>
       <div class="ds-prompts guide__prompts" data-prompts></div>
-    </aside>
-    <aside class="mp3-dock" data-mp3-dock hidden aria-label="Trình phát MP3 nhanh" data-i18n-aria="mp3.dockAria">
-      <div class="mp3-dock__head">
-        <span class="mp3-dock__badge">WALKMAN // DOCK</span>
-        <a class="mp3-dock__full" href="/music/" data-i18n="mp3.openStudio">Mở Studio ↗</a>
-      </div>
-      <div class="mp3-dock__now">
-        <strong class="mp3-dock__title" data-mp3-title>Midnight Aqua (Synth Demo)</strong>
-        <small class="mp3-dock__artist" data-mp3-artist>Atelier Mizumi · WebAudio</small>
-      </div>
-      <canvas class="mp3-dock__bars" data-mp3-bars width="240" height="32" aria-hidden="true"></canvas>
-      <div class="mp3-dock__controls">
-        <button class="mp3-dock__btn" type="button" data-mp3-prev aria-label="Bài trước" data-i18n-aria="mp3.prev">⏮</button>
-        <button class="mp3-dock__btn mp3-dock__btn--play" type="button" data-mp3-toggle aria-pressed="false"><span data-i18n="mp3.play">Phát</span></button>
-        <button class="mp3-dock__btn" type="button" data-mp3-next aria-label="Bài tiếp" data-i18n-aria="mp3.next">⏭</button>
-        <button class="mp3-dock__btn" type="button" data-mp3-pick title="Mở file MP3 từ máy" data-i18n="mp3.pickShort" data-i18n-title="mp3.pickFull">+ MP3</button>
-        <input class="mp3-dock__file" type="file" data-mp3-file accept="audio/*" multiple hidden />
-      </div>
-      <div class="mp3-dock__foot">
-        <label class="mp3-dock__vol"><span data-i18n="mp3.vol">Vol</span><input type="range" min="0" max="100" value="65" data-mp3-volume /></label>
-        <span class="mp3-dock__energy" hidden data-mp3-energy>0.00</span>
-      </div>
     </aside>
   </div>
   <script type="application/json" data-stage-preset-json set:html={JSON.stringify(mainPreset)}></script>
