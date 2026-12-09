@@ -9,8 +9,8 @@ import { tracks } from '../data/tracks';
     {tracks.length === 0
       ? (
         <div>
-          <p class="lounge__empty" data-lounge-empty>Chưa có bài nào.</p>
-          <p style="margin-top:0.8em"><a class="music-btn" href="/music/">Mở Walkman Music Studio →</a></p>
+          <p class="lounge__empty" data-lounge-empty data-i18n="lounge.empty">Chưa có bài nào.</p>
+          <p style="margin-top:0.8em"><a class="music-btn" href="/music/" data-i18n="lounge.openStudio">Mở Walkman Music Studio →</a></p>
         </div>
       )
       : <ul class="tracks" data-tracks>{tracks.map((t) => <li><strong>{t.title}</strong> <span>{t.artist}</span> <small>{t.license}</small><audio controls preload="none" src={t.src}></audio></li>)}</ul>}

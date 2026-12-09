@@ -16,7 +16,7 @@
 @media (max-width:760px){:root{--menu-left:38vw;--menu-top:7vh;--fs:min(3.8vh,calc((100vw - var(--menu-left) - 6vw)/7.4))}}
 html,body{margin:0;width:100%;height:100%;position:relative;overflow:hidden;background:#030A2A}
 main{max-width:none!important;padding:0!important;margin:0!important}
-.home{position:absolute;inset:0;overflow:hidden;font-family:'Be Vietnam Pro',Impact,sans-serif;
+.home{position:absolute;inset:0;overflow:hidden;font-family:'Be Vietnam Pro','Hiragino Sans','Yu Gothic UI','Noto Sans CJK JP','Noto Sans JP',Impact,sans-serif;
   background:linear-gradient(180deg,#1A8CFF 0%,#0B4DE0 22%,#0A2BB0 55%,#061A6E 80%,#030A2A 100%)}
 .water{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
 .home__slab--left{position:absolute;inset:0;background:#F7FBFF;pointer-events:none;z-index:1;

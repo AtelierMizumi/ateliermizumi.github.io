@@ -72,12 +72,12 @@ const cCenter = boxSize / 2;
   <h1 class="scene__slab">{label}</h1>
   <div class="scene__body"><slot /></div>
   <aside class="scene__guide">
-    <span class="scene__q">{question}</span>
+    <span class="scene__q" data-i18n={kind === 'journal' && backHref === '/journal/' ? 'scene.post.question' : `scene.${kind}.question`}>{question}</span>
     <div class="scene__actions">
       {kind === 'journal' && (
-        <button class="scene__btn" type="button" data-water-pause aria-pressed="false">[P] <span>Dừng nước</span></button>
+        <button class="scene__btn" type="button" data-water-pause aria-pressed="false">[P] <span data-i18n="home.btn.waterPause">Dừng nước</span></button>
       )}
-      <button class="scene__back" type="button" data-back><i aria-hidden="true">↶</i><b>Về</b></button>
+      <button class="scene__back" type="button" data-back><i aria-hidden="true">↶</i><b data-i18n="scene.back">Về</b></button>
     </div>
   </aside>
 </section>

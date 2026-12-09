@@ -3,7 +3,7 @@ import { ClientRouter } from 'astro:transitions';
 import '../vendor/atelier-ds/atelier-ds.css';
 import '../styles/transitions.css';
 interface Props { title: string; lang?: 'vi' | 'en' | 'ja'; description?: string }
-const { title, lang = 'en', description } = Astro.props;
+const { title, lang = 'vi', description } = Astro.props;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -18,16 +18,24 @@ const { title, lang = 'en', description } = Astro.props;
   <slot name="head" />
 </head>
 <body>
+  <div class="lang-switcher" data-lang-switch role="group" aria-label="Language">
+    <button type="button" class="lang-switcher__btn" data-lang-btn="vi" aria-pressed={lang === 'vi' ? 'true' : 'false'}>VI</button>
+    <button type="button" class="lang-switcher__btn" data-lang-btn="en" aria-pressed={lang === 'en' ? 'true' : 'false'}>EN</button>
+    <button type="button" class="lang-switcher__btn" data-lang-btn="ja" aria-pressed={lang === 'ja' ? 'true' : 'false'}>日本語</button>
+  </div>
   <main><slot /></main>
   <div id="atelier-stage-host" class="stage-host" transition:persist="atelier-stage" aria-hidden="true">
+    <iframe class="stage__makoto" data-makoto-frame title="Makoto 3D Hero Stage" loading="eager" tabindex="-1" hidden></iframe>
     <canvas class="stage__hero" data-hero></canvas>
     <canvas class="stage__fx" data-fx></canvas>
-    <div class="stage-fallback" hidden>WebGL tạm gián đoạn — đang hiển thị nền an toàn.</div>
+    <div class="stage-fallback" data-i18n="stage.fallback" hidden>WebGL tạm gián đoạn — đang hiển thị nền an toàn.</div>
   </div>
   <script>
     import '../scripts/transitions';
     import { initLoading } from '../scripts/loading';
+    import { initI18n } from '../scripts/i18n-runtime';
     import '../scripts/stage-host';
+    initI18n();
     initLoading();
   </script>
 </body>

@@ -17,19 +17,19 @@ import musicPreset from '../data/presets/music.json';
       <canvas class="music-studio__bars" data-mp3-bars width="520" height="74" aria-hidden="true"></canvas>
 
       <div class="music-studio__controls">
-        <button class="music-btn" type="button" data-mp3-prev aria-label="Bài trước">⏮ Trước</button>
-        <button class="music-btn music-btn--primary" type="button" data-mp3-toggle aria-pressed="false"><span>Phát</span></button>
-        <button class="music-btn" type="button" data-mp3-next aria-label="Bài tiếp">Tiếp ⏭</button>
+        <button class="music-btn" type="button" data-mp3-prev aria-label="Bài trước" data-i18n-aria="mp3.prev">⏮ <span data-i18n="mp3.prev">Trước</span></button>
+        <button class="music-btn music-btn--primary" type="button" data-mp3-toggle aria-pressed="false"><span data-i18n="mp3.play">Phát</span></button>
+        <button class="music-btn" type="button" data-mp3-next aria-label="Bài tiếp" data-i18n-aria="mp3.next"><span data-i18n="mp3.next">Tiếp</span> ⏭</button>
         <button class="music-btn" type="button" data-mp3-prop-toggle aria-pressed="true">3D MP3: BẬT</button>
         <label class="music-studio__vol">
-          <span>Âm lượng</span>
+          <span data-i18n="mp3.vol">Âm lượng</span>
           <input type="range" min="0" max="100" value="65" data-mp3-volume />
         </label>
       </div>
 
       <div class="music-studio__drop" data-mp3-drop>
-        <span>Kéo thả file <code>.mp3 / .ogg / .wav</code> vào đây hoặc chọn từ máy</span>
-        <button class="music-btn" type="button" data-mp3-pick>+ Chọn file nhạc</button>
+        <span data-i18n="mp3.drop">Kéo thả file .mp3 / .ogg / .wav vào đây hoặc chọn từ máy</span>
+        <button class="music-btn" type="button" data-mp3-pick data-i18n="mp3.pickFull">+ Chọn file nhạc</button>
         <input type="file" accept="audio/*" multiple data-mp3-file hidden />
       </div>
 

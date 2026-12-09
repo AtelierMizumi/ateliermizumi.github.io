@@ -49,6 +49,7 @@ export interface MusicInteractionState {
 export interface GlAstrolabeHandle {
   applyPreset(preset: any): void;
   setMusicInteraction(opts: MusicInteractionState): void;
+  setPaused(paused: boolean): void;
   setTimeScale(scale: number): void;
   getTimeScale(): number;
   stepFrame(dtSec?: number): void;
@@ -341,6 +342,7 @@ export async function mountGlAstrolabe(
   let currentPreset = structuredClone(initialPreset ?? { sceneId: 'main' });
   let currentFraming = SCENE_FRAMING.main;
   let timeScale = 1.0;
+  let paused = false;
   let afterimageDecay = 0;
   let musicState: Required<MusicInteractionState> = {
     active: false,
@@ -509,6 +511,18 @@ export async function mountGlAstrolabe(
         propVisible: opts.propVisible ?? true,
       };
     },
+    setPaused(nextPaused: boolean) {
+      paused = !!nextPaused;
+      if (paused) {
+        if (raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      } else if (!destroyed && !raf) {
+        clock.getDelta();
+        raf = requestAnimationFrame(loop);
+      }
+    },
     setTimeScale(scale: number) {
       timeScale = Math.min(2, Math.max(0, Number.isFinite(scale) ? scale : 1));
     },
@@ -576,9 +590,11 @@ export async function mountGlAstrolabe(
 
   let lastSoftMs = 0;
   const loop = (now: number) => {
-    if (destroyed) return;
+    if (destroyed || paused) return;
     const pausedByOverlay =
-      !!document.querySelector('.loading') || document.documentElement.hasAttribute('data-vt');
+      !!document.querySelector('.loading') ||
+      Boolean((window as any).__vtPending) ||
+      document.documentElement.hasAttribute('data-vt');
     if (!pausedByOverlay) {
       if (isSoftwareGl && now - lastSoftMs < 90) {
         clock.getDelta();

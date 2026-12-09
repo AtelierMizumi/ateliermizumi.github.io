@@ -7,6 +7,8 @@
 import { getSharedMusicPlayer, type MusicPlayerState } from './music-player';
 import { getSharedAudio } from './procedural-fx';
 import { readAtelierConfig, writeAtelierConfig, isReducedMotion } from './layout-config';
+import { t } from '../lib/i18n';
+import { getActiveLocale } from './i18n-runtime';
 
 export interface MountMp3Options {
   activeInScene?: boolean;
@@ -102,22 +104,24 @@ export function mountMp3UI(root: HTMLElement, opts: MountMp3Options = {}): () =>
   };
 
   const renderState = (st: MusicPlayerState) => {
+    const lang = getActiveLocale();
     const track = st.currentTrack;
-    if (titleEl) titleEl.textContent = track ? track.title : 'Chưa có track';
+    if (titleEl) titleEl.textContent = track ? track.title : t(lang, 'mp3.noTrack');
     if (artistEl) artistEl.textContent = track ? track.artist : 'Atelier Audio';
     if (metaEl) metaEl.textContent = track ? track.license : '';
     if (toggleBtn) {
       toggleBtn.setAttribute('aria-pressed', String(st.playing));
+      const labelText = t(lang, st.playing ? 'mp3.pause' : 'mp3.play');
       const label = toggleBtn.querySelector('span');
-      if (label) label.textContent = st.playing ? 'Tạm dừng' : 'Phát';
-      else toggleBtn.textContent = st.playing ? '❚❚ Tạm dừng' : '▶ Phát';
+      if (label) label.textContent = labelText;
+      else toggleBtn.textContent = st.playing ? `❚❚ ${labelText}` : `▶ ${labelText}`;
     }
     if (volInput && document.activeElement !== volInput) {
       volInput.value = String(Math.round(st.volume * 100));
     }
     if (propToggleBtn) {
       propToggleBtn.setAttribute('aria-pressed', String(propEnabled));
-      propToggleBtn.textContent = propEnabled ? '3D MP3: BẬT' : '3D MP3: TẮT';
+      propToggleBtn.textContent = t(lang, propEnabled ? 'mp3.propOn' : 'mp3.propOff');
     }
 
     if (tracksEl) {
@@ -244,7 +248,9 @@ export function mountMp3UI(root: HTMLElement, opts: MountMp3Options = {}): () =>
   dropZone?.addEventListener('dragleave', onDragLeave);
   dropZone?.addEventListener('drop', onDrop);
   propToggleBtn?.addEventListener('click', onPropToggle);
+  const onLangChange = () => renderState(player.getState());
   addEventListener('atelier:config-change', onConfigChange);
+  addEventListener('atelier:lang-change', onLangChange);
   mql.addEventListener?.('change', onReduceChange);
 
   const unsub = player.subscribe(renderState);
@@ -265,6 +271,7 @@ export function mountMp3UI(root: HTMLElement, opts: MountMp3Options = {}): () =>
     dropZone?.removeEventListener('drop', onDrop);
     propToggleBtn?.removeEventListener('click', onPropToggle);
     removeEventListener('atelier:config-change', onConfigChange);
+    removeEventListener('atelier:lang-change', onLangChange);
     mql.removeEventListener?.('change', onReduceChange);
     delete root.dataset.mp3Bound;
     if ((root as any).__mp3Cleanup === teardown) delete (root as any).__mp3Cleanup;

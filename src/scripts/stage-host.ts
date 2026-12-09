@@ -4,13 +4,88 @@ import { createRippleSystem } from './ripples';
 import { readAtelierConfig, applyConfigToDocument, isReducedMotion } from './layout-config';
 import { generateConfettiPolygons, type ConfettiPolygonSpec } from './procedural-fx';
 
+const P3R_HERO_ORIGIN = 'https://p3r-menu.minhthuan.dev';
+const P3R_HERO_URL = `${P3R_HERO_ORIGIN}/?embed=hero`;
+
 let handle: GlAstrolabeHandle | null = null;
 let stopFx: (() => void) | null = null;
 let currentHost: HTMLElement | null = null;
 let bootPromise: Promise<void> | null = null;
+let makotoBooted = false;
+let makotoReady = false;
+let makotoBootTimer = 0;
 let waitTimer = 0;
 let deferTimer = 0;
 let initialBootDelayDone = false;
+
+function shouldUseAstrolabeOnly(): boolean {
+  if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('stage') === 'astrolabe') {
+    return true;
+  }
+  return isReducedMotion();
+}
+
+function postSceneToMakoto(preset: any) {
+  if (!makotoReady || typeof document === 'undefined') return;
+  const frame = document.querySelector<HTMLIFrameElement>('[data-makoto-frame]');
+  if (!frame?.contentWindow) return;
+  frame.contentWindow.postMessage(
+    {
+      type: 'atelier:scene',
+      sceneId: preset?.sceneId ?? 'main',
+      characterMode: preset?.characterMode ?? 'hero',
+    },
+    P3R_HERO_ORIGIN,
+  );
+}
+
+function postVtToMakoto(active: boolean) {
+  if (!makotoReady || typeof document === 'undefined') return;
+  const frame = document.querySelector<HTMLIFrameElement>('[data-makoto-frame]');
+  frame?.contentWindow?.postMessage({ type: 'atelier:vt', active }, P3R_HERO_ORIGIN);
+}
+
+function scheduleMakotoBoot(host: HTMLElement, frame: HTMLIFrameElement) {
+  if (makotoBooted || frame.getAttribute('src')) return;
+  clearTimeout(makotoBootTimer);
+  makotoBootTimer = window.setTimeout(() => {
+    makotoBootTimer = 0;
+    if (shouldUseAstrolabeOnly()) return;
+    if ((window as any).__vtPending || document.documentElement.hasAttribute('data-vt')) {
+      scheduleMakotoBoot(host, frame);
+      return;
+    }
+    makotoBooted = true;
+    frame.src = P3R_HERO_URL;
+  }, 800);
+}
+
+function syncMakotoStage(host: HTMLElement, preset: any) {
+  const frame = host.querySelector<HTMLIFrameElement>('[data-makoto-frame]');
+  if (shouldUseAstrolabeOnly()) {
+    clearTimeout(makotoBootTimer);
+    makotoBootTimer = 0;
+    if (frame) {
+      frame.hidden = true;
+      delete frame.dataset.ready;
+    }
+    delete host.dataset.makotoReady;
+    handle?.setPaused?.(false);
+    return;
+  }
+
+  if (!frame) return;
+  frame.hidden = false;
+  if (!makotoBooted && !frame.getAttribute('src')) {
+    scheduleMakotoBoot(host, frame);
+  }
+  if (makotoReady) {
+    frame.dataset.ready = '1';
+    host.dataset.makotoReady = '1';
+    handle?.setPaused?.(true);
+    postSceneToMakoto(preset);
+  }
+}
 
 function readRawActivePreset(): any {
   const el = document.querySelector<HTMLScriptElement>('script[data-stage-preset-json]');
@@ -173,6 +248,7 @@ async function ensureStageBooted() {
 
   if (handle) {
     handle.applyPreset(preset);
+    syncMakotoStage(host, preset);
     document.body.dataset.stage = 'ready';
     return;
   }
@@ -184,7 +260,9 @@ async function ensureStageBooted() {
       waitTimer = window.setTimeout(ensureStageBooted, 80);
       return;
     }
-    handle?.applyPreset(readActivePreset());
+    const latest = readActivePreset();
+    handle?.applyPreset(latest);
+    syncMakotoStage(host, latest);
     document.body.dataset.stage = 'ready';
     return;
   }
@@ -219,9 +297,11 @@ async function ensureStageBooted() {
       },
     );
     if (handle) {
-      handle.applyPreset(readActivePreset());
+      const active = readActivePreset();
+      handle.applyPreset(active);
+      syncMakotoStage(host, active);
       document.body.dataset.stage = 'ready';
-      window.dispatchEvent(new CustomEvent('hero:ready', { detail: { sceneId: readActivePreset().sceneId } }));
+      window.dispatchEvent(new CustomEvent('hero:ready', { detail: { sceneId: active.sceneId } }));
     }
   })().catch((err) => {
     bootPromise = null;
@@ -262,16 +342,31 @@ if (typeof document !== 'undefined') {
       const cfg = (e as CustomEvent).detail ?? readAtelierConfig();
       applyConfigToDocument(cfg);
       (window as any).__water?.setQuality?.(cfg.waterQuality ?? 'high');
+      if (currentHost) {
+        syncMakotoStage(currentHost, readActivePreset());
+      }
+    });
+    addEventListener('message', (ev: MessageEvent<unknown>) => {
+      if (ev.origin !== P3R_HERO_ORIGIN || !ev.data || typeof ev.data !== 'object') return;
+      const msg = ev.data as { type?: unknown };
+      if (msg.type === 'p3r-hero:ready') {
+        makotoReady = true;
+        if (currentHost) {
+          syncMakotoStage(currentHost, readActivePreset());
+        }
+      }
     });
   }
 
   document.addEventListener('astro:before-preparation', () => {
+    postVtToMakoto(true);
     if (!handle && !bootPromise && deferTimer) {
       clearTimeout(deferTimer);
       deferTimer = 0;
     }
   });
   document.addEventListener('astro:page-load', () => {
+    postVtToMakoto(false);
     applyConfigToDocument(readAtelierConfig());
     updateFocusAndHost();
   });
