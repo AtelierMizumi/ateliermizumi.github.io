@@ -1,6 +1,7 @@
 {
   "version": 2,
   "sceneId": "journal",
+  "framing": { "x": -0.1, "y": 0, "scale": 0.85 },
   "shaderProfile": "p3r-closeup-soft",
   "characterMode": "ghost",
   "ghostAlpha": 0.36,

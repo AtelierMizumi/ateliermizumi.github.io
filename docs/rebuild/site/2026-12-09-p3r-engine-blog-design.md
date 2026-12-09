@@ -1,5 +1,7 @@
 # Blog chạy trên engine P3R Camp Menu
 
+> **KHÔNG DÙNG (2026-12-09):** tác giả dừng hướng "engine làm khung". Bản đã ship giữ hai repo tách biệt, Makoto chạy trong iframe `?embed=hero` (xem `docs/adr/0001-p3r-unified-stage-and-navigation.md`). Tài liệu giữ lại để tham khảo.
+
 Ngày: 2026-12-09. Trạng thái: **bản thiết kế, chờ tác giả duyệt**. Đứng trên `2026-11-19-site-rebuild-master-plan.md` cho phần giao diện; kim chỉ nam trải nghiệm (`2026-11-19-experience-north-star.md`) vẫn giữ nguyên.
 
 ## Một câu

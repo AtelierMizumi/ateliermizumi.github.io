@@ -49,6 +49,7 @@ function postSceneToMakoto(preset: any) {
     type: 'atelier:scene',
     sceneId,
     characterMode: preset?.characterMode ?? 'hero',
+    framing: preset?.framing ?? null,
   });
   postToMakoto({
     type: 'atelier:control',

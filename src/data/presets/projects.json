@@ -1,6 +1,7 @@
 {
   "version": 2,
   "sceneId": "projects",
+  "framing": { "x": 0.1, "y": 0, "scale": 1 },
   "shaderProfile": "p3r-graphic-flat",
   "characterMode": "hero",
   "lookdev": {

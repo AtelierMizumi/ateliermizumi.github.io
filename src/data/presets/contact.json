@@ -1,6 +1,7 @@
 {
   "version": 2,
   "sceneId": "contact",
+  "framing": { "x": 0.05, "y": 0, "scale": 0.65 },
   "shaderProfile": "p3r-closeup-soft",
   "characterMode": "hero",
   "lookdev": {
