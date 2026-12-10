@@ -1,3 +1,4 @@
+import { createReplayGate } from '../lib/replay-gate';
 import mainPreset from '../data/presets/main.json';
 import type { GlAstrolabeHandle } from './hero/gl-astrolabe';
 import { createRippleSystem } from './ripples';
@@ -42,6 +43,8 @@ function postToMakoto(message: Record<string, unknown>) {
   const frame = document.querySelector<HTMLIFrameElement>('[data-makoto-frame]');
   frame?.contentWindow?.postMessage(message, P3R_HERO_ORIGIN);
 }
+
+const rootReplay = createReplayGate(() => postToMakoto({ type: 'atelier:control', replayStart: true }));
 
 function postSceneToMakoto(preset: any) {
   const sceneId = preset?.sceneId ?? 'main';
@@ -380,8 +383,10 @@ if (typeof document !== 'undefined') {
         syncMakotoControl(readActivePreset());
       }
     });
-    addEventListener('atelier:stage-replay', () => {
-      postToMakoto({ type: 'atelier:control', replayStart: true });
+    addEventListener('atelier:stage-replay', () => rootReplay.request());
+    // Back on the root menu: replay the wave once the water-drop reveal has finished, so it is actually seen.
+    addEventListener('atelier:transition-end', () => {
+      if (location.pathname === '/') rootReplay.request();
     });
     document.addEventListener('visibilitychange', () => {
       syncMakotoControl(readActivePreset());
@@ -394,6 +399,7 @@ if (typeof document !== 'undefined') {
       const msg = ev.data as { type?: unknown; sceneId?: unknown; anim?: unknown };
       if (msg.type === 'p3r-hero:ready') {
         makotoReady = true;
+        rootReplay.markReady();
         if (currentHost) {
           syncMakotoStage(currentHost, readActivePreset());
         }

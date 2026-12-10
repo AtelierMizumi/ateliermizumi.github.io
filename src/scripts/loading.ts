@@ -28,13 +28,15 @@ function build(d: Date) {
   el.className = 'loading';
   el.setAttribute('role', 'status');
   el.setAttribute('aria-label', 'Đang tải');
-  const ticks = Array.from({ length: 60 }, (_, i) => `<line x1="50" y1="${i % 5 ? 4.2 : 2.6}" x2="50" y2="6" transform="rotate(${i * 6} 50 50)" class="${i % 5 ? 't' : 'T'}"/>`).join('');
+  const ticks = Array.from({ length: 60 }, (_, i) => `<line x1="50" y1="${i % 5 ? 8.6 : 7.4}" x2="50" y2="${i % 5 ? 10.2 : 12.4}" transform="rotate(${i * 6} 50 50)" class="${i % 5 ? 't' : 'T'}"/>`).join('');
+  const numerals = [[12, 50, 22], [3, 78, 50], [6, 50, 78], [9, 22, 50]].map(([n, x, y]) => `<text x="${x}" y="${y}" class="num">${n}</text>`).join('');
   const months = ['THG 1', 'THG 2', 'THG 3', 'THG 4', 'THG 5', 'THG 6', 'THG 7', 'THG 8', 'THG 9', 'THG 10', 'THG 11', 'THG 12'];
   el.innerHTML = `<div class="loading__veil"></div><svg viewBox="0 0 100 100" class="loading__clock" aria-hidden="true">
-    <circle cx="50" cy="50" r="46" class="face"/>${ticks}
-    <line class="hand hand--h" x1="50" y1="50" x2="50" y2="28"/><line class="hand hand--m" x1="50" y1="50" x2="50" y2="16"/>
-    <g class="hand--s"><line x1="50" y1="56" x2="50" y2="9"/><circle cx="50" cy="50" r="2.4"/></g></svg>
-    <div class="loading__date"><b>${d.getDate()}</b> ${months[d.getMonth()]}</div><span class="loading__skip">Bấm phím bất kỳ để bỏ qua</span>`;
+    <circle cx="50" cy="50" r="48" class="rim"/><circle cx="50" cy="50" r="45" class="face"/><circle cx="50" cy="50" r="42" class="ring"/>${ticks}${numerals}
+    <g class="hand hand--h"><polygon points="50,55 47.6,50 48.6,31 50,26 51.4,31 52.4,50"/></g>
+    <g class="hand hand--m"><polygon points="50,57 48,50 48.8,19 50,13 51.2,19 52,50"/></g>
+    <g class="hand--s"><line x1="50" y1="60" x2="50" y2="11"/><circle cx="50" cy="50" r="3.2" class="cap"/><circle cx="50" cy="50" r="1.1" class="pin"/></g></svg>
+    <div class="loading__date"><b>${d.getDate()}</b><span>${months[d.getMonth()]}</span></div><span class="loading__skip">Bấm phím bất kỳ để bỏ qua</span>`;
   return el;
 }
 

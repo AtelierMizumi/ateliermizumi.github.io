@@ -173,6 +173,7 @@ if (typeof document !== 'undefined') {
       dir = null;
       (window as any).__vtPending = false;
       transitionState = isBack ? 'IDLE' : 'SETTLED';
+      queueMicrotask(() => window.dispatchEvent(new CustomEvent('atelier:transition-end')));
       return;
     }
     pendingVars = {};
@@ -183,6 +184,7 @@ if (typeof document !== 'undefined') {
     applyVtAttributes();
     e.viewTransition.finished.finally(() => {
       cancelAll();
+      window.dispatchEvent(new CustomEvent('atelier:transition-end'));
       dir = null;
       (window as any).__vtPending = false;
       document.documentElement.removeAttribute('data-vt');
