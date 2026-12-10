@@ -4,14 +4,14 @@ test.beforeEach(async ({ page }) => { await page.addInitScript(() => { navigator
 test('archive groups every published post under a year heading, newest year first', async ({ page }) => {
   await page.goto('/archives/');
   await expect(page.locator('.scene__slab')).toHaveText('ARCHIVE');
-  const years = (await page.$$eval('.scene__body h2', (h) => h.map((x) => Number(x.textContent))));
+  const years = (await page.$$eval('.submenu__group', (h) => h.map((x) => Number(x.textContent))));
   expect(years.length).toBeGreaterThan(0); expect([...years].sort((a, b) => b - a)).toEqual(years);
   const feed = await (await page.request.get('/sitemap.xml')).text();
   const postUrls = new Set([...feed.matchAll(/\/posts\/([^/<]+)\//g)].map((m) => m[1]));
-  expect(await page.locator('.scene__body li a').count()).toBe(postUrls.size);
+  expect(await page.locator('[data-sub-panel] a.submenu__link').count()).toBe(postUrls.size);
 });
 test('a post opens inside the frame', async ({ page }) => {
-  await page.goto('/archives/'); await page.locator('.scene__body li a').first().click(); await page.waitForURL(/\/posts\//);
+  await page.goto('/archives/'); await page.locator('[data-sub-row]').first().click(); await page.waitForURL(/\/posts\//);
   await expect(page.locator('.scene__slab')).toBeVisible();
 });
 test('the page does not scroll; the plate does', async ({ page }) => {

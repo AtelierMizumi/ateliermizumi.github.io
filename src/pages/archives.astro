@@ -1,12 +1,10 @@
 ---
-import { yearOf, monthDay } from '../lib/dates';
 import Base from '../layouts/Base.astro';
 import SceneFrame from '../components/SceneFrame.astro';
+import PostSubMenu from '../components/PostSubMenu.astro';
 import archivePreset from '../data/presets/archive.json';
 import { publishedPosts } from '../lib/posts';
 const posts = await publishedPosts();
-const byYear = new Map<number, typeof posts>();
-for (const p of posts) { const y = yearOf(p.data.date); byYear.set(y, [...(byYear.get(y) ?? []), p]); }
 ---
 <Base title="Archives" lang="vi">
   <SceneFrame
@@ -16,10 +14,6 @@ for (const p of posts) { const y = yearOf(p.data.date); byYear.set(y, [...(byYea
     preset={archivePreset}
     curvedText={{ label: 'ARCHIVE · TIMELINE ·', discRadiusPx: 300, cxPercent: 68, cyPercent: 48, darkInk: true }}
   >
-  {[...byYear.entries()].map(([year, list]) => (
-    <section><h2>{year}</h2>
-      <ul>{list.map((p) => <li><time datetime={p.data.date.toISOString()}>{monthDay(p.data.date)}</time> <a href={`/posts/${p.id}/`}>{p.data.title}</a></li>)}</ul>
-    </section>
-  ))}
+    <PostSubMenu posts={posts} label="Archive" groupByYear />
   </SceneFrame>
 </Base>

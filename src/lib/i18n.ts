@@ -11,6 +11,7 @@ export interface ParsedGeoMeta {
 
 export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
   vi: {
+    'journal.read': 'Đọc bài',
     'music.lead': 'Nhạc phát qua Spotify hoặc YouTube. Trình phát nằm ở góc màn hình và vẫn chạy khi bạn đi sang trang khác.',
     'music.open': 'Mở trình phát',
     'player.aria': 'Trình phát nhạc',
@@ -83,6 +84,7 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     'post.closeLightbox': 'Đóng ảnh (Esc / Chuột phải)',
   },
   en: {
+    'journal.read': 'Read post',
     'music.lead': 'Music plays through Spotify or YouTube. The player sits in a corner and keeps going while you move between pages.',
     'music.open': 'Open player',
     'player.aria': 'Music player',
@@ -155,6 +157,7 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     'post.closeLightbox': 'Close image (Esc / Right-Click)',
   },
   ja: {
+    'journal.read': '記事を読む',
     'music.lead': '音楽は Spotify または YouTube で再生されます。プレイヤーは画面の隅に残り、ページを移動しても再生が続きます。',
     'music.open': 'プレイヤーを開く',
     'player.aria': 'ミュージックプレイヤー',

@@ -33,7 +33,7 @@ test('P2-T2: /journal/ & /posts/[slug]/ render via SceneFrame, 0 Google Fonts, g
   expect(await pauseBtn.getAttribute('aria-pressed')).toBe('true');
 
   // Open first post and confirm SceneFrame + 0 Google Fonts + Esc -> /journal/
-  await page.locator('[data-posts] a').first().click();
+  await page.keyboard.press('Enter');
   await page.waitForFunction(() => location.pathname.startsWith('/posts/'), null, { timeout: 10_000 });
   await expect(page.locator('.scene--journal.scene--wide')).toBeVisible();
   await expect(page.locator('script[data-stage-preset-json]')).toHaveCount(1);
@@ -83,11 +83,12 @@ test('Atelier6K series filter on /journal/?series=atelier6k and SeriesNav on /po
   await expect(banner.locator('[data-series-label]')).toContainText('Atelier6K Hardware Devlog (1 bài)');
   await expect(banner.locator('[data-series-spoke]')).toBeVisible();
 
-  const visibleItems = page.locator('[data-posts] li:visible');
+  const visibleItems = page.locator('.submenu__li:visible');
   await expect(visibleItems).toHaveCount(1);
   await expect(visibleItems.first()).toContainText('Atelier6K: chiếc keypad đầu tiên');
+  await expect(page.locator('[data-sub-panel]:not([hidden]) h2')).toContainText('Atelier6K: chiếc keypad đầu tiên');
 
-  await visibleItems.first().locator('a').click();
+  await page.keyboard.press('Enter');
   await page.waitForFunction(() => location.pathname === '/posts/atelier6k-chiec-keypad-dau-tien/', null, { timeout: 10_000 });
 
   const seriesNav = page.locator('[data-series-nav="atelier6k"]');

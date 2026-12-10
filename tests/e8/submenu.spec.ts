@@ -75,3 +75,41 @@ test('Esc still returns to the root menu', async ({ page }) => {
   await page.keyboard.press('Escape');
   await page.waitForURL((u) => u.pathname === '/');
 });
+
+test('journal: one row per post, a counter, and Enter opens the selected post', async ({ page }) => {
+  await page.goto('/journal/');
+  const rows = await page.locator('[data-sub-row]').count();
+  expect(rows).toBeGreaterThanOrEqual(5);
+  await expect(page.locator('[data-sub-count]')).toHaveText(`01 / ${String(rows).padStart(2, '0')}`);
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('[data-sub-count]')).toHaveText(`02 / ${String(rows).padStart(2, '0')}`);
+  const wanted = await page.locator('[data-sub-panel]:not([hidden]) a.submenu__link').getAttribute('href');
+  await page.keyboard.press('Enter');
+  await page.waitForURL((u) => u.pathname === wanted);
+});
+
+test('journal: the series filter narrows the cursor to matching posts and resets it', async ({ page }) => {
+  await page.goto('/journal/');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.goto('/journal/?series=atelier6k');
+  await expect(page.locator('[data-sub-count]')).toHaveText('01 / 01');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('[data-sub-count]')).toHaveText('01 / 01');
+  await expect(page.locator('[data-sub-panel]:not([hidden])')).toHaveCount(1);
+});
+
+test('archive: rows are grouped by year and the cursor works the same way', async ({ page }) => {
+  await page.goto('/archives/');
+  await expect(page.locator('.submenu__group').first()).toHaveText(/^20\d\d$/);
+  const first = await page.locator('[data-submenu]').getAttribute('data-sub-current');
+  await page.keyboard.press('ArrowDown');
+  expect(await page.locator('[data-submenu]').getAttribute('data-sub-current')).not.toBe(first);
+});
+
+test('Enter opens the selected row straight away, without touching an arrow key first', async ({ page }) => {
+  await page.goto('/journal/');
+  const wanted = await page.locator('[data-sub-panel]:not([hidden]) a.submenu__link').getAttribute('href');
+  await page.keyboard.press('Enter');
+  await page.waitForURL((u) => u.pathname === wanted);
+});

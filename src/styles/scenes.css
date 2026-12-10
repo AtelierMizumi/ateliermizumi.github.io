@@ -28,12 +28,6 @@ html[data-makoto-active="1"] .scene--about .scene__shape--a{opacity:.08}
 .scene--journal .water{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
 .scene--journal .scene__body{width:min(52vw,64ch);top:18vh;max-height:73vh;overflow:auto;background:rgba(4,9,58,.92);padding:1.3em 1.5em;border-left:6px solid #62E6FF;box-shadow:8px 8px 0 rgba(3,8,32,.75);font:16px/1.65 system-ui,sans-serif;color:#EAF3FF}
 .scene--journal .scene__body a{color:#8FF4FF}
-.scene--journal .posts{list-style:none;padding:0;display:flex;flex-direction:column;gap:.25em}
-.scene--journal .posts li a{display:grid;grid-template-columns:5.5em 1fr;gap:1em;padding:.55em .75em;text-decoration:none;color:#EAF3FF;border-left:3px solid transparent;clip-path:polygon(0 0,100% 0,98% 100%,0 100%);transition:background-color 120ms ease,color 120ms ease,transform 120ms ease}
-.scene--journal .posts li a:hover,.scene--journal .posts li a:focus-visible,.scene--journal .posts li a[data-list-selected]{background:#F7FBFF;color:#05060F;border-left-color:#FF3B4A;transform:translateX(3px);outline:none}
-.scene--journal .posts time{font:12px ui-monospace,monospace;opacity:.75;padding-top:.3em}
-.scene--journal .posts strong{font:italic 800 1.22em/1.2 'Be Vietnam Pro',Impact,sans-serif}
-.scene--journal .posts small{display:block;opacity:.75}
 .scene--journal .post h2{font:italic 900 clamp(24px,4vh,40px)/1.08 'Be Vietnam Pro',Impact,sans-serif;margin:0 0 .35em}
 .scene--journal .post__meta{font:12px ui-monospace,monospace;opacity:.82;margin:0 0 1em}
 .scene--journal .post img{max-width:100%;height:auto;border:1px solid rgba(98,230,255,.3)}
@@ -118,8 +112,6 @@ html[data-makoto-active="1"] .scene--about .scene__shape--a{opacity:.08}
 .scene--archive .scene__giant{color:rgba(5,6,15,.12)}
 html[data-makoto-active="1"] .scene--archive .scene__giant{color:rgba(207,228,255,.12)}
 .scene--archive .scene__guide,.scene--archive .scene__q{color:#05060F}
-.scene--archive .scene__body{overflow:auto;max-height:70vh;color:#05060F;font:15px/1.4 system-ui,sans-serif}
-.scene--archive .scene__body a{color:#0A2BB0}
 .scene--contact{background:#0B4DE0}
 .scene--contact .scene__shape--a{right:-1vw;top:-1vh;width:60vw;height:102vh;background:#E9EEF8;clip-path:polygon(60% 0,100% 0,100% 100%,0 100%)}
 .scene--journal .post :where(p,ul,ol,pre,blockquote){margin:0 0 1em}
@@ -164,9 +156,7 @@ html[data-makoto-active="1"] .scene--archive .scene__q{
 }
 
 .scene--portfolio .scene__body :where(h1,h2,h3,strong,b),.scene--contact .scene__body :where(h1,h2,h3,strong,b),.scene--archive .scene__body :where(h1,h2,h3,strong,b){color:inherit}
-.scene--archive .scene__body{background:rgba(247,251,255,.96);padding:1em 1.2em;border-left:6px solid #FF3B4A;box-shadow:8px 8px 0 rgba(3,8,32,.65);width:min(52vw,640px)}
 .scene__back b{color:inherit}
-@media (max-width:700px){.scene--archive .scene__body{left:3vw;width:94vw;top:15vh}}
 
 .scene__body{scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
 .scene__body::-webkit-scrollbar{display:none}
@@ -233,10 +223,13 @@ html[data-makoto-active="1"] .scene--about .scene__back{color:#F7FBFF}
 .music-intro{display:grid;gap:14px;justify-items:start}
 .music-intro p{margin:0}
 
-/* Submenu (Projects): cursor list left, detail plate right, in the P3R camp-menu manner */
-.scene--projects .scene__body{left:3vw;top:17vh;width:min(94vw,1040px);max-height:80vh;display:block}
-.submenu{display:grid;grid-template-columns:minmax(260px,380px) minmax(0,1fr);gap:clamp(14px,2.4vw,36px);align-items:start;color:#EAF3FF;font:15px/1.45 system-ui,sans-serif}
-.submenu__list{list-style:none;margin:0;padding:0 14px 0 0;display:flex;flex-direction:column;gap:6px;max-height:78vh;overflow:hidden}
+/* Any scene whose body is a submenu: no plate of its own, the rows and the detail card are the plates */
+.scene__body:has(> [data-submenu]){left:3vw;top:17vh;width:min(94vw,1040px);max-height:80vh;display:block;overflow:visible;padding:0;background:none;border:0;box-shadow:none;font:inherit}
+.scene__body:has(> [data-submenu]) .series-filter{max-width:min(94vw,640px);margin-bottom:12px}
+/* Submenu (Projects, Journal, Archive): cursor list left, detail plate right, in the P3R camp-menu manner */
+.submenu{display:grid;grid-template-columns:minmax(260px,420px) minmax(0,1fr);gap:clamp(14px,2.4vw,36px);align-items:start;color:#EAF3FF;font:15px/1.45 system-ui,sans-serif}
+.submenu__side{display:flex;flex-direction:column;min-width:0}
+.submenu__list{list-style:none;margin:0;padding:0 14px 0 0;display:flex;flex-direction:column;gap:6px;max-height:72vh;overflow:hidden}
 .submenu__group{align-self:flex-start;margin:6px 0 0;padding:4px 12px;font:900 11px/1 ui-monospace,monospace;letter-spacing:.18em;color:#7DF6FF;background:#05060F;border-left:3px solid #FF3B4A}
 .submenu__li{margin:0;padding:0}
 .submenu__row{position:relative;width:100%;min-height:52px;display:flex;align-items:center;gap:12px;padding:0 22px 0 26px;color:#EAF3FF;background:rgba(4,9,58,.9);border:0;border-bottom:3px solid rgba(98,230,255,.22);clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);font:italic 800 clamp(16px,2.6vh,22px)/1.1 'Be Vietnam Pro',Impact,sans-serif;text-align:left;cursor:pointer;transition:transform 120ms cubic-bezier(.2,0,0,1),background-color 120ms linear}
@@ -258,15 +251,19 @@ html[data-makoto-active="1"] .scene--about .scene__back{color:#F7FBFF}
 .submenu__stack{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .submenu__stack li{padding:4px 10px;font:12px/1.2 ui-monospace,monospace;color:#7DF6FF;border:1px solid rgba(98,230,255,.45);background:rgba(10,43,176,.4)}
 .submenu__links{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
-.submenu__link{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;color:#05060F;background:#F7FBFF;border-left:4px solid #FF3B4A;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%);font:800 13px/1 'Be Vietnam Pro',sans-serif;letter-spacing:.04em;text-decoration:none;transition:background-color 120ms linear}
-.submenu__link:first-child{background:#62E6FF}
-@media (hover:hover){.submenu__link:hover{background:#FF7AD0}}
+.scene__body .submenu a.submenu__link{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;color:#05060F;background:#F7FBFF;border-left:4px solid #FF3B4A;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%);font:800 13px/1 'Be Vietnam Pro',sans-serif;letter-spacing:.04em;text-decoration:none;transition:background-color 120ms linear}
+.scene__body .submenu a.submenu__link:first-child{background:#62E6FF}
+@media (hover:hover){.scene__body .submenu a.submenu__link:hover{background:#FF7AD0}}
 .submenu__link:focus-visible{outline:2px solid #7DF6FF;outline-offset:2px}
 @media (max-width:760px){
-  .scene--projects .scene__body{top:14vh;width:94vw;max-height:76vh;overflow:auto}
+  .scene__body:has(> [data-submenu]){top:14vh;width:94vw;max-height:76vh;overflow:auto}
   .submenu{grid-template-columns:1fr}
   .submenu__list{max-height:30vh;overflow:auto}
   .submenu__row{min-height:44px}
   .submenu__detail{min-height:0}
 }
 @media (prefers-reduced-motion:reduce){.submenu__row,.submenu__cursor,.submenu__panel,.submenu__link{transition:none;animation:none}}
+.submenu__count{margin:8px 0 0;padding:3px 12px;align-self:flex-start;display:inline-block;font:800 11px/1 ui-monospace,monospace;letter-spacing:.14em;color:#05060F;background:#F7FBFF;border-left:3px solid #FF3B4A}
+.submenu__count:empty{display:none}
+.submenu__stack .submenu__series{color:#05060F;background:#FF7AD0;border-color:#FF7AD0}
+.submenu__chip time{font:inherit}

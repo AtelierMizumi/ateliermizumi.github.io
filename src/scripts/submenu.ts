@@ -19,15 +19,19 @@ export function bindSubMenu(): () => void {
   const root = document.querySelector<HTMLElement>('[data-submenu]');
   if (!root) return () => {};
   const list = root.querySelector<HTMLElement>('[data-sub-list]')!;
-  const rows = [...root.querySelectorAll<HTMLButtonElement>('[data-sub-row]')];
+  const allRows = [...root.querySelectorAll<HTMLButtonElement>('[data-sub-row]')];
   const panels = [...root.querySelectorAll<HTMLElement>('[data-sub-panel]')];
-  if (rows.length === 0) return () => {};
+  const countEl = root.querySelector<HTMLElement>('[data-sub-count]');
+  if (allRows.length === 0) return () => {};
+  // Rows a filter has hidden (their <li> is [hidden]) drop out of the cursor's reach.
+  let rows = allRows;
 
   let cur = -1;
   let start = 0;
   let lastWheel = 0;
 
   const select = (idx: number, opts: { sound?: boolean; focus?: boolean } = {}) => {
+    if (rows.length === 0) return;
     const next = Math.max(0, Math.min(rows.length - 1, idx));
     if (next === cur) return;
     cur = next;
@@ -45,10 +49,27 @@ export function bindSubMenu(): () => void {
       p.hidden = p.dataset.subPanel !== id;
     });
     root.dataset.subCurrent = id ?? '';
+    if (countEl) countEl.textContent = `${String(cur + 1).padStart(2, '0')} / ${String(rows.length).padStart(2, '0')}`;
     start = windowStart(cur, start, VISIBLE_ROWS, rows.length);
     rows[cur].scrollIntoView({ block: 'nearest' });
     if (opts.focus) rows[cur].focus({ preventScroll: true });
     if (opts.sound) playCue('cursor');
+  };
+
+  const refresh = () => {
+    rows = allRows.filter((r) => !r.closest('li')?.hidden);
+    cur = -1;
+    start = 0;
+    allRows.forEach((r) => {
+      r.removeAttribute('data-list-selected');
+      r.removeAttribute('aria-current');
+    });
+    panels.forEach((p) => {
+      p.hidden = true;
+    });
+    root.dataset.subCurrent = '';
+    if (countEl) countEl.textContent = '';
+    if (rows.length > 0) select(0);
   };
 
   const step = (delta: number) => select(moveCursor(cur, delta, rows.length), { sound: true, focus: true });
@@ -77,7 +98,7 @@ export function bindSubMenu(): () => void {
     } else if (e.key === 'End') {
       e.preventDefault();
       select(rows.length - 1, { sound: true, focus: true });
-    } else if (e.key === 'Enter' && !inDetail && tgt?.closest('[data-sub-row]')) {
+    } else if (e.key === 'Enter' && !inDetail && (!tgt?.closest('a, button, summary') || tgt.closest('[data-sub-row]'))) {
       e.preventDefault();
       open();
     }
@@ -92,11 +113,14 @@ export function bindSubMenu(): () => void {
   };
 
   const cleanups: Array<() => void> = [];
-  rows.forEach((row, i) => {
+  allRows.forEach((row) => {
     const onEnter = (e: PointerEvent) => {
-      if (e.pointerType === 'mouse') select(i, { sound: true });
+      const i = rows.indexOf(row);
+      if (i >= 0 && e.pointerType === 'mouse') select(i, { sound: true });
     };
     const onClick = () => {
+      const i = rows.indexOf(row);
+      if (i < 0) return;
       if (cur !== i) select(i, { sound: true, focus: true });
       open();
     };
@@ -109,9 +133,11 @@ export function bindSubMenu(): () => void {
   });
   addEventListener('keydown', onKey);
   list.addEventListener('wheel', onWheel, { passive: false });
+  root.addEventListener('atelier:submenu-refresh', refresh);
   select(0);
 
   return () => {
+    root.removeEventListener('atelier:submenu-refresh', refresh);
     removeEventListener('keydown', onKey);
     list.removeEventListener('wheel', onWheel);
     cleanups.forEach((c) => c());
