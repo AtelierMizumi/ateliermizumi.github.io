@@ -34,7 +34,7 @@ test('lounge audio pause is scoped to the tracks list', async ({ page }) => {
   expect(paused).toBe(0);
 });
 // Every heading and strong label in a plate must read against the plate (the portfolio name was white on white).
-for (const [kind, sel, plate] of [['portfolio', '[data-portfolio] h2', 'rgb(247, 251, 255)'], ['archives', '.scene__body h2', 'rgb(247, 251, 255)'], ['projects', '[data-projects] strong', 'rgb(247, 251, 255)'], ['contact', '[data-contacts] strong', 'rgb(247, 251, 255)']] as const) {
+for (const [kind, sel, plate] of [['portfolio', '[data-portfolio] h2', 'rgb(247, 251, 255)'], ['archives', '.scene__body h2', 'rgb(247, 251, 255)'], ['contact', '[data-contacts] strong', 'rgb(247, 251, 255)']] as const) {
   test(`${kind}: ${sel} is dark on its light plate`, async ({ page }) => {
     await page.goto(`/${kind}/`);
     const c = await page.locator(sel).first().evaluate((e) => getComputedStyle(e).color);
@@ -49,7 +49,7 @@ for (const kind of ['lounge', 'contact', 'archives', 'projects']) {
     expect(1.05 / (lum(c) + .05), `${kind} ${c}`).toBeGreaterThanOrEqual(4.5);
   });
 }
-for (const [kind, sel] of [['archives', '.scene__body li a'], ['projects', '[data-projects] a'], ['portfolio', '[data-portfolio] a'], ['contact', '[data-contacts] a'], ['journal', '[data-posts] a']]) {
+for (const [kind, sel] of [['archives', '.scene__body li a'], ['projects', '[data-sub-row]'], ['portfolio', '[data-portfolio] a'], ['contact', '[data-contacts] a'], ['journal', '[data-posts] a']]) {
   test(`${kind}: the first link is on top (nothing paints over it)`, async ({ page }) => {
     await page.goto(`/${kind}/`); await page.waitForTimeout(300);
     const box = (await page.locator(sel).first().boundingBox())!;

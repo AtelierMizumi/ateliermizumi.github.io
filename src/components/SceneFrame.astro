@@ -97,6 +97,7 @@ const sceneClasses = [
   import { readAtelierConfig } from '../scripts/layout-config';
   import { mountKeyHelp } from '../scripts/keyhelp';
   import { bindSceneListNav } from '../scripts/smart-nav';
+  import { bindSubMenu } from '../scripts/submenu';
 
   const go = () => {
     const cfg = readAtelierConfig();
@@ -134,6 +135,7 @@ const sceneClasses = [
       onBack: go,
     });
     const unbindList = bindSceneListNav();
+    const unbindSub = bindSubMenu();
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'Backspace') {
@@ -150,6 +152,7 @@ const sceneClasses = [
     off = () => {
       unmountKh();
       unbindList();
+      unbindSub();
       removeEventListener('keydown', onKey);
       delete scene.dataset.bound;
       off = null;

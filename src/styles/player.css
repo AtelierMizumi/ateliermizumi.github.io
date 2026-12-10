@@ -36,5 +36,5 @@
 .player__frame[data-kind="youtube"]{aspect-ratio:16/9;height:auto}
 @media (hover:hover){.player__chip:hover,.player__icon:hover{background:#F7FBFF;color:#05060F}}
 .player button:focus-visible,.player input:focus-visible{outline:2px solid #7DF6FF;outline-offset:2px}
-@media (max-width:760px){.player[data-corner="tr"]{top:56px}.player__panel{width:calc(100vw - 24px)}}
+@media (max-width:760px){.player[data-corner="bl"],.player[data-corner="br"]{bottom:64px}.player[data-corner="tr"]{top:56px}.player__panel{width:calc(100vw - 24px)}}
 @media (prefers-reduced-motion:reduce){.player__pill{transition:none}}

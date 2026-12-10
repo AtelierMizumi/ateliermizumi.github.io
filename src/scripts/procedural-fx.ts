@@ -53,7 +53,7 @@ export function generateConfettiPolygons(seed = 777, count = 28): ConfettiPolygo
   return out;
 }
 
-export type AudioCue = 'select' | 'confirm' | 'back' | 'wipe' | 'mp3Click' | 'layoutSwitch';
+export type AudioCue = 'select' | 'cursor' | 'confirm' | 'back' | 'wipe' | 'mp3Click' | 'layoutSwitch';
 
 export interface ProceduralAudioController {
   readonly muted: boolean;
@@ -173,6 +173,10 @@ export function createProceduralAudio(): ProceduralAudioController {
       if (cue === 'select') {
         playTone(ac, now, 'triangle', 587.33, 880.0, 0.14, 0.045 * v);
         playTone(ac, now, 'sine', 1760.0, 2349.32, 0.11, 0.018 * v, 0.008);
+      } else if (cue === 'cursor') {
+        // Short, dry tick for moving the cursor between submenu rows (the game's Sys_Cursor is a brief blip).
+        playTone(ac, now, 'triangle', 1174.66, 1318.51, 0.06, 0.04 * v);
+        playTone(ac, now, 'sine', 2349.32, 2637.02, 0.04, 0.012 * v, 0.004);
       } else if (cue === 'confirm') {
         playTone(ac, now, 'sine', 659.25, 987.77, 0.24, 0.055 * v);
         playTone(ac, now, 'triangle', 1318.51, 1975.53, 0.22, 0.024 * v, 0.028);

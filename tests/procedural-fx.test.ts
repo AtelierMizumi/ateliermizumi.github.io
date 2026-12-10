@@ -28,7 +28,7 @@ describe('PR-T2: Procedural FX & Audio Seam', () => {
     expect(() => audio.play('select')).not.toThrow();
     expect(audio.toggle()).toBe(false);
     expect(audio.muted).toBe(false);
-    for (const cue of ['select', 'confirm', 'back', 'wipe', 'mp3Click', 'layoutSwitch'] as const) {
+    for (const cue of ['select', 'cursor', 'confirm', 'back', 'wipe', 'mp3Click', 'layoutSwitch'] as const) {
       expect(() => audio.play(cue)).not.toThrow();
     }
     expect(audio.setMuted(true)).toBe(true);

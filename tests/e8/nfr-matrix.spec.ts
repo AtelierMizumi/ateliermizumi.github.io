@@ -77,7 +77,7 @@ test('P2-T5 NFR: WCAG contrast >= 4.5:1 on text plates across all 9 submenus', a
   const targets = [
     { route: '/journal/', sel: '.scene__body' },
     { route: '/portfolio/', sel: '.scene__body' },
-    { route: '/projects/', sel: '.projects :is(a,.projects__item)' },
+    { route: '/projects/', sel: '.submenu__row:not([data-list-selected])' },
     { route: '/music/', sel: '.scene__body' },
     { route: '/lounge/', sel: '.scene__body' },
     { route: '/about/', sel: '.scene__body' },

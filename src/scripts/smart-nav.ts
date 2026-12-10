@@ -93,6 +93,7 @@ export function bindSceneListNav(): () => void {
   if (typeof document === 'undefined') return () => {};
   const scene = document.querySelector<HTMLElement>('[data-scene]');
   if (!scene || scene.classList.contains('scene--post')) return () => {};
+  if (scene.querySelector('[data-submenu]')) return () => {}; // submenu.ts owns the cursor there
 
   const getItems = (): HTMLElement[] => {
     const selectors = [
