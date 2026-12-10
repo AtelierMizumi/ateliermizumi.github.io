@@ -1,23 +1,35 @@
 ---
-import { getEntry, render } from 'astro:content';
+import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import SceneFrame from '../components/SceneFrame.astro';
+import SubMenu from '../components/SubMenu.astro';
 import aboutPreset from '../data/presets/about.json';
+import { parseAboutItems, type AboutKind } from '../lib/about-items';
 
 const entry = (await getEntry('pages', 'about'))!;
-const { Content } = await render(entry);
+const about = parseAboutItems(entry.body ?? '');
+const TITLES: Record<AboutKind, string> = { hi: 'Xin chào', school: 'Trường', mail: 'Thư', play: 'Giải trí', note: 'Ghi chú' };
+const items = about.map((a, i) => ({ id: `${a.kind}-${i}`, title: TITLES[a.kind], titleKey: `about.row.${a.kind}` }));
 ---
 <Base title={entry.data.title ?? 'About'} lang={entry.data.lang ?? 'vi'}>
   <SceneFrame kind="about" label="ABOUT" question="Hồ sơ & công cụ" preset={aboutPreset} giantAngleDeg={-9}>
-    <div class="about-dossier" data-about>
-      <div class="about-dossier__meta">
-        <div class="about-dossier__stat"><small data-i18n="about.ownerLabel">Chủ nhân</small><strong>Minh Thuan</strong></div>
-        <div class="about-dossier__stat"><small data-i18n="about.roleLabel">Chuyên môn</small><strong>Systems & UI Engine</strong></div>
-        <div class="about-dossier__stat"><small data-i18n="about.noteLabel">Ghi chú</small><strong>Midnight Atelier</strong></div>
-      </div>
-      <div class="about-dossier__content">
-        <Content />
-      </div>
-    </div>
+    <SubMenu items={items} label="About">
+      <Fragment slot="details">
+        {about.map((a, i) => (
+          <article class="submenu__panel" id={`sub-${a.kind}-${i}`} data-sub-panel={`${a.kind}-${i}`} hidden data-about>
+            <header class="submenu__head">
+              <h2 data-i18n={`about.row.${a.kind}`}>{TITLES[a.kind]}</h2>
+              {a.kind === 'hi' && <span class="submenu__chip">Systems &amp; UI Engine</span>}
+            </header>
+            <p class="submenu__blurb">
+              {a.parts.map((p) => typeof p === 'string'
+                ? p
+                : <a class="submenu__inline" href={p.href} target={p.href.startsWith('http') ? '_blank' : undefined} rel={p.href.startsWith('http') ? 'noopener noreferrer' : undefined}>{p.text}</a>)}
+            </p>
+            {a.kind === 'hi' && <ul class="submenu__stack" aria-label="Studio"><li>Midnight Atelier</li></ul>}
+          </article>
+        ))}
+      </Fragment>
+    </SubMenu>
   </SceneFrame>
 </Base>

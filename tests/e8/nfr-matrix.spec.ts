@@ -76,13 +76,13 @@ test('P2-T5 NFR: WCAG contrast >= 4.5:1 on text plates across all 9 submenus', a
   await page.setViewportSize({ width: 1440, height: 810 });
   const targets = [
     { route: '/journal/', sel: '.submenu__row:not([data-list-selected])' },
-    { route: '/portfolio/', sel: '.scene__body' },
+    { route: '/portfolio/', sel: '.submenu__row:not([data-list-selected])' },
     { route: '/projects/', sel: '.submenu__row:not([data-list-selected])' },
     { route: '/music/', sel: '.scene__body' },
     { route: '/lounge/', sel: '.scene__body' },
-    { route: '/about/', sel: '.scene__body' },
+    { route: '/about/', sel: '.submenu__row:not([data-list-selected])' },
     { route: '/archives/', sel: '.submenu__row:not([data-list-selected])' },
-    { route: '/contact/', sel: '.scene__body' },
+    { route: '/contact/', sel: '.submenu__row:not([data-list-selected])' },
     { route: '/config/', sel: '.scene__body' },
   ];
 

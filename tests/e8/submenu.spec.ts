@@ -113,3 +113,32 @@ test('Enter opens the selected row straight away, without touching an arrow key 
   await page.keyboard.press('Enter');
   await page.waitForURL((u) => u.pathname === wanted);
 });
+
+test('contact: three rows, the detail shows the value and a safe action', async ({ page }) => {
+  await page.goto('/contact/');
+  await expect(page.locator('[data-sub-row]')).toHaveCount(3);
+  await expect(page.locator('[data-sub-panel]:not([hidden]) h2')).toHaveText('Email');
+  await expect(page.locator('[data-sub-panel]:not([hidden]) .submenu__value')).toHaveText('me@minhthuan.dev');
+  await page.keyboard.press('ArrowDown');
+  const link = page.locator('[data-sub-panel]:not([hidden]) a.submenu__link');
+  await expect(link).toHaveAttribute('href', 'https://github.com/AtelierMizumi');
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', /noopener/);
+});
+
+test('about: rows come from about.md and its links stay safe', async ({ page }) => {
+  await page.goto('/about/');
+  await expect(page.locator('[data-sub-row]')).toHaveCount(4);
+  await expect(page.locator('[data-sub-panel]:not([hidden]) h2')).toHaveText('Hello');
+  const inline = await page.$$eval('.submenu__inline[href^="http"]', (a) => a.map((x) => x.getAttribute('rel')));
+  expect(inline.length).toBeGreaterThan(0);
+  for (const r of inline) expect(r).toContain('noopener');
+});
+
+test('portfolio: profile first, then one row per link, translated on the language switch', async ({ page }) => {
+  await page.goto('/portfolio/');
+  await expect(page.locator('[data-sub-panel]:not([hidden]) h2')).toHaveText('Minh Thuận Trần');
+  await page.locator('[data-lang-btn="en"]').click();
+  await expect(page.locator('[data-sub-row]').first().locator('.submenu__title')).toHaveText('Profile');
+  await expect(page.locator('[data-portfolio-fact="1"]')).toContainText('cozy games');
+});

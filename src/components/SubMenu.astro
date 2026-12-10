@@ -6,6 +6,7 @@ export interface SubMenuItem {
   title: string;
   meta?: string;
   tag?: string;
+  titleKey?: string;
   group?: string;
   data?: Record<string, string>;
 }
@@ -26,7 +27,7 @@ const { items, label } = Astro.props;
         <li class="submenu__li" {...Object.fromEntries(Object.entries(it.data ?? {}).map(([k, v]) => [`data-${k}`, v]))}>
           <button class="submenu__row" type="button" data-sub-row={it.id} aria-controls={`sub-${it.id}`}>
             <span class="submenu__cursor" aria-hidden="true"></span>
-            <span class="submenu__title">{it.title}</span>
+            <span class="submenu__title" data-i18n={it.titleKey}>{it.title}</span>
             {it.tag && <span class="submenu__tag">{it.tag}</span>}
           </button>
         </li>

@@ -120,19 +120,7 @@ html[data-makoto-active="1"] .scene--archive .scene__giant{color:rgba(207,228,25
 .scene--journal .post :where(h2:not(:first-child):not(.post__title)){margin:1.4em 0 .4em;font-size:1.65em}
 
 
-.scene--portfolio .scene__body{width:min(44vw,540px);top:19vh;max-height:70vh;overflow:auto;background:rgba(247,251,255,.94);padding:1.1em 1.3em;border-left:6px solid #FF3B4A;box-shadow:8px 8px 0 rgba(3,8,32,.7);color:#05060F;font:16px/1.55 system-ui,sans-serif}
-.scene--portfolio .portfolio h2{font:italic 900 clamp(30px,5.5vh,52px)/1 'Be Vietnam Pro',Impact,sans-serif;margin:0 0 .2em}
-.scene--portfolio .portfolio ul{padding-left:1.1em;margin:.6em 0}
-.scene--portfolio .portfolio__links{display:flex;flex-wrap:wrap;gap:.4em 1em}
-.scene--portfolio .portfolio a{color:#0A2BB0;min-height:32px;display:inline-flex;align-items:center}
-@media (max-width:700px){.scene--portfolio .scene__body{left:3vw;width:94vw;top:15vh}}
 
-.scene--contact .scene__body{width:min(44vw,520px);top:19vh;background:rgba(247,251,255,.95);padding:.7em;border-left:6px solid #FF3B4A;box-shadow:8px 8px 0 rgba(3,8,32,.7);color:#05060F;font:16px/1.4 system-ui,sans-serif}
-.scene--contact .contacts{list-style:none;padding:0;display:flex;flex-direction:column;gap:.3em}
-.scene--contact .contacts a{display:flex;flex-direction:column;min-height:44px;justify-content:center;padding:.45em .75em;color:#05060F;text-decoration:none}
-.scene--contact .contacts a:hover,.scene--contact .contacts a:focus-visible,.scene--contact .contacts a[data-list-selected]{background:#05060F;color:#F7FBFF;outline:none}
-.scene--contact .contacts strong{font:italic 800 1.45em/1.1 'Be Vietnam Pro',Impact,sans-serif}
-@media (max-width:700px){.scene--contact .scene__body{left:3vw;width:94vw;top:15vh}}
 
 .scene--lounge .scene__body{width:min(44vw,520px);top:19vh;background:rgba(4,9,58,.9);padding:1em 1.2em;border-left:6px solid #62E6FF;box-shadow:8px 8px 0 rgba(3,8,32,.7);color:#EAF3FF;font:16px/1.5 system-ui,sans-serif}
 .scene--lounge .tracks{list-style:none;padding:0;display:flex;flex-direction:column;gap:.8em}
@@ -155,7 +143,6 @@ html[data-makoto-active="1"] .scene--archive .scene__q{
   box-shadow:4px 4px 0 #05060F;
 }
 
-.scene--portfolio .scene__body :where(h1,h2,h3,strong,b),.scene--contact .scene__body :where(h1,h2,h3,strong,b),.scene--archive .scene__body :where(h1,h2,h3,strong,b){color:inherit}
 .scene__back b{color:inherit}
 
 .scene__body{scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
@@ -186,20 +173,11 @@ html[data-makoto-active="1"] .scene--archive .scene__q{
 .scene--about{background:#092BB8}
 .scene--about .scene__shape--a{right:-2vw;top:-1vh;width:54vw;height:102vh;background:#E9EEF8;clip-path:polygon(38% 0,100% 0,100% 100%,0 100%)}
 .scene--about .scene__shape--b{left:-2vw;top:14vh;width:104vw;height:14vh;background:rgba(98,230,255,.16);clip-path:polygon(0 30%,100% 0,100% 60%,0 100%)}
-.scene--about .scene__body{width:min(48vw,600px);top:18vh;max-height:70vh;overflow:auto;background:rgba(4,9,56,.93);padding:1.2em 1.4em;border-left:6px solid #62E6FF;box-shadow:8px 8px 0 rgba(3,8,32,.75);color:#EAF3FF;font:15px/1.6 system-ui,sans-serif}
-.scene--about .scene__body a{color:#8FF4FF}
-.about-dossier__meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;padding-bottom:.8em;margin-bottom:.6em;border-bottom:1px solid rgba(98,230,255,.28)}
-.about-dossier__stat{background:rgba(10,43,176,.45);padding:6px 9px;border-left:3px solid #FF7AD0}
-.about-dossier__stat small{display:block;font:10px ui-monospace,monospace;color:#7DF6FF;text-transform:uppercase;letter-spacing:.08em}
-.about-dossier__stat strong{display:block;font:italic 800 14px/1.2 'Be Vietnam Pro',sans-serif;color:#F7FBFF;margin-top:2px}
-.about-dossier__content :where(h1,h2,h3){font-family:'Be Vietnam Pro',sans-serif;font-style:italic;color:#7DF6FF;margin:.9em 0 .3em}
-.about-dossier__content p,.about-dossier__content ul{margin:.4em 0 .8em}
 .scene--about .scene__guide,.scene--about .scene__q,.scene--about .scene__back{color:#05060F}
 .scene--about .scene__q{text-shadow:none}
 html[data-makoto-active="1"] .scene--about .scene__guide,
 html[data-makoto-active="1"] .scene--about .scene__q{color:#F7FBFF;text-shadow:0 2px 10px rgba(3,10,42,.55)}
 html[data-makoto-active="1"] .scene--about .scene__back{color:#F7FBFF}
-@media (max-width:760px){.scene--about .scene__body{left:3vw;right:3vw;width:auto;top:14vh;max-height:60vh}}
 
 /* config: P3R Settings Matrix on the right, Makoto SystemConfig pose on the left */
 .scene--config{background:linear-gradient(145deg,#05144D 0%,#082994 55%,#040B32 100%)}
@@ -240,7 +218,7 @@ html[data-makoto-active="1"] .scene--about .scene__back{color:#F7FBFF}
 .submenu__row[data-list-selected] .submenu__cursor{scale:1}
 .submenu__row[data-list-selected] .submenu__tag{background:#05060F;color:#F7FBFF}
 .submenu__row:focus-visible{outline:2px solid #7DF6FF;outline-offset:2px}
-.submenu__detail{position:relative;min-height:46vh;padding:clamp(16px,2.4vh,28px) clamp(18px,2.4vw,32px);background:linear-gradient(165deg,rgba(8,20,96,.96),rgba(3,6,30,.98));border-top:3px solid #62E6FF;border-left:6px solid #FF7AD0;clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%)}
+.submenu__detail{position:relative;min-height:34vh;padding:clamp(16px,2.4vh,28px) clamp(18px,2.4vw,32px);background:linear-gradient(165deg,rgba(8,20,96,.96),rgba(3,6,30,.98));border-top:3px solid #62E6FF;border-left:6px solid #FF7AD0;clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%)}
 .submenu__panel{display:flex;flex-direction:column;gap:14px;animation:submenu-in 140ms cubic-bezier(.2,0,0,1) both}
 .submenu__panel[hidden]{display:none}
 @keyframes submenu-in{from{opacity:0;translate:14px 0}to{opacity:1;translate:0 0}}
@@ -267,3 +245,6 @@ html[data-makoto-active="1"] .scene--about .scene__back{color:#F7FBFF}
 .submenu__count:empty{display:none}
 .submenu__stack .submenu__series{color:#05060F;background:#FF7AD0;border-color:#FF7AD0}
 .submenu__chip time{font:inherit}
+.submenu__facts{margin:0;padding:0 0 0 1.1em;display:flex;flex-direction:column;gap:6px;max-width:60ch;color:#EAF3FF;font-size:clamp(15px,2.1vh,18px);line-height:1.5}
+.submenu__value{font:700 clamp(16px,2.4vh,22px)/1.3 ui-monospace,monospace;color:#7DF6FF;overflow-wrap:anywhere}
+.scene__body .submenu a.submenu__inline{color:#7DF6FF;text-decoration:underline;text-underline-offset:3px}

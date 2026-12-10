@@ -1,15 +1,36 @@
 ---
 import Base from '../layouts/Base.astro';
 import SceneFrame from '../components/SceneFrame.astro';
+import SubMenu from '../components/SubMenu.astro';
 import contactPreset from '../data/presets/contact.json';
 import { contacts } from '../data/contact';
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const isWeb = (href: string) => href.startsWith('http');
+const items = contacts.map((c) => ({ id: slug(c.label), title: c.label }));
 ---
 <Base title="Contact" lang="vi">
   <SceneFrame kind="contact" label="CONTACT" question="Bạn muốn gửi cho ai?" preset={contactPreset} giantAngleDeg={-9}>
-    <ul class="contacts" data-contacts>
-      {contacts.map((c) => <li>{c.href.startsWith('http')
-        ? <a href={c.href} target="_blank" rel="noopener noreferrer"><strong>{c.label}</strong><span>{c.value}</span></a>
-        : <a href={c.href}><strong>{c.label}</strong><span>{c.value}</span></a>}</li>)}
-    </ul>
+    <SubMenu items={items} label="Contact">
+      <Fragment slot="details">
+        {contacts.map((c) => (
+          <article class="submenu__panel" id={`sub-${slug(c.label)}`} data-sub-panel={slug(c.label)} hidden data-contacts>
+            <header class="submenu__head">
+              <h2>{c.label}</h2>
+            </header>
+            <p class="submenu__blurb submenu__value">{c.value}</p>
+            <div class="submenu__links">
+              <a
+                class="submenu__link"
+                href={c.href}
+                target={isWeb(c.href) ? '_blank' : undefined}
+                rel={isWeb(c.href) ? 'noopener noreferrer' : undefined}
+                data-i18n={c.href.startsWith('mailto:') ? 'submenu.mail' : 'submenu.open'}
+              >{c.href.startsWith('mailto:') ? 'Gửi email' : 'Mở'}</a>
+            </div>
+          </article>
+        ))}
+      </Fragment>
+    </SubMenu>
   </SceneFrame>
 </Base>
