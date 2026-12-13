@@ -22,11 +22,11 @@ import configPreset from '../data/presets/config.json';
       <div class="config-row">
         <div class="config-row__label">
           <strong data-i18n="config.sfxTitle">Hiệu ứng âm thanh Menu (SFX)</strong>
-          <small data-i18n="config.sfxDesc">Âm thanh WebAudio sạch (tắt mặc định cho tới khi bật)</small>
+          <small data-i18n="config.sfxDesc">Âm thanh WebAudio sạch (bật mặc định)</small>
         </div>
         <div class="config-seg" role="group" aria-label="SFX">
-          <button type="button" data-cfg-sfx="on" data-i18n="config.on" aria-pressed="false">BẬT</button>
-          <button type="button" data-cfg-sfx="off" data-i18n="config.off" aria-pressed="true">TẮT</button>
+          <button type="button" data-cfg-sfx="on" data-i18n="config.on" aria-pressed="true">BẬT</button>
+          <button type="button" data-cfg-sfx="off" data-i18n="config.off" aria-pressed="false">TẮT</button>
         </div>
       </div>
 
@@ -134,22 +134,22 @@ import configPreset from '../data/presets/config.json';
             }
           }
           sync(t(getActiveLocale(), 'config.statusDefault'));
-          if (readAtelierConfig().sfxEnabled) getSharedAudio().play('select');
+          if (readAtelierConfig().sfxEnabled) getSharedAudio().play('toggle');
         } else if (btn.dataset.cfgSfx) {
           const on = btn.dataset.cfgSfx === 'on';
           writeAtelierConfig({ sfxEnabled: on });
           sync(t(lang, 'config.statusDefault'));
-          if (on) getSharedAudio().play('confirm');
+          if (on) getSharedAudio().play('toggle');
         } else if (btn.dataset.cfgWater) {
           writeAtelierConfig({ waterQuality: btn.dataset.cfgWater === 'eco' ? 'eco' : 'high' });
           sync(t(lang, 'config.statusDefault'));
-          if (readAtelierConfig().sfxEnabled) getSharedAudio().play('select');
+          if (readAtelierConfig().sfxEnabled) getSharedAudio().play('toggle');
         } else if (btn.dataset.cfgMotion) {
           const m = btn.dataset.cfgMotion;
           const motionMode = m === 'full' || m === 'reduced' ? m : 'auto';
           writeAtelierConfig({ motionMode });
           sync(t(lang, 'config.statusDefault'));
-          if (readAtelierConfig().sfxEnabled) getSharedAudio().play('select');
+          if (readAtelierConfig().sfxEnabled) getSharedAudio().play('toggle');
         }
       };
 

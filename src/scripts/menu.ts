@@ -44,7 +44,7 @@ export function initMenu() {
     audio.toggle();
     writeAtelierConfig({ sfxEnabled: !audio.muted });
     syncAudioBtn();
-    if (!audio.muted) audio.play('select');
+    if (!audio.muted) audio.play('toggle');
   };
   audioBtn?.addEventListener('click', onAudioClick);
   syncAudioBtn();
@@ -90,7 +90,7 @@ export function initMenu() {
     });
     setGuide(i);
     if (animate && prev >= 0) {
-      audio.play('select');
+      audio.play('cursor');
       emitRippleAtItem(items[i], '#16CFFB');
     }
     if (!animate || reduce()) {
@@ -175,7 +175,6 @@ export function initMenu() {
     }
     emitRippleAtItem(a, '#FF7AD0');
     audio.play('confirm');
-    audio.play('wipe');
     navigate(a.href);
   }
 

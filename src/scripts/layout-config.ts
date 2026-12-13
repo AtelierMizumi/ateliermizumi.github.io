@@ -16,7 +16,7 @@ export interface AtelierConfig {
 export const CONFIG_STORAGE_KEY = 'atelier.config.v1';
 
 export const DEFAULT_ATELIER_CONFIG: AtelierConfig = {
-  sfxEnabled: false,
+  sfxEnabled: true,
   sfxVolume: 0.7,
   musicVolume: 0.65,
   waterQuality: 'high',

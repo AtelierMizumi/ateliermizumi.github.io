@@ -39,7 +39,7 @@ function playSelectSfx(): void {
   const sfx = getSharedAudio();
   sfx.setMuted(!cfg.sfxEnabled);
   sfx.setVolume(cfg.sfxVolume);
-  if (cfg.sfxEnabled) sfx.play('select');
+  if (cfg.sfxEnabled) sfx.play('confirm');
 }
 
 export function triggerSmartBack(): void {

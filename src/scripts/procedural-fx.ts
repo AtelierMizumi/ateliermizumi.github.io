@@ -53,7 +53,26 @@ export function generateConfettiPolygons(seed = 777, count = 28): ConfettiPolygo
   return out;
 }
 
-export type AudioCue = 'select' | 'cursor' | 'confirm' | 'back' | 'wipe' | 'mp3Click' | 'layoutSwitch';
+export type AudioCue = 'select' | 'cursor' | 'confirm' | 'back' | 'wipe' | 'page' | 'error' | 'toggle' | 'mp3Click' | 'layoutSwitch';
+
+/**
+ * Real game cue samples (CriWare system.acb, verified by NCC against footage 4d6x1CIgLSc).
+ * Files live in public/sfx/p3r/ which is git-ignored: they are never committed. When a file is
+ * missing the clean-room synth below is used instead.
+ */
+export const SAMPLE_BASE = '/sfx/p3r/';
+export const SAMPLE_FOR_CUE: Record<AudioCue, string | null> = {
+  cursor: '0000_Sys_Cursor.ogg',
+  select: '0000_Sys_Cursor.ogg',
+  confirm: '0001_ok_1.ogg',
+  back: '0002_cancel.ogg',
+  page: '0005_page.ogg',
+  error: '0008_error.ogg',
+  toggle: '0028_Sys_Configue_Switch.ogg',
+  wipe: null,
+  mp3Click: null,
+  layoutSwitch: null,
+};
 
 export interface ProceduralAudioController {
   readonly muted: boolean;
@@ -136,6 +155,19 @@ export function createProceduralAudio(): ProceduralAudioController {
   let volume = 0.7;
   let ctx: AudioContext | null = null;
 
+  const buffers = new Map<string, AudioBuffer | 'missing'>();
+  const loadSamples = (ac: AudioContext) => {
+    for (const file of new Set(Object.values(SAMPLE_FOR_CUE))) {
+      if (!file || buffers.has(file) || typeof fetch !== 'function') continue;
+      buffers.set(file, 'missing');
+      fetch(SAMPLE_BASE + file)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+        .then((ab) => ac.decodeAudioData(ab))
+        .then((buf) => { buffers.set(file, buf); })
+        .catch(() => { /* stays 'missing' -> synth fallback */ });
+    }
+  };
+
   const ensureCtx = (): AudioContext | null => {
     if (muted || typeof window === 'undefined') return null;
     const AC = (window as any).AudioContext || (window as any).webkitAudioContext;
@@ -144,6 +176,7 @@ export function createProceduralAudio(): ProceduralAudioController {
     if (ctx && ctx.state === 'suspended') {
       ctx.resume().catch(() => {});
     }
+    if (ctx) loadSamples(ctx);
     return ctx;
   };
 
@@ -152,6 +185,7 @@ export function createProceduralAudio(): ProceduralAudioController {
     get volume() { return volume; },
     setMuted(m: boolean) {
       muted = Boolean(m);
+      if (!muted) ensureCtx(); // preload samples so the first cue is already the real one
       return muted;
     },
     setVolume(v: number) {
@@ -170,6 +204,19 @@ export function createProceduralAudio(): ProceduralAudioController {
       const now = ac.currentTime;
       const v = volume;
 
+      const file = SAMPLE_FOR_CUE[cue];
+      const buf = file ? buffers.get(file) : undefined;
+      if (buf && buf !== 'missing') {
+        const src = ac.createBufferSource();
+        const g = ac.createGain();
+        src.buffer = buf;
+        g.gain.value = v;
+        src.connect(g);
+        g.connect(ac.destination);
+        src.start(now);
+        return;
+      }
+      if (cue === 'wipe') return;
       if (cue === 'select') {
         playTone(ac, now, 'triangle', 587.33, 880.0, 0.14, 0.045 * v);
         playTone(ac, now, 'sine', 1760.0, 2349.32, 0.11, 0.018 * v, 0.008);
@@ -183,9 +230,10 @@ export function createProceduralAudio(): ProceduralAudioController {
       } else if (cue === 'back') {
         playTone(ac, now, 'triangle', 493.88, 293.66, 0.13, 0.045 * v);
         playTone(ac, now, 'sine', 246.94, 164.81, 0.14, 0.025 * v, 0, 900);
-      } else if (cue === 'wipe') {
-        playWaterNoiseSweep(ac, now, 0.30, 0.04 * v);
-        playTone(ac, now, 'sine', 329.63, 659.25, 0.28, 0.028 * v, 0.02);
+      } else if (cue === 'error') {
+        playTone(ac, now, 'square', 220, 180, 0.1, 0.03 * v, 0, 1200);
+      } else if (cue === 'page' || cue === 'toggle') {
+        playTone(ac, now, 'triangle', 880, 1175, 0.1, 0.035 * v);
       } else if (cue === 'mp3Click') {
         playTone(ac, now, 'square', 920.0, 440.0, 0.055, 0.028 * v, 0, 1800);
         playTone(ac, now, 'sine', 1480.0, 1480.0, 0.07, 0.018 * v);
