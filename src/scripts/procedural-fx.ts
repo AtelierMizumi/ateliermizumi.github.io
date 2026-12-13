@@ -74,6 +74,30 @@ export const SAMPLE_FOR_CUE: Record<AudioCue, string | null> = {
   layoutSwitch: null,
 };
 
+/** Each cue is normalized to this integrated loudness before the SFX scale is applied. */
+export const SAMPLE_TARGET_LUFS = -25;
+/** Final SFX level relative to the user's SFX volume (agreed: 60%). */
+export const SAMPLE_SE_SCALE = 0.6;
+/**
+ * Integrated loudness (LUFS) of each cue, measured offline with `ffmpeg -af ebur128` on the file
+ * looped 16x. Short clips alone sit below the -70 LUFS gate, so looping is required.
+ * Re-measure if a file changes.
+ */
+export const SAMPLE_MEASURED_LUFS: Record<string, number> = {
+  '0000_Sys_Cursor.ogg': -21.5,
+  '0001_ok_1.ogg': -20.2,
+  '0002_cancel.ogg': -15.5,
+  '0005_page.ogg': -17.3,
+  '0008_error.ogg': -9.1,
+  '0028_Sys_Configue_Switch.ogg': -14.7,
+};
+
+/** Linear gain for a sample: normalize to the target loudness, then scale to the SFX level. */
+export function sampleGain(file: string): number {
+  const measured = SAMPLE_MEASURED_LUFS[file];
+  return SAMPLE_SE_SCALE * 10 ** ((SAMPLE_TARGET_LUFS - measured) / 20);
+}
+
 export interface ProceduralAudioController {
   readonly muted: boolean;
   readonly volume: number;
@@ -210,7 +234,7 @@ export function createProceduralAudio(): ProceduralAudioController {
         const src = ac.createBufferSource();
         const g = ac.createGain();
         src.buffer = buf;
-        g.gain.value = v;
+        g.gain.value = v * sampleGain(file!);
         src.connect(g);
         g.connect(ac.destination);
         src.start(now);
