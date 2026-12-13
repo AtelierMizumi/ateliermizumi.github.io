@@ -2,8 +2,16 @@ export interface WorkerFetcher {
   fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
 }
 
+export interface R2ObjectLike {
+  body: BodyInit | null;
+  httpEtag: string;
+  writeHttpMetadata(headers: Headers): void;
+}
+
 export interface WorkerEnv {
   ASSETS: WorkerFetcher;
+  /** R2 bucket holding third-party SFX samples (never committed to git). Optional in dev/tests. */
+  SFX?: { get(key: string): Promise<R2ObjectLike | null> };
 }
 
 export type FetchLike = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
@@ -198,6 +206,19 @@ export async function handleRequest(
       statusText: upstream.statusText,
       headers,
     });
+  }
+
+  if (env.SFX && url.pathname.startsWith('/sfx/p3r/')) {
+    if (!/^\/sfx\/p3r\/[A-Za-z0-9_.-]+\.ogg$/.test(url.pathname) || url.pathname.includes('..')) {
+      return new Response('Not found', { status: 404 });
+    }
+    const obj = await env.SFX.get(url.pathname.slice(1));
+    if (!obj) return new Response('Not found', { status: 404 });
+    const headers = new Headers();
+    obj.writeHttpMetadata(headers);
+    headers.set('ETag', obj.httpEtag);
+    headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+    return new Response(request.method === 'HEAD' ? null : obj.body, { status: 200, headers });
   }
 
   if (url.pathname === '/api/geo') {
