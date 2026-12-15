@@ -29,23 +29,36 @@ const { title, lang = 'vi', description } = Astro.props;
   <main><slot /></main>
   <div id="atelier-stage-host" class="stage-host" transition:persist="atelier-stage" aria-hidden="true">
     <iframe class="stage__makoto" data-makoto-frame title="Makoto 3D Hero Stage" loading="eager" tabindex="-1" hidden></iframe>
-    <canvas class="stage__hero" data-hero></canvas>
     <canvas class="stage__fx" data-fx></canvas>
-    <div class="stage-fallback" data-i18n="stage.fallback" hidden>WebGL tạm gián đoạn — đang hiển thị nền an toàn.</div>
   </div>
   <FloatingPlayer />
   <script>
+    import { navigate } from 'astro:transitions/client';
     import '../scripts/transitions';
     import { initLoading, replayLoading } from '../scripts/loading';
     import { initI18n } from '../scripts/i18n-runtime';
     import { initSmartNav } from '../scripts/smart-nav';
+    import { initHomeWater } from '../scripts/home-water';
     import '../scripts/stage-host';
     import { mountFloatingPlayer } from '../scripts/floating-player';
     initI18n();
     initSmartNav();
     initLoading();
     mountFloatingPlayer();
+    initHomeWater();
+    window.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' && e.key !== 'Backspace') return;
+      const tgt = e.target as HTMLElement | null;
+      if (tgt?.closest?.('input, textarea, select')) return;
+      if (document.querySelector('[data-post-lightbox][data-open="1"]')) return;
+      const scene = document.querySelector<HTMLElement>('[data-scene]');
+      if (!scene || scene.dataset.bound === '1') return;
+      e.preventDefault();
+      navigate(scene.dataset.backHref ?? '/');
+    });
+    document.addEventListener('astro:after-swap', () => { initHomeWater(); });
     document.addEventListener('astro:page-load', () => {
+      initHomeWater();
       document.querySelectorAll('[data-replay]').forEach((btn) => {
         if ((btn as HTMLElement).dataset.replayBound === '1') return;
         (btn as HTMLElement).dataset.replayBound = '1';

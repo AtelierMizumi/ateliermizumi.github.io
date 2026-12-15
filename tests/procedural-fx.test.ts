@@ -36,9 +36,9 @@ describe('PR-T2: Procedural FX & Audio Seam', () => {
 });
 
 describe('PR-T2: Calibrated P3R Transition Constants & State', () => {
-  it('uses calibrated 240ms forward blot and 340ms reverse droplet timing', () => {
-    expect(BLOB_MS).toBe(240);
-    expect(DROP_MS).toBe(340);
+  it('uses calibrated 250ms forward blot and 250ms reverse 2-bubble timing', () => {
+    expect(BLOB_MS).toBe(250);
+    expect(DROP_MS).toBe(250);
   });
 
   it('produces 72-vertex organic blob polygons and valid initial FSM state', () => {

@@ -74,28 +74,42 @@ export const SAMPLE_FOR_CUE: Record<AudioCue, string | null> = {
   layoutSwitch: null,
 };
 
-/** Each cue is normalized to this integrated loudness before the SFX scale is applied. */
-export const SAMPLE_TARGET_LUFS = -25;
-/** Final SFX level relative to the user's SFX volume (agreed: 60%). */
-export const SAMPLE_SE_SCALE = 0.6;
+/** Role-tiered target K_50ms loudness (LUFS) before user volume scaling (ITU-R BS.1770-4 short-window / Sony ASWG-R001). */
+export const SAMPLE_ROLE_TARGET_LUFS: Record<AudioCue, number> = {
+  cursor: -26.0,
+  select: -26.0,
+  confirm: -23.0,
+  back: -23.0,
+  page: -23.0,
+  toggle: -23.0,
+  error: -22.5,
+  wipe: -23.0,
+  mp3Click: -23.0,
+  layoutSwitch: -23.0,
+};
+/** Nominal scale factor applied after role-tiered K_50ms normalization. */
+export const SAMPLE_SE_SCALE = 1.0;
 /**
- * Integrated loudness (LUFS) of each cue, measured offline with `ffmpeg -af ebur128` on the file
- * looped 16x. Short clips alone sit below the -70 LUFS gate, so looping is required.
- * Re-measure if a file changes.
+ * Short-transient max 50 ms K-weighted loudness (LUFS) measured directly on decoded 48 kHz .ogg files
+ * (avoids 16x-loop silence-tail dilution that boosted 0000_Sys_Cursor.ogg +10 dB too loud).
  */
-export const SAMPLE_MEASURED_LUFS: Record<string, number> = {
-  '0000_Sys_Cursor.ogg': -21.5,
-  '0001_ok_1.ogg': -20.2,
-  '0002_cancel.ogg': -15.5,
-  '0005_page.ogg': -17.3,
-  '0008_error.ogg': -9.1,
-  '0028_Sys_Configue_Switch.ogg': -14.7,
+export const SAMPLE_MEASURED_K50_LUFS: Record<string, number> = {
+  '0000_Sys_Cursor.ogg': -11.9,
+  '0001_ok_1.ogg': -14.2,
+  '0002_cancel.ogg': -9.5,
+  '0005_page.ogg': -9.8,
+  '0008_error.ogg': -7.5,
+  '0028_Sys_Configue_Switch.ogg': -11.9,
 };
 
-/** Linear gain for a sample: normalize to the target loudness, then scale to the SFX level. */
-export function sampleGain(file: string): number {
-  const measured = SAMPLE_MEASURED_LUFS[file];
-  return SAMPLE_SE_SCALE * 10 ** ((SAMPLE_TARGET_LUFS - measured) / 20);
+const CURSOR_CHOKE_MS = 40;
+const CURSOR_FADE_SEC = 0.008;
+
+/** Linear gain for a sample: normalize K_50ms to role target loudness, then apply nominal scale. */
+export function sampleGain(file: string, cue: AudioCue = 'confirm'): number {
+  const measured = SAMPLE_MEASURED_K50_LUFS[file];
+  const target = SAMPLE_ROLE_TARGET_LUFS[cue] ?? -23.0;
+  return SAMPLE_SE_SCALE * 10 ** ((target - measured) / 20);
 }
 
 export interface ProceduralAudioController {
@@ -178,6 +192,8 @@ export function createProceduralAudio(): ProceduralAudioController {
   let muted = true;
   let volume = 0.7;
   let ctx: AudioContext | null = null;
+  let lastCursorPlayMs = -1;
+  let activeCursorVoice: { src: AudioBufferSourceNode; gainNode: GainNode } | null = null;
 
   const buffers = new Map<string, AudioBuffer | 'missing'>();
   const loadSamples = (ac: AudioContext) => {
@@ -230,13 +246,37 @@ export function createProceduralAudio(): ProceduralAudioController {
 
       const file = SAMPLE_FOR_CUE[cue];
       const buf = file ? buffers.get(file) : undefined;
+      const isCursor = cue === 'cursor' || cue === 'select';
+      if (isCursor) {
+        const nowMs = typeof performance !== 'undefined' ? performance.now() : 0;
+        if (lastCursorPlayMs >= 0 && nowMs - lastCursorPlayMs < CURSOR_CHOKE_MS) return;
+        lastCursorPlayMs = nowMs;
+      }
       if (buf && buf !== 'missing') {
+        if (isCursor && activeCursorVoice) {
+          const prev = activeCursorVoice;
+          activeCursorVoice = null;
+          try {
+            prev.gainNode.gain.cancelScheduledValues?.(now);
+            prev.gainNode.gain.setValueAtTime?.(prev.gainNode.gain.value, now);
+            prev.gainNode.gain.linearRampToValueAtTime?.(0, now + CURSOR_FADE_SEC);
+            prev.src.stop(now + CURSOR_FADE_SEC);
+          } catch {
+            /* already stopped */
+          }
+        }
         const src = ac.createBufferSource();
         const g = ac.createGain();
         src.buffer = buf;
-        g.gain.value = v * sampleGain(file!);
+        g.gain.value = v * sampleGain(file!, cue);
         src.connect(g);
         g.connect(ac.destination);
+        if (isCursor) {
+          activeCursorVoice = { src, gainNode: g };
+          src.onended = () => {
+            if (activeCursorVoice?.src === src) activeCursorVoice = null;
+          };
+        }
         src.start(now);
         return;
       }

@@ -1,0 +1,39 @@
+---
+// Dev log as a P3R submenu: one row per milestone commit, grouped by month; the detail plate shows the commit.
+import SubMenu from './SubMenu.astro';
+import { formatDate, monthDay } from '../lib/dates';
+import type { DevLogEntry } from '../lib/devlog';
+
+interface Props {
+  entries: DevLogEntry[];
+  label: string;
+}
+const { entries, label } = Astro.props;
+
+const monthGroup = (d: Date) => `${d.getUTCFullYear()} · ${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+const items = entries.map((e) => ({
+  id: e.hash,
+  title: e.subject,
+  tag: monthDay(e.date),
+  group: monthGroup(e.date),
+  data: { type: e.type ?? '' },
+}));
+---
+<SubMenu items={items} label={label}>
+  <Fragment slot="details">
+    {entries.map((e) => (
+      <article class="submenu__panel" id={`sub-${e.hash}`} data-sub-panel={e.hash} hidden>
+        <header class="submenu__head">
+          <h2>{e.subject}</h2>
+          <span class="submenu__chip"><time datetime={e.date.toISOString()}>{formatDate(e.date)}</time></span>
+        </header>
+        {e.body && <p class="submenu__blurb">{e.body}</p>}
+        <ul class="submenu__stack" aria-label="Commit">
+          {e.type && <li>{e.type}</li>}
+          {e.scope && <li>{e.scope}</li>}
+          <li>{e.hash}</li>
+        </ul>
+      </article>
+    ))}
+  </Fragment>
+</SubMenu>

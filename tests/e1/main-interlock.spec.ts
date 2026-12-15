@@ -74,58 +74,31 @@ test('Diegetic [P] water pause and [R] replay controls sit inside .guide with WC
   expect(after).not.toBe(before);
 });
 
-test('Confetti polygon FX + WebGL realtime character <canvas data-hero> mounts with hero:ready and 0 console errors', async ({ page }) => {
+test('Confetti polygon FX canvas mounts with hero:ready and 0 console errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(msg.text());
+  });
+  await page.addInitScript(() => {
+    (window as any).__heroReady = false;
+    addEventListener('hero:ready', () => { (window as any).__heroReady = true; });
   });
 
   await page.setViewportSize({ width: 1440, height: 810 });
   await page.goto('/');
   await page.waitForFunction(() => document.body.dataset.stage === 'ready', null, { timeout: 20_000 });
 
-  await expect(page.locator('canvas[data-hero]')).toBeVisible();
   await expect(page.locator('canvas[data-fx]')).toBeVisible();
+  await expect(page.locator('canvas[data-hero]')).toHaveCount(0);
+  expect(await page.evaluate(() => (window as any).__heroReady)).toBe(true);
 
-  const dims = await page.evaluate(async () => {
-    const hero = document.querySelector<HTMLCanvasElement>('canvas[data-hero]')!;
-    const fx = document.querySelector<HTMLCanvasElement>('canvas[data-fx]')!;
-    const nonTransparentLeftHalf = await new Promise<number>((resolve) => {
-      requestAnimationFrame(() => {
-        const probe = document.createElement('canvas');
-        const sw = Math.min(320, hero.width);
-        const sh = Math.min(180, hero.height);
-        probe.width = sw;
-        probe.height = sh;
-        const ctx = probe.getContext('2d')!;
-        ctx.drawImage(hero, 0, 0, sw, sh);
-        const data = ctx.getImageData(0, 0, Math.floor(sw * 0.5), sh).data;
-        let count = 0;
-        for (let i = 3; i < data.length; i += 4) {
-          if (data[i] > 16) count++;
-        }
-        resolve(count);
-      });
-    });
-    const heroState = (window as any).__hero;
-    return {
-      hw: hero.width,
-      hh: hero.height,
-      fw: fx.width,
-      fh: fx.height,
-      nonTransparentLeftHalf,
-      hairDepthMs: heroState?.hairDepthMs ?? null,
-      geometries: heroState?.memory?.geometries ?? 0,
-    };
+  const fx = await page.evaluate(() => {
+    const c = document.querySelector<HTMLCanvasElement>('canvas[data-fx]')!;
+    return { fw: c.width, fh: c.height };
   });
-  expect(dims.hw).toBeGreaterThan(0);
-  expect(dims.hh).toBeGreaterThan(0);
-  expect(dims.fw).toBeGreaterThan(0);
-  expect(dims.fh).toBeGreaterThan(0);
-  expect(dims.nonTransparentLeftHalf).toBeGreaterThan(200);
-  expect(typeof dims.hairDepthMs).toBe('number');
-  expect(dims.geometries).toBeGreaterThan(0);
+  expect(fx.fw).toBeGreaterThan(0);
+  expect(fx.fh).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
 
@@ -212,114 +185,18 @@ test('Menu adjacent overlap <= 20% across all 6 selection states and left white 
     const zOrder = {
       slab: zOf('.home__slab--left'),
       name: zOf('.home__name'),
-      hero: zOf('.stage__hero'),
       fx: zOf('.stage__fx'),
       count: zOf('.home__count'),
       menu: zOf('.menu'),
       guide: zOf('.guide'),
     };
-    const hero = document.querySelector<HTMLCanvasElement>('canvas[data-hero]')!;
-    const probe = document.createElement('canvas');
-    probe.width = 144;
-    probe.height = 81;
-    const ctx = probe.getContext('2d')!;
-    ctx.drawImage(hero, 0, 0, 144, 81);
-    // Sample far-left visible strip x = 0.02..0.06 (MINH THUAN)
-    const data = ctx.getImageData(3, 16, 6, 50).data;
-    let opaqueDark = 0;
-    for (let i = 0; i < data.length; i += 4) {
-      if (data[i + 3] > 128 && data[i] < 150) opaqueDark++;
-    }
-    return { bg, zOrder, opaqueDark };
+    return { bg, zOrder };
   });
   expect(slabInfo.bg).toBe('rgb(247, 251, 255)');
   expect(slabInfo.zOrder.slab).toBeLessThan(slabInfo.zOrder.name);
-  expect(slabInfo.zOrder.name).toBeLessThan(slabInfo.zOrder.hero);
-  expect(slabInfo.zOrder.hero).toBeLessThan(slabInfo.zOrder.fx);
+  expect(slabInfo.zOrder.name).toBeLessThan(slabInfo.zOrder.fx);
   expect(slabInfo.zOrder.fx).toBeLessThan(slabInfo.zOrder.count);
   expect(slabInfo.zOrder.count).toBeLessThan(slabInfo.zOrder.menu);
   expect(slabInfo.zOrder.menu).toBeLessThan(slabInfo.zOrder.guide);
-  expect(slabInfo.opaqueDark).toBeLessThan(20);
 });
 
-test('Mobile 390x844 keeps hero canvas face/eyes clear of .guide', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  await page.waitForFunction(() => document.body.dataset.stage === 'ready', null, { timeout: 20_000 });
-
-  const guideOverlap = await page.evaluate(() => {
-    const guide = document.querySelector('.guide')!.getBoundingClientRect();
-    const hero = document.querySelector<HTMLCanvasElement>('canvas[data-hero]')!;
-    const probe = document.createElement('canvas');
-    probe.width = 390;
-    probe.height = 844;
-    const ctx = probe.getContext('2d')!;
-    ctx.drawImage(hero, 0, 0, 390, 844);
-    const gx = Math.max(0, Math.floor(guide.left));
-    const gy = Math.max(0, Math.floor(guide.top));
-    const gw = Math.min(390 - gx, Math.floor(guide.width));
-    const gh = Math.min(844 - gy, Math.floor(guide.height));
-    const data = ctx.getImageData(gx, gy, gw, gh).data;
-    let nonZero = 0;
-    for (let i = 3; i < data.length; i += 4) {
-      if (data[i] > 32) nonZero++;
-    }
-    return nonZero / (gw * gh);
-  });
-  expect(guideOverlap).toBeLessThan(0.08);
-});
-
-test('Hero framingMetrics across 1440x810, 768x1024, 390x844 + magenta hair accent & ice-blue blouse contrast', async ({ page }) => {
-  const viewports = [
-    { width: 1440, height: 810, uMin: 0.15, uMax: 0.37, vMin: 0.42, vMax: 0.80, menuBandMax: 0.42 },
-    { width: 768, height: 1024, uMin: 0.14, uMax: 0.39, vMin: 0.40, vMax: 0.80, menuBandMax: 0.42 },
-    { width: 390, height: 844, uMin: 0.14, uMax: 0.44, vMin: 0.48, vMax: 0.80, menuBandMax: 0.39 },
-  ];
-
-  for (const vp of viewports) {
-    await page.setViewportSize({ width: vp.width, height: vp.height });
-    await page.goto('/');
-    await page.waitForFunction(() => document.body.dataset.stage === 'ready', null, { timeout: 20_000 });
-    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-
-    const fm = await page.evaluate(() => (window as any).__hero.framingMetrics());
-    expect(fm.leftEye).not.toBeNull();
-    expect(fm.rightEye).not.toBeNull();
-    for (const eye of [fm.leftEye, fm.rightEye]) {
-      expect(eye[0]).toBeGreaterThanOrEqual(vp.uMin);
-      expect(eye[0]).toBeLessThanOrEqual(vp.uMax);
-      expect(eye[1]).toBeGreaterThanOrEqual(vp.vMin);
-      expect(eye[1]).toBeLessThanOrEqual(vp.vMax);
-    }
-    expect(fm.charXMaxInMenuBand).toBeLessThanOrEqual(vp.menuBandMax);
-
-    if (vp.width === 1440) {
-      const pxStats = await page.evaluate(() => {
-        (window as any).__hero.framingMetrics();
-        const hero = document.querySelector<HTMLCanvasElement>('canvas[data-hero]')!;
-        const probe = document.createElement('canvas');
-        probe.width = 1440;
-        probe.height = 810;
-        const ctx = probe.getContext('2d')!;
-        ctx.drawImage(hero, 0, 0, 1440, 810);
-        const data = ctx.getImageData(0, 0, 1440, 810).data;
-        let magentaPx = 0;
-        let blousePx = 0;
-        for (let i = 0; i < data.length; i += 4) {
-          const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
-          if (a < 180) continue;
-          if (r > 210 && g < 95 && b > 105 && b < 175 && r - g > 130) {
-            magentaPx++;
-          }
-          // #DCEEFF (220,238,255) & #8FC2FA (143,194,250) vs #F7FBFF (247,251,255)
-          if (b >= 230 && g >= 175 && r <= 232 && b - r >= 25) {
-            blousePx++;
-          }
-        }
-        return { magentaPx, blousePx };
-      });
-      expect(pxStats.magentaPx).toBeGreaterThanOrEqual(120);
-      expect(pxStats.blousePx).toBeGreaterThanOrEqual(500);
-    }
-  }
-});

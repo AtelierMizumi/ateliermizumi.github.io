@@ -8,7 +8,7 @@ const posts = (await getCollection('posts')).filter((p) => !p.data.draft).length
 ---
 <Base title="Atelier Mizumi" lang="vi">
   <div class="home" data-stage-zone="hero-left">
-    <canvas class="water" data-water aria-hidden="true"></canvas>
+    <canvas class="water" data-water aria-hidden="true" transition:persist="atelier-water"></canvas>
     <div class="home__slab--left" aria-hidden="true"></div>
     <div class="home__name" aria-hidden="true">MINH THUAN</div>
     <div class="home__count"><b data-post-count={posts}>{posts} bài</b><small data-i18n="home.countSub">journal</small></div>
@@ -44,12 +44,11 @@ const posts = (await getCollection('posts')).filter((p) => !p.data.draft).length
   <script type="application/json" data-stage-preset-json set:html={JSON.stringify(mainPreset)}></script>
   <script>
     import { initMenu } from '../scripts/menu';
-    import { initHomeWater, destroyHomeWater } from '../scripts/home-water';
+    import { initHomeWater } from '../scripts/home-water';
     import { replayLoading } from '../scripts/loading';
     (window as any).__menuInit = initMenu;
     document.addEventListener('astro:before-swap', () => {
       (window as any).__menu?.destroy();
-      destroyHomeWater();
     });
     document.addEventListener('astro:after-swap', () => {
       initHomeWater();

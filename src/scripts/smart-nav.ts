@@ -34,12 +34,12 @@ function playBackSfx(): void {
   if (cfg.sfxEnabled) sfx.play('back');
 }
 
-function playSelectSfx(): void {
+function playCursorSfx(): void {
   const cfg = readAtelierConfig();
   const sfx = getSharedAudio();
   sfx.setMuted(!cfg.sfxEnabled);
   sfx.setVolume(cfg.sfxVolume);
-  if (cfg.sfxEnabled) sfx.play('confirm');
+  if (cfg.sfxEnabled) sfx.play('cursor');
 }
 
 export function triggerSmartBack(): void {
@@ -120,7 +120,7 @@ export function bindSceneListNav(): () => void {
       if (i === next) el.setAttribute('data-list-selected', '');
       else el.removeAttribute('data-list-selected');
     });
-    if (cur !== next) playSelectSfx();
+    if (cur !== next) playCursorSfx();
     cur = next;
     if (focusItem) items[next].focus({ preventScroll: false });
   };

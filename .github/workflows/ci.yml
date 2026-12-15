@@ -34,6 +34,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Setup Python for SFX loudness audit
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install audio DSP audit dependencies
+        run: |
+          pip install numpy
+          command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+
+      - name: Audit SFX short-transient loudness
+        run: npm run sfx:audit
+
       - name: Lint Atelier6K post
         run: npm run blog:lint -- src/content/posts/atelier6k-chiec-keypad-dau-tien.md
 

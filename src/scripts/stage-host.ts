@@ -1,17 +1,16 @@
 import { createReplayGate } from '../lib/replay-gate';
 import mainPreset from '../data/presets/main.json';
-import type { GlAstrolabeHandle } from './hero/gl-astrolabe';
 import { createRippleSystem } from './ripples';
 import { readAtelierConfig, applyConfigToDocument, isReducedMotion } from './layout-config';
 import { generateConfettiPolygons, type ConfettiPolygonSpec } from './procedural-fx';
+import { clampTarotIndex } from '../lib/tarot';
 
 const P3R_HERO_ORIGIN = 'https://p3r-menu.minhthuan.dev';
 const P3R_HERO_URL = `${P3R_HERO_ORIGIN}/?embed=hero`;
 
-let handle: GlAstrolabeHandle | null = null;
 let stopFx: (() => void) | null = null;
 let currentHost: HTMLElement | null = null;
-let bootPromise: Promise<void> | null = null;
+let stageBooted = false;
 let makotoBooted = false;
 let makotoReady = false;
 let userStagePaused = false;
@@ -23,10 +22,8 @@ try {
   /* ignore storage errors */
 }
 
-function shouldUseAstrolabeOnly(): boolean {
-  if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('stage') === 'astrolabe') {
-    return true;
-  }
+/** Reduced motion keeps the Makoto iframe off; the water backdrop stays. */
+function shouldSkipMakoto(): boolean {
   return isReducedMotion();
 }
 
@@ -44,7 +41,26 @@ function postToMakoto(message: Record<string, unknown>) {
   frame?.contentWindow?.postMessage(message, P3R_HERO_ORIGIN);
 }
 
+// Moving the submenu cursor swaps the card face on the live embed (no scene reset).
+if (typeof window !== 'undefined') {
+  window.addEventListener('atelier:submenu-select', (ev) => {
+    if (!presetWantsTarot(readActivePreset())) return;
+    const index = clampTarotIndex((ev as CustomEvent<{ index?: unknown }>).detail?.index);
+    postToMakoto({ type: 'atelier:tarot', index });
+  });
+}
+
 const rootReplay = createReplayGate(() => postToMakoto({ type: 'atelier:control', replayStart: true }));
+
+/** Presets that list the tarot prop show the Pp2001 card; the card follows the submenu cursor row. */
+function presetWantsTarot(preset: any): boolean {
+  return Array.isArray(preset?.props?.active) && preset.props.active.includes('tarot-card');
+}
+
+function currentTarotIndex(): number {
+  const root = document.querySelector<HTMLElement>('[data-submenu]');
+  return clampTarotIndex(root?.dataset.subIndex === undefined ? 0 : Number(root.dataset.subIndex));
+}
 
 function postSceneToMakoto(preset: any) {
   const sceneId = preset?.sceneId ?? 'main';
@@ -53,6 +69,7 @@ function postSceneToMakoto(preset: any) {
     sceneId,
     characterMode: preset?.characterMode ?? 'hero',
     framing: preset?.framing ?? null,
+    ...(presetWantsTarot(preset) ? { tarotIndex: currentTarotIndex() } : {}),
   });
   postToMakoto({
     type: 'atelier:control',
@@ -76,10 +93,10 @@ let makotoBootTimer = 0;
 
 function bootMakotoImmediately(frame: HTMLIFrameElement) {
   if (makotoBooted || frame.getAttribute('src') || makotoBootTimer) return;
-  if (shouldUseAstrolabeOnly()) return;
+  if (shouldSkipMakoto()) return;
   const assign = () => {
     makotoBootTimer = 0;
-    if (makotoBooted || frame.getAttribute('src') || shouldUseAstrolabeOnly()) return;
+    if (makotoBooted || frame.getAttribute('src') || shouldSkipMakoto()) return;
     makotoBooted = true;
     frame.hidden = false;
     frame.src = P3R_HERO_URL;
@@ -96,14 +113,13 @@ function bootMakotoImmediately(frame: HTMLIFrameElement) {
 
 function syncMakotoStage(host: HTMLElement, preset: any) {
   const frame = host.querySelector<HTMLIFrameElement>('[data-makoto-frame]');
-  if (shouldUseAstrolabeOnly()) {
+  if (shouldSkipMakoto()) {
     if (frame) {
       frame.hidden = true;
       delete frame.dataset.ready;
     }
     delete host.dataset.makotoReady;
     delete document.documentElement.dataset.makotoActive;
-    handle?.setPaused?.(false);
     return;
   }
 
@@ -114,7 +130,6 @@ function syncMakotoStage(host: HTMLElement, preset: any) {
     frame.dataset.ready = '1';
     host.dataset.makotoReady = '1';
     document.documentElement.dataset.makotoActive = '1';
-    handle?.setPaused?.(true);
     postSceneToMakoto(preset);
     syncMakotoControl(preset);
   }
@@ -261,7 +276,7 @@ function syncHostSceneClass(host: HTMLElement, preset: any) {
   host.style.zIndex = '';
 }
 
-async function ensureStageBooted() {
+function ensureStageBooted() {
   const host = document.querySelector<HTMLElement>('#atelier-stage-host');
   if (!host) return;
   currentHost = host;
@@ -270,11 +285,6 @@ async function ensureStageBooted() {
 
   // Boot the real P3R Makoto iframe immediately so it is ready behind the loading veil.
   syncMakotoStage(host, preset);
-
-  // Keep synchronous preset synced on handle even during VT so RF7 transitions observe updated sceneId immediately.
-  if (handle) {
-    handle.applyPreset(preset);
-  }
 
   const hasActiveVt = () =>
     Boolean((window as any).__vtPending) ||
@@ -287,58 +297,13 @@ async function ensureStageBooted() {
     return;
   }
 
-  if (handle) {
-    syncMakotoStage(host, preset);
-    document.body.dataset.stage = 'ready';
-    return;
+  if (!stageBooted) {
+    stageBooted = true;
+    const fxCanvas = host.querySelector<HTMLCanvasElement>('[data-fx]');
+    if (fxCanvas && !stopFx) stopFx = startConfettiFx(fxCanvas);
+    window.dispatchEvent(new CustomEvent('hero:ready', { detail: { sceneId: preset.sceneId } }));
   }
-
-  if (bootPromise) {
-    await bootPromise;
-    if (hasActiveVt()) {
-      clearTimeout(waitTimer);
-      waitTimer = window.setTimeout(ensureStageBooted, 80);
-      return;
-    }
-    const latest = readActivePreset();
-    handle?.applyPreset(latest);
-    syncMakotoStage(host, latest);
-    document.body.dataset.stage = 'ready';
-    return;
-  }
-
-  bootPromise = (async () => {
-    const heroCanvas = host.querySelector<HTMLCanvasElement>('[data-hero]')!;
-    const fxCanvas = host.querySelector<HTMLCanvasElement>('[data-fx]')!;
-    const fallback = host.querySelector<HTMLElement>('.stage-fallback');
-    if (!stopFx) stopFx = startConfettiFx(fxCanvas);
-
-    const { mountGlAstrolabe } = await import('./hero/gl-astrolabe');
-    const latestPreset = readActivePreset();
-    syncHostSceneClass(host, latestPreset);
-    handle = await mountGlAstrolabe(
-      heroCanvas,
-      latestPreset,
-      () => false,
-      (lost) => {
-        if (fallback) fallback.hidden = !lost;
-        if (lost) document.body.dataset.stage = 'fallback';
-        else document.body.dataset.stage = 'ready';
-      },
-    );
-    if (handle) {
-      const active = readActivePreset();
-      handle.applyPreset(active);
-      syncMakotoStage(host, active);
-      document.body.dataset.stage = 'ready';
-      window.dispatchEvent(new CustomEvent('hero:ready', { detail: { sceneId: active.sceneId } }));
-    }
-  })().catch((err) => {
-    bootPromise = null;
-    console.error('[stage-host] boot failed:', err);
-  });
-
-  await bootPromise;
+  document.body.dataset.stage = 'ready';
 }
 
 function updateFocusAndHost() {
@@ -357,15 +322,8 @@ if (typeof document !== 'undefined') {
   if (!(window as any).__atelierHostListenersBound) {
     (window as any).__atelierHostListenersBound = true;
     addEventListener('atelier:music-state', (e: Event) => {
-      const detail = (e as CustomEvent<{ active?: boolean; playing?: boolean; energy?: number; bass?: number; propVisible?: boolean }>).detail;
+      const detail = (e as CustomEvent<{ bass?: number }>).detail;
       if (!detail) return;
-      handle?.setMusicInteraction?.({
-        active: !!detail.active,
-        playing: !!detail.playing,
-        energy: detail.energy ?? 0,
-        bass: detail.bass ?? 0,
-        propVisible: detail.propVisible ?? true,
-      });
       (window as any).__water?.setBeatEnergy?.(detail.bass ?? 0);
     });
     addEventListener('atelier:config-change', (e: Event) => {
@@ -413,10 +371,10 @@ if (typeof document !== 'undefined') {
 
   document.addEventListener('astro:after-swap', () => {
     const preset = readActivePreset();
-    if (handle) handle.applyPreset(preset);
     if (currentHost) {
       syncHostSceneClass(currentHost, preset);
-      if (makotoReady && !shouldUseAstrolabeOnly()) {
+      if (makotoReady && !shouldSkipMakoto()) {
+        document.documentElement.dataset.makotoActive = '1';
         postSceneToMakoto(preset);
       }
     }

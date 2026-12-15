@@ -1,8 +1,9 @@
 // Calibrated 2-layer screen transitions:
-//   going deeper -> 240ms window: primary 72-vertex organic water blob (200ms CurveUp1) + 33ms staggered cyan splash layer (183ms CurveDown1)
-//   going back   -> 340ms window: two round droplets staggered 33ms
-import { BEZIER_MAP, evaluateCurve } from './easing';
+//   going deeper -> 250ms window: primary 72-vertex organic water blob (250ms CurveUp1) + top-layer cyan splash canvas
+//   going back   -> 250ms window: two opposite-corner bubbles (Top-Right faster + Bottom-Left 15ms delayed)
+import { evaluateCurve } from './easing';
 import { getSharedAudio } from './procedural-fx';
+import { readAtelierConfig } from './layout-config';
 import { isReducedMotion } from './layout-config';
 
 export type TransitionState = 'IDLE' | 'ENTERING' | 'SETTLED' | 'RETURNING';
@@ -26,8 +27,8 @@ export function isBackNavigation(fromPath: string, toPath: string): boolean {
 
 const reduce = () => isReducedMotion();
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
-export const BLOB_MS = 240, DROP_MS = 340;
-const BLOT_A_MS = 200, BLOT_B_DELAY = 33, BLOT_B_MS = 183, DROP_STAGGER_MS = 33;
+export const BLOB_MS = 250, DROP_MS = 250;
+const RETURN_BL_DELAY_MS = 4;
 
 let transitionState: TransitionState = 'IDLE';
 export function getTransitionState(): TransitionState {
@@ -75,17 +76,48 @@ const keep = (a: Animation) => {
   return a;
 };
 
-let overlayEl: HTMLElement | null = null;
-function removeCyanOverlay() {
-  if (overlayEl) {
-    overlayEl.remove();
-    overlayEl = null;
+let rafId: number | null = null;
+
+function postVtToMakoto(active: boolean) {
+  if (typeof document === 'undefined') return;
+  const frame = document.querySelector<HTMLIFrameElement>('[data-makoto-frame]');
+  frame?.contentWindow?.postMessage({ type: 'atelier:vt', active }, '*');
+}
+
+function stopRaf() {
+  if (rafId !== null && typeof cancelAnimationFrame === 'function') {
+    cancelAnimationFrame(rafId);
   }
+  rafId = null;
+}
+
+let returnMaskStyle: HTMLStyleElement | null = null;
+
+function removeReturnMaskStyle() {
+  if (returnMaskStyle) {
+    returnMaskStyle.remove();
+    returnMaskStyle = null;
+  }
+  if (typeof document !== 'undefined') {
+    document.getElementById('vt-return-mask')?.remove();
+  }
+}
+
+function ensureReturnMaskStyle(): HTMLStyleElement | null {
+  if (typeof document === 'undefined') return null;
+  if (returnMaskStyle && returnMaskStyle.isConnected) return returnMaskStyle;
+  document.getElementById('vt-return-mask')?.remove();
+  const el = document.createElement('style');
+  el.id = 'vt-return-mask';
+  document.head.appendChild(el);
+  returnMaskStyle = el;
+  return el;
 }
 
 export const cancelAll = () => {
   live.splice(0).forEach((a) => a.cancel());
-  removeCyanOverlay();
+  stopRaf();
+  removeReturnMaskStyle();
   if (typeof document !== 'undefined') {
     document.getAnimations().forEach((a) => {
       if ((a.effect as any)?.pseudoElement?.includes('view-transition-new')) a.cancel();
@@ -93,50 +125,71 @@ export const cancelAll = () => {
   }
 };
 
-function spawnCyanSplashOverlay(cx: number, cy: number, Rmax: number) {
-  removeCyanOverlay();
-  const el = document.createElement('div');
-  el.className = 'vt-blot-overlay';
-  el.setAttribute('aria-hidden', 'true');
-  document.documentElement.appendChild(el);
-  overlayEl = el;
-  const N = 12;
-  const frames = Array.from({ length: N + 1 }, (_, k) => {
-    const u = evaluateCurve('curveDown1', k / N);
-    return {
-      clipPath: blobPolygon(cx, cy, lerp(8, Rmax * 1.08, u), k / N),
-      opacity: k < N ? String(0.45 * (1 - (k / N) * 0.85)) : '0',
-      offset: k / N,
-    };
-  });
-  const anim = keep(el.animate(frames, { duration: BLOT_B_MS, delay: BLOT_B_DELAY, easing: BEZIER_MAP.curveDown1, fill: 'both' }));
-  anim.finished.then(removeCyanOverlay).catch(removeCyanOverlay);
-}
-
 function forward(vt: ViewTransition) {
   const w = innerWidth, h = innerHeight, cx = HEAD[0] * w, cy = HEAD[1] * h;
-  const Rmax = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) * 1.3, N = 24;
-  const frames = Array.from({ length: N + 1 }, (_, k) => ({
-    clipPath: blobPolygon(cx, cy, lerp(6, Rmax, evaluateCurve('curveUp1', k / N)), k / N),
-    offset: k / N,
-  }));
+  const Rmax = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) * 1.32;
   vt.ready.then(() => {
-    keep(document.documentElement.animate(frames, { duration: BLOT_A_MS, easing: 'linear', fill: 'both', pseudoElement: '::view-transition-new(root)' }));
-    spawnCyanSplashOverlay(cx, cy, Rmax);
+    const keyframes: Keyframe[] = Array.from({ length: 10 }, (_, idx) => {
+      const u = idx / 9;
+      const wipeEase = 1 - Math.pow(1 - u, 1.35);
+      const R = lerp(w * 0.13, Rmax, wipeEase);
+      return { clipPath: blobPolygon(cx, cy, R, u, 20) };
+    });
+    keep(
+      document.documentElement.animate(keyframes, {
+        duration: BLOB_MS,
+        easing: 'linear',
+        fill: 'both',
+        pseudoElement: '::view-transition-new(root)',
+      }),
+    );
   }).catch(() => {});
 }
 
 function back(vt: ViewTransition) {
-  const w = innerWidth, h = innerHeight, d = droplets(w, h), N = 24;
-  pendingVars = { '--x1': `${d.a.x}px`, '--y1': `${d.a.y}px`, '--x2': `${d.b.x}px`, '--y2': `${d.b.y}px` };
-  const kf = (name: string, R: number) => Array.from({ length: N + 1 }, (_, k) => ({
-    [name]: `${lerp(0, R, evaluateCurve('easeInOut', k / N)).toFixed(1)}px`,
-    offset: k / N,
-  }));
+  const w = innerWidth, h = innerHeight;
+  const xTR = 0.74 * w, yTR = 0.14 * h;
+  const xBL = 0.24 * w, yBL = 0.86 * h;
+  const startTR = w * 0.10, endTR = Math.hypot(xTR, h - yTR) * 1.15;
+  const startBL = w * 0.055, endBL = Math.hypot(w - xBL, yBL) * 1.12;
+  pendingVars = {};
+
   vt.ready.then(() => {
-    const o = { easing: 'linear', fill: 'both' as const, pseudoElement: '::view-transition-new(root)' };
-    keep(document.documentElement.animate(kf('--d2', d.b.R), { ...o, duration: DROP_MS - DROP_STAGGER_MS }));
-    keep(document.documentElement.animate(kf('--d1', d.a.R), { ...o, duration: DROP_MS - DROP_STAGGER_MS, delay: DROP_STAGGER_MS }));
+    const styleEl = ensureReturnMaskStyle();
+    const t0 = performance.now();
+    const paint = (elapsedRaw: number) => {
+      const elapsed = Math.max(0, elapsedRaw);
+      const uTR = Math.pow(Math.min(1, elapsed / DROP_MS), 1.25);
+      const rTR = lerp(startTR, endTR, uTR);
+      const uBL = elapsed <= RETURN_BL_DELAY_MS
+        ? 0
+        : Math.pow(Math.min(1, (elapsed - RETURN_BL_DELAY_MS) / (DROP_MS - RETURN_BL_DELAY_MS)), 1.65);
+      const rBL = uBL === 0 ? 0 : lerp(startBL, endBL, uBL);
+
+      if (styleEl) {
+        if (elapsed >= DROP_MS) {
+          styleEl.textContent = `html[data-vt="back"]::view-transition-new(root){-webkit-mask-image:none;mask-image:none;}`;
+        } else {
+          const gTR = `radial-gradient(circle at ${xTR.toFixed(1)}px ${yTR.toFixed(1)}px, #000 ${rTR.toFixed(1)}px, transparent ${(rTR + 6).toFixed(1)}px)`;
+          const grads = rBL > 0
+            ? `${gTR}, radial-gradient(circle at ${xBL.toFixed(1)}px ${yBL.toFixed(1)}px, #000 ${rBL.toFixed(1)}px, transparent ${(rBL + 6).toFixed(1)}px)`
+            : gTR;
+          styleEl.textContent = `html[data-vt="back"]::view-transition-new(root){-webkit-mask-image:${grads};mask-image:${grads};}`;
+        }
+      }
+    };
+
+    paint(0);
+    const step = (now: number) => {
+      const elapsed = (now - t0) * rate();
+      paint(elapsed);
+      if (elapsed < DROP_MS) {
+        rafId = requestAnimationFrame(step);
+      } else {
+        rafId = null;
+      }
+    };
+    rafId = requestAnimationFrame(step);
   }).catch(() => {});
 }
 
@@ -168,7 +221,13 @@ if (typeof document !== 'undefined') {
     const fromPath = new URL(e.from).pathname;
     const toPath = new URL(e.to).pathname;
     const isBack = isBackNavigation(fromPath, toPath);
-    if (isBack) getSharedAudio().play('back');
+    if (isBack) {
+      const cfg = readAtelierConfig();
+      const sfx = getSharedAudio();
+      sfx.setMuted(!cfg.sfxEnabled);
+      sfx.setVolume(cfg.sfxVolume);
+      if (cfg.sfxEnabled) sfx.play('back');
+    }
     if (reduce()) {
       dir = null;
       (window as any).__vtPending = false;
@@ -179,11 +238,13 @@ if (typeof document !== 'undefined') {
     pendingVars = {};
     dir = isBack ? 'back' : 'forward';
     transitionState = isBack ? 'RETURNING' : 'ENTERING';
+    postVtToMakoto(true);
     if (dir === 'forward') forward(e.viewTransition);
     else back(e.viewTransition);
     applyVtAttributes();
     e.viewTransition.finished.finally(() => {
       cancelAll();
+      postVtToMakoto(false);
       window.dispatchEvent(new CustomEvent('atelier:transition-end'));
       dir = null;
       (window as any).__vtPending = false;

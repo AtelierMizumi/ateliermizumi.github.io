@@ -1,8 +1,13 @@
-// E3 / Dark Hour preloader: sweeps to current real time, waits for Makoto hero readiness if still booting,
-// then wipes open via conic-gradient right as CampTopStart kicks off. Any key, click or tap skips it.
+// E3 / Dark Hour preloader: sweeps to the time it lands on, ticks while the Makoto stage boots,
+// then wipes open. It waits for Makoto (up to a cap) so the page never opens on an empty stage.
+// Any key, click or tap skips it.
 import { isReducedMotion } from './layout-config';
 
-export const TIMING = { home: 3500, other: 1000 };
+export const TIMING = { home: 6000, other: 3000 };
+/** Longest the clock keeps ticking for Makoto before it opens anyway, so a dead stage cannot hang the site. */
+export const MAKOTO_WAIT_CAP = 12000;
+const TICK_MS = 1000;
+const TICK_DEG = 6;
 
 /** Pure: angles (deg, clockwise from 12) of the hands for a given time. */
 export function handAngles(d: Date) {
@@ -14,6 +19,21 @@ export function handAngles(d: Date) {
 export function phases(total: number) {
   const sweep = total * 0.5, hold = total * 0.7;
   return { sweep, hold, wipe: total };
+}
+
+/** Pure: ms until the next whole wall-clock second, which is when the second hand steps. */
+export function msUntilNextTick(nowMs: number) {
+  return TICK_MS - (nowMs % TICK_MS);
+}
+
+/** Pure: second-hand angle after `ticks` steps. It only grows (never wraps to 0), so the hand cannot spin backwards. */
+export function tickAngle(from: number, ticks: number) {
+  return from + ticks * TICK_DEG;
+}
+
+/** Pure: ms left before the opening wipe may start. Needs the minimum hold, and Makoto ready unless the cap has passed. */
+export function wipeDelay(elapsed: number, minHold: number, makotoReady: boolean, cap: number) {
+  return Math.max(0, (makotoReady ? minHold : cap) - elapsed);
 }
 
 declare global {
@@ -44,8 +64,11 @@ export function playLoading(total: number, waitForMakoto = false) {
   window.__loading?.skip();
   if (isReducedMotion()) return;
 
-  const d = new Date(), a = handAngles(d), ph = phases(total);
-  const el = build(d);
+  const ph = phases(total);
+  // Land on the whole second the sweep finishes at, so the ticks that follow line up with the wall clock.
+  const landAt = new Date(Math.floor((Date.now() + ph.sweep) / TICK_MS) * TICK_MS);
+  const a = handAngles(landAt);
+  const el = build(landAt);
   document.body.append(el);
   const q = (s: string) => el.querySelector<SVGElement | HTMLElement>(s)!;
 
@@ -55,20 +78,48 @@ export function playLoading(total: number, waitForMakoto = false) {
       { duration: ph.sweep, fill: 'both', easing: 'cubic-bezier(.2,.8,.2,1)' },
     );
 
-  const anims: Animation[] = [swing(q('.hand--h'), a.hour, 8), swing(q('.hand--m'), a.minute, 14), swing(q('.hand--s'), a.second, 20)];
+  const secSwing = swing(q('.hand--s'), a.second, 20);
+  const anims: Animation[] = [swing(q('.hand--h'), a.hour, 8), swing(q('.hand--m'), a.minute, 14), secSwing];
   const secEl = q('.hand--s'), veil = q('.loading__veil');
   veil.style.setProperty('--from', `${a.second}deg`);
 
   let ended = false;
   let wipeStarted = false;
   let waitTimer = 0;
+  let sweepTimer = 0;
+  let tickTimer = 0;
+  let tickAnim: Animation | null = null;
+  let secAngle = a.second;
   const startedAt = performance.now();
   const state = { playing: true, total, skip() { end(); }, replay() { playLoading(TIMING.home, false); } };
+
+  // Once the sweep lands, the second hand steps one notch per wall-clock second, with a small overshoot.
+  const tick = () => {
+    if (ended || wipeStarted) return;
+    const prev = secAngle;
+    secAngle = tickAngle(secAngle, 1);
+    tickAnim?.cancel();
+    secEl.style.setProperty('rotate', `${secAngle}deg`);
+    tickAnim = secEl.animate(
+      [{ rotate: `${prev}deg` }, { rotate: `${secAngle + 2}deg`, offset: 0.4 }, { rotate: `${secAngle}deg` }],
+      { duration: 140, easing: 'ease-out', fill: 'forwards' },
+    );
+    tickTimer = window.setTimeout(tick, msUntilNextTick(Date.now()));
+  };
+  const beginTicking = () => {
+    if (ended || wipeStarted) return;
+    secSwing.cancel();
+    secEl.style.setProperty('rotate', `${secAngle}deg`);
+    tickTimer = window.setTimeout(tick, msUntilNextTick(Date.now()));
+  };
 
   const end = () => {
     if (ended) return;
     ended = true;
     clearTimeout(waitTimer);
+    clearTimeout(sweepTimer);
+    clearTimeout(tickTimer);
+    tickAnim?.cancel();
     window.removeEventListener('atelier:makoto-ready', onReady);
     removeEventListener('keydown', onSkip, true);
     removeEventListener('pointerdown', onSkip, true);
@@ -81,33 +132,32 @@ export function playLoading(total: number, waitForMakoto = false) {
     if (ended || wipeStarted) return;
     wipeStarted = true;
     clearTimeout(waitTimer);
+    clearTimeout(tickTimer);
     window.removeEventListener('atelier:makoto-ready', onReady);
     window.dispatchEvent(new CustomEvent('atelier:stage-replay'));
+    tickAnim?.cancel();
     const run = ph.wipe - ph.hold;
-    const start = a.second;
-    anims.push(secEl.animate([{ rotate: `${start}deg` }, { rotate: `${start + 360}deg` }], { duration: run, fill: 'forwards', easing: 'cubic-bezier(.5,0,.3,1)' }));
+    veil.style.setProperty('--from', `${secAngle}deg`);
+    anims.push(secEl.animate([{ rotate: `${secAngle}deg` }, { rotate: `${secAngle + 360}deg` }], { duration: run, fill: 'forwards', easing: 'cubic-bezier(.5,0,.3,1)' }));
     anims.push(veil.animate([{ '--a': '0deg' }, { '--a': '360deg' }] as any, { duration: run, fill: 'forwards', easing: 'cubic-bezier(.5,0,.3,1)' }));
     const clockFade = q('.loading__clock').animate([{ opacity: 1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: run, fill: 'forwards' });
     anims.push(clockFade);
     clockFade.finished.then(end, () => {});
   };
 
-  const minHold = total >= TIMING.home ? 1950 : ph.hold;
   const onReady = () => {
-    const elapsed = performance.now() - startedAt;
-    const remainMin = Math.max(0, minHold - elapsed);
     clearTimeout(waitTimer);
-    waitTimer = window.setTimeout(startWipe, remainMin);
+    waitTimer = window.setTimeout(startWipe, wipeDelay(performance.now() - startedAt, ph.hold, true, MAKOTO_WAIT_CAP));
   };
 
   const onSkip = () => end();
   addEventListener('keydown', onSkip, true);
   addEventListener('pointerdown', onSkip, true);
 
+  sweepTimer = window.setTimeout(beginTicking, ph.sweep);
   if (waitForMakoto && document.documentElement.dataset.makotoActive !== '1') {
-    const readyWait = total >= TIMING.home ? Math.round(ph.hold) : Math.round(ph.hold);
     window.addEventListener('atelier:makoto-ready', onReady, { once: true });
-    waitTimer = window.setTimeout(startWipe, readyWait);
+    waitTimer = window.setTimeout(startWipe, wipeDelay(0, ph.hold, false, MAKOTO_WAIT_CAP));
   } else {
     waitTimer = window.setTimeout(startWipe, ph.hold);
   }

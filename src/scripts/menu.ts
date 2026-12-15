@@ -239,7 +239,9 @@ export function initMenu() {
   root.addEventListener('pointerdown', onPointerDown);
   items.forEach((a, i) => a.addEventListener('click', (e) => {
     if (a.hasAttribute('data-soon')) { e.preventDefault(); apply(i); open(i); return; }
-    if (lastPointer === 'touch' && curAtDown !== i) { e.preventDefault(); apply(i); }
+    if (lastPointer === 'touch' && curAtDown !== i) { e.preventDefault(); apply(i); return; }
+    emitRippleAtItem(a, '#FF7AD0');
+    audio.play('confirm');
   }));
 
   const onSpace = (e: KeyboardEvent) => {

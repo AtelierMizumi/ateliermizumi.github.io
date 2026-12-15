@@ -49,6 +49,8 @@ export function bindSubMenu(): () => void {
       p.hidden = p.dataset.subPanel !== id;
     });
     root.dataset.subCurrent = id ?? '';
+    root.dataset.subIndex = String(cur);
+    root.dispatchEvent(new CustomEvent('atelier:submenu-select', { bubbles: true, detail: { index: cur } }));
     if (countEl) countEl.textContent = `${String(cur + 1).padStart(2, '0')} / ${String(rows.length).padStart(2, '0')}`;
     start = windowStart(cur, start, VISIBLE_ROWS, rows.length);
     rows[cur].scrollIntoView({ block: 'nearest' });
