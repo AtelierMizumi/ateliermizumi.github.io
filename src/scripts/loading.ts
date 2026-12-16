@@ -6,6 +6,8 @@ import { isReducedMotion } from './layout-config';
 export const TIMING = { home: 6000, other: 3000 };
 /** Longest the clock keeps ticking for Makoto before it opens anyway, so a dead stage cannot hang the site. */
 export const MAKOTO_WAIT_CAP = 12000;
+const FAST_SWEEP_MS = 400;
+const WIPE_RUN_MS = 1200;
 const TICK_MS = 1000;
 const TICK_DEG = 6;
 
@@ -15,9 +17,9 @@ export function handAngles(d: Date) {
   return { hour: h * 30, minute: m * 6, second: s * 6 };
 }
 
-/** Pure: phase boundaries (ms) of a loading run of the given length: sweep to time, hold, then the opening wipe. */
+/** Pure: phase boundaries (ms) of a loading run of the given length: fast spin to time, ticking hold, then the opening wipe. */
 export function phases(total: number) {
-  const sweep = total * 0.5, hold = total * 0.7;
+  const sweep = Math.min(FAST_SWEEP_MS, total * 0.2), hold = Math.min(2400, total * 0.7);
   return { sweep, hold, wipe: total };
 }
 
@@ -78,10 +80,11 @@ export function playLoading(total: number, waitForMakoto = false) {
       { duration: ph.sweep, fill: 'both', easing: 'cubic-bezier(.2,.8,.2,1)' },
     );
 
-  const secSwing = swing(q('.hand--s'), a.second, 20);
+  const secTarget = 360 + a.second;
+  const secSwing = swing(q('.hand--s'), secTarget, 12);
   const anims: Animation[] = [swing(q('.hand--h'), a.hour, 8), swing(q('.hand--m'), a.minute, 14), secSwing];
   const secEl = q('.hand--s'), veil = q('.loading__veil');
-  veil.style.setProperty('--from', `${a.second}deg`);
+  veil.style.setProperty('--from', `${secTarget}deg`);
 
   let ended = false;
   let wipeStarted = false;
@@ -89,7 +92,7 @@ export function playLoading(total: number, waitForMakoto = false) {
   let sweepTimer = 0;
   let tickTimer = 0;
   let tickAnim: Animation | null = null;
-  let secAngle = a.second;
+  let secAngle = secTarget;
   const startedAt = performance.now();
   const state = { playing: true, total, skip() { end(); }, replay() { playLoading(TIMING.home, false); } };
 
@@ -136,7 +139,7 @@ export function playLoading(total: number, waitForMakoto = false) {
     window.removeEventListener('atelier:makoto-ready', onReady);
     window.dispatchEvent(new CustomEvent('atelier:stage-replay'));
     tickAnim?.cancel();
-    const run = ph.wipe - ph.hold;
+    const run = Math.min(WIPE_RUN_MS, ph.wipe - ph.hold);
     veil.style.setProperty('--from', `${secAngle}deg`);
     anims.push(secEl.animate([{ rotate: `${secAngle}deg` }, { rotate: `${secAngle + 360}deg` }], { duration: run, fill: 'forwards', easing: 'cubic-bezier(.5,0,.3,1)' }));
     anims.push(veil.animate([{ '--a': '0deg' }, { '--a': '360deg' }] as any, { duration: run, fill: 'forwards', easing: 'cubic-bezier(.5,0,.3,1)' }));

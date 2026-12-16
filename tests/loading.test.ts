@@ -6,9 +6,13 @@ describe('loading clock math', () => {
     expect(a.second).toBeCloseTo(90, 5); expect(a.minute).toBeCloseTo(30.25 * 6, 5); expect(a.hour).toBeCloseTo((3 + 30.25 / 60) * 30, 5);
     expect(handAngles(new Date(2026, 10, 20, 15, 0, 0)).hour).toBeCloseTo(90, 5);   // 15:00 is 3 o'clock
   });
-  it('6 s on home, 3 s elsewhere; the wipe is the last third', () => {
+  it('sweeps fast (<= 500ms) then ticks during hold before the opening wipe', () => {
     expect(TIMING.home).toBe(6000); expect(TIMING.other).toBe(3000);
-    const p = phases(6000); expect(p.sweep).toBeLessThan(p.hold); expect(p.hold).toBeLessThan(p.wipe); expect(p.wipe).toBe(6000);
+    const p = phases(6000);
+    expect(p.sweep).toBeLessThanOrEqual(500);
+    expect(p.sweep).toBeLessThan(p.hold);
+    expect(p.hold).toBeLessThan(p.wipe);
+    expect(p.wipe).toBe(6000);
   });
   it('the second hand steps on each wall-clock second boundary', () => {
     expect(msUntilNextTick(1000)).toBe(1000);
