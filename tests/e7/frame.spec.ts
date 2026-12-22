@@ -23,11 +23,11 @@ for (const kind of ['journal', 'projects', 'portfolio', 'lounge', 'archives', 'c
     }
   });
 }
-test('archive list keeps its rows inside the viewport and groups them by year', async ({ page }) => {
+test('archive list keeps its rows inside the viewport and groups them by month', async ({ page }) => {
   await page.goto('/archives/');
   const groups = await page.$$eval('.submenu__group', (g) => g.map((x) => x.textContent));
   expect(groups.length).toBeGreaterThanOrEqual(1);
-  for (const y of groups) expect(y).toMatch(/^20\d\d$/);
+  for (const m of groups) expect(m).toMatch(/^20\d\d · (0[1-9]|1[0-2])$/);
   const r = (await page.locator('[data-sub-list]').boundingBox())!;
   expect(r.y + r.height).toBeLessThanOrEqual(810.5);
 });

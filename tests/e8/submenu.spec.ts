@@ -99,9 +99,9 @@ test('journal: the series filter narrows the cursor to matching posts and resets
   await expect(page.locator('[data-sub-panel]:not([hidden])')).toHaveCount(1);
 });
 
-test('archive: rows are grouped by year and the cursor works the same way', async ({ page }) => {
+test('archive: rows are grouped by month and the cursor works the same way', async ({ page }) => {
   await page.goto('/archives/');
-  await expect(page.locator('.submenu__group').first()).toHaveText(/^20\d\d$/);
+  await expect(page.locator('.submenu__group').first()).toHaveText(/^20\d\d · (0[1-9]|1[0-2])$/);
   const first = await page.locator('[data-submenu]').getAttribute('data-sub-current');
   await page.keyboard.press('ArrowDown');
   expect(await page.locator('[data-submenu]').getAttribute('data-sub-current')).not.toBe(first);
