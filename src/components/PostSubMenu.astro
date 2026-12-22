@@ -1,0 +1,46 @@
+---
+// Post list as a P3R submenu: one row per post (cursor list), a detail plate with the description and a "read" button.
+import SubMenu from './SubMenu.astro';
+import { formatDate, monthDay, yearOf } from '../lib/dates';
+
+interface PostLike {
+  id: string;
+  data: { title: string; date: Date; description?: string; series?: string; tags: string[]; lang: string };
+}
+interface Props {
+  posts: PostLike[];
+  label: string;
+  /** Group rows under their year (Archive) instead of a flat list (Journal). */
+  groupByYear?: boolean;
+}
+const { posts, label, groupByYear = false } = Astro.props;
+const items = posts.map((p) => ({
+  id: p.id,
+  title: p.data.title,
+  tag: groupByYear ? monthDay(p.data.date) : `${String(yearOf(p.data.date)).slice(2)}-${monthDay(p.data.date)}`,
+  group: groupByYear ? String(yearOf(p.data.date)) : undefined,
+  data: { series: p.data.series ?? '' },
+}));
+---
+<SubMenu items={items} label={label}>
+  <Fragment slot="details">
+    {posts.map((p) => (
+      <article class="submenu__panel" id={`sub-${p.id}`} data-sub-panel={p.id} hidden>
+        <header class="submenu__head">
+          <h2>{p.data.title}</h2>
+          <span class="submenu__chip"><time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time></span>
+        </header>
+        {p.data.description && <p class="submenu__blurb">{p.data.description}</p>}
+        {(p.data.series || p.data.tags.length > 0) && (
+          <ul class="submenu__stack" aria-label="Tags">
+            {p.data.series && <li class="submenu__series">{p.data.series}</li>}
+            {p.data.tags.map((t) => <li>{t}</li>)}
+          </ul>
+        )}
+        <div class="submenu__links">
+          <a class="submenu__link" href={`/posts/${p.id}/`} data-i18n="journal.read">Đọc bài</a>
+        </div>
+      </article>
+    ))}
+  </Fragment>
+</SubMenu>

@@ -1,48 +1,46 @@
 ---
 import Base from '../layouts/Base.astro';
 import SceneFrame from '../components/SceneFrame.astro';
+import SubMenu from '../components/SubMenu.astro';
 import projectsPreset from '../data/presets/projects.json';
 import { projects } from '../data/projects';
+
+const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const items = projects.map((p) => ({
+  id: slug(p.name),
+  title: p.name,
+  tag: p.tag,
+  group: p.tier === 'featured' ? 'FEATURED' : 'MORE',
+}));
 ---
 <Base title="Projects" lang="vi">
   <SceneFrame kind="projects" label="PROJECTS" question="Dự án nào?" preset={projectsPreset} giantAngleDeg={-9}>
-    <ul class="projects" data-projects>
-      {projects.map((p) => (
-        <li>
-          {p.links?.length ? (
-            <div class="projects__item projects__item--multi">
-              <strong>{p.name}</strong>
-              <em>{p.stack}</em>
-              <small data-project-blurb={p.name}>{p.blurb}</small>
-              <div class="projects__links">
-                {p.links.map((l) => (
-                  <a
-                    class="projects__link"
-                    href={l.href}
-                    target={l.external ? '_blank' : undefined}
-                    rel={l.external ? 'noopener noreferrer' : undefined}
-                    data-astro-reload={l.href.startsWith('/atelier-keypad') ? '' : undefined}
-                  >
-                    {l.label}
-                  </a>
-                ))}
-              </div>
+    <SubMenu items={items} label="Projects">
+      <Fragment slot="details">
+        {projects.map((p) => (
+          <article class="submenu__panel" id={`sub-${slug(p.name)}`} data-sub-panel={slug(p.name)} hidden>
+            <header class="submenu__head">
+              <h2>{p.name}</h2>
+              <span class="submenu__chip">{p.tag}</span>
+            </header>
+            <p class="submenu__blurb" data-project-blurb={p.name}>{p.blurb}</p>
+            <ul class="submenu__stack" aria-label="Stack">
+              {p.stack.split(' · ').map((s) => <li>{s}</li>)}
+            </ul>
+            <div class="submenu__links">
+              {p.links.map((l) => (
+                <a
+                  class="submenu__link"
+                  href={l.href}
+                  target={l.external ? '_blank' : undefined}
+                  rel={l.external ? 'noopener noreferrer' : undefined}
+                  data-astro-reload={l.href.startsWith('/atelier-keypad') ? '' : undefined}
+                >{l.label}</a>
+              ))}
             </div>
-          ) : p.href ? (
-            <a href={p.href} target="_blank" rel="noopener noreferrer">
-              <strong>{p.name}</strong>
-              <em>{p.stack}</em>
-              <small data-project-blurb={p.name}>{p.blurb}</small>
-            </a>
-          ) : (
-            <div class="projects__item">
-              <strong>{p.name}</strong>
-              <em>{p.stack}</em>
-              <small data-project-blurb={p.name}>{p.blurb}</small>
-            </div>
-          )}
-        </li>
-      ))}
-    </ul>
+          </article>
+        ))}
+      </Fragment>
+    </SubMenu>
   </SceneFrame>
 </Base>

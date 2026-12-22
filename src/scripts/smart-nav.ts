@@ -9,7 +9,7 @@ export interface ContextMenuCheckInput {
 }
 
 const NATIVE_CONTEXT_SELECTOR =
-  'pre, code, input, textarea, select, [contenteditable=""], [contenteditable="true"], img, a[href^="http"], a[target="_blank"]';
+  '#atelier-player, pre, code, input, textarea, select, [contenteditable=""], [contenteditable="true"], img, a[href^="http"], a[target="_blank"]';
 
 const NATIVE_TAGS = new Set(['PRE', 'CODE', 'INPUT', 'TEXTAREA', 'SELECT', 'IMG']);
 
@@ -34,12 +34,12 @@ function playBackSfx(): void {
   if (cfg.sfxEnabled) sfx.play('back');
 }
 
-function playSelectSfx(): void {
+function playCursorSfx(): void {
   const cfg = readAtelierConfig();
   const sfx = getSharedAudio();
   sfx.setMuted(!cfg.sfxEnabled);
   sfx.setVolume(cfg.sfxVolume);
-  if (cfg.sfxEnabled) sfx.play('select');
+  if (cfg.sfxEnabled) sfx.play('cursor');
 }
 
 export function triggerSmartBack(): void {
@@ -60,14 +60,7 @@ export function triggerSmartBack(): void {
     return;
   }
 
-  // 3. Home page -> close MP3 dock if open, otherwise reset cursor to slot 0
-  const dock = document.querySelector<HTMLElement>('[data-mp3-dock]:not([hidden])');
-  if (dock) {
-    playBackSfx();
-    document.querySelector<HTMLButtonElement>('[data-layout-toggle]')?.click();
-    return;
-  }
-
+  // 3. Home page -> reset cursor to slot 0
   if (typeof window !== 'undefined' && (window as any).__menu) {
     playBackSfx();
     (window as any).__menu.select(0, false);
@@ -100,6 +93,7 @@ export function bindSceneListNav(): () => void {
   if (typeof document === 'undefined') return () => {};
   const scene = document.querySelector<HTMLElement>('[data-scene]');
   if (!scene || scene.classList.contains('scene--post')) return () => {};
+  if (scene.querySelector('[data-submenu]')) return () => {}; // submenu.ts owns the cursor there
 
   const getItems = (): HTMLElement[] => {
     const selectors = [
@@ -126,7 +120,7 @@ export function bindSceneListNav(): () => void {
       if (i === next) el.setAttribute('data-list-selected', '');
       else el.removeAttribute('data-list-selected');
     });
-    if (cur !== next) playSelectSfx();
+    if (cur !== next) playCursorSfx();
     cur = next;
     if (focusItem) items[next].focus({ preventScroll: false });
   };

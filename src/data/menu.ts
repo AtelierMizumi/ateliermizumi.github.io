@@ -20,7 +20,7 @@ export const MENU: MenuItem[] = [
   { id: 'music',     label: 'MUSIC',     w: 3.68, rot: -13.5, off: 1.05, href: '/music/',     command: 'Mở máy MP3',    question: 'Bạn muốn nghe gì?' },
   { id: 'lounge',    label: 'LOUNGE',    w: 4.35, rot: -3.5,  off: 0.32, href: '/lounge/',    command: 'Vào Lounge',    question: 'Góc dừng chân nhỏ' },
   { id: 'about',     label: 'ABOUT',     w: 3.92, rot: -10.5, off: 0.78, href: '/about/',     command: 'Về mình',       question: 'Hồ sơ & công cụ' },
-  { id: 'archive',   label: 'ARCHIVE',   w: 4.74, rot: -6.5,  off: 0.28, href: '/archives/',  command: 'Xem Archive',   question: 'Bạn muốn tìm gì?' },
+  { id: 'archive',   label: 'DEV LOG',   w: 4.74, rot: -6.5,  off: 0.28, href: '/archives/',  command: 'Xem Dev log',   question: 'Website này làm thế nào?' },
   { id: 'contact',   label: 'CONTACT',   w: 5.12, rot: -2.0,  off: 0.56, href: '/contact/',   command: 'Liên hệ',       question: 'Bạn muốn gửi cho ai?' },
   { id: 'config',    label: 'CONFIG',    w: 4.32, rot: 8.5,   off: 0.08, href: '/config/',    command: 'Tùy chỉnh',     question: 'Giao diện & âm thanh' },
 ];

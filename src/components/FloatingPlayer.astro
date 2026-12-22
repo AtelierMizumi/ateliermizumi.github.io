@@ -1,0 +1,44 @@
+---
+// Floating music player. Lives in the layout with transition:persist so playback survives page changes.
+// Audio comes from official Spotify / YouTube embeds; nothing is hosted here.
+const albums = [
+  { id: '20Bf2RVERC5Bc2eo3vyvJv', label: 'P3R' },
+  { id: '4yyExVOiwrE7TDZfxAGgki', label: 'P3' },
+  { id: '2mKbWJHV5HhgjTAoVLHILj', label: 'P3 FES' },
+  { id: '4pJT0WKggr4xk149X8A6KC', label: 'P5' },
+  { id: '5DFy4n6tGVadO1bqkEQw1I', label: 'P5R' },
+];
+---
+<aside id="atelier-player" class="player" transition:persist="atelier-player" data-player data-corner="bl" data-open="0" aria-label="Music player" data-i18n-aria="player.aria">
+  <button class="player__pill" type="button" data-player-toggle aria-expanded="false" aria-controls="atelier-player-panel">
+    <span class="player__note" aria-hidden="true">♪</span>
+    <span class="player__pill-label" data-i18n="player.title">Music</span>
+  </button>
+
+  <div class="player__panel" id="atelier-player-panel" data-player-panel>
+    <header class="player__bar" data-player-drag>
+      <strong class="player__heading" data-i18n="player.title">Music</strong>
+      <span class="player__actions">
+        <button type="button" class="player__icon" data-player-move aria-label="Move to next corner" data-i18n-aria="player.move" title="Move">⤢</button>
+        <button type="button" class="player__icon" data-player-toggle aria-label="Minimize" data-i18n-aria="player.minimize" title="Minimize">–</button>
+      </span>
+    </header>
+
+    <div class="player__tabs" role="tablist">
+      <button class="player__tab" type="button" role="tab" aria-selected="true" data-player-source="spotify">Spotify</button>
+      <button class="player__tab" type="button" role="tab" aria-selected="false" data-player-source="youtube">YouTube</button>
+    </div>
+
+    <div class="player__albums" data-player-albums>
+      {albums.map((a) => <button class="player__chip" type="button" data-player-album={a.id}>{a.label}</button>)}
+    </div>
+
+    <div class="player__paste" data-player-form>
+      <input type="text" inputmode="url" autocomplete="off" spellcheck="false" data-player-input placeholder="Paste a Spotify / YouTube link" data-i18n-placeholder="player.paste" aria-label="Link" />
+      <button type="button" class="player__go" data-player-go data-i18n="player.load">Load</button>
+    </div>
+    <p class="player__msg" data-player-msg role="status"></p>
+
+    <div class="player__stage" data-player-stage></div>
+  </div>
+</aside>

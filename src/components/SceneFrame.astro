@@ -46,7 +46,7 @@ const sceneClasses = [
 ].filter(Boolean).join(' ');
 ---
 <section class={sceneClasses} data-scene={kind} data-back-href={backHref}>
-  {kind === 'journal' && <canvas class="water" data-water aria-hidden="true"></canvas>}
+  {kind === 'journal' && <canvas class="water" data-water aria-hidden="true" transition:persist="atelier-water"></canvas>}
   <div class="scene__shape scene__shape--a" aria-hidden="true"></div>
   <div class="scene__shape scene__shape--b" aria-hidden="true"></div>
   <div class="scene__shape scene__shape--c" aria-hidden="true"></div>
@@ -92,18 +92,18 @@ const sceneClasses = [
 {preset && <script type="application/json" data-stage-preset-json set:html={JSON.stringify(preset)}></script>}
 <script>
   import { navigate } from 'astro:transitions/client';
-  import { initHomeWater, destroyHomeWater } from '../scripts/home-water';
+  import { initHomeWater } from '../scripts/home-water';
   import { getSharedAudio } from '../scripts/procedural-fx';
   import { readAtelierConfig } from '../scripts/layout-config';
   import { mountKeyHelp } from '../scripts/keyhelp';
   import { bindSceneListNav } from '../scripts/smart-nav';
+  import { bindSubMenu } from '../scripts/submenu';
 
   const go = () => {
     const cfg = readAtelierConfig();
     const sfx = getSharedAudio();
     sfx.setMuted(!cfg.sfxEnabled);
     sfx.setVolume(cfg.sfxVolume);
-    if (cfg.sfxEnabled) sfx.play('back');
     navigate(document.querySelector<HTMLElement>('[data-scene]')?.dataset.backHref ?? '/');
   };
 
@@ -134,11 +134,13 @@ const sceneClasses = [
       onBack: go,
     });
     const unbindList = bindSceneListNav();
+    const unbindSub = bindSubMenu();
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'Backspace') {
         const tgt = e.target as HTMLElement | null;
         if (tgt?.closest?.('input, textarea, select')) return;
+        if (document.querySelector('[data-post-lightbox][data-open="1"]')) return;
         e.preventDefault();
         go();
       } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'p') {
@@ -150,6 +152,7 @@ const sceneClasses = [
     off = () => {
       unmountKh();
       unbindList();
+      unbindSub();
       removeEventListener('keydown', onKey);
       delete scene.dataset.bound;
       off = null;
@@ -158,5 +161,5 @@ const sceneClasses = [
   if (document.querySelector('[data-scene]')) bind();
   document.addEventListener('astro:after-swap', () => { bind(); initHomeWater(); });
   document.addEventListener('astro:page-load', () => { bind(); initHomeWater(); });
-  document.addEventListener('astro:before-swap', () => { off?.(); destroyHomeWater(); });
+  document.addEventListener('astro:before-swap', () => { off?.(); });
 </script>

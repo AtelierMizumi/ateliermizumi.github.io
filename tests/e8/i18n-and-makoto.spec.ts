@@ -39,7 +39,7 @@ test('i18n: ?lang=ja query parameter resolves Japanese immediately', async ({ pa
   await expect(page.locator('[data-post-count]')).toHaveText('11件');
 });
 
-test('Makoto 3D stage attaches real p3r-menu ?embed=hero iframe and respects ?stage=astrolabe fallback', async ({ page }) => {
+test('Makoto 3D stage attaches real p3r-menu ?embed=hero iframe', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 810 });
   await page.goto('/');
   await page.waitForFunction(() => document.body.dataset.stage === 'ready');
@@ -50,8 +50,4 @@ test('Makoto 3D stage attaches real p3r-menu ?embed=hero iframe and respects ?st
     const el = document.querySelector<HTMLIFrameElement>('iframe[data-makoto-frame]');
     return el?.getAttribute('src') === 'https://p3r-menu.minhthuan.dev/?embed=hero' && !el.hidden;
   }, null, { timeout: 5_000 });
-
-  await page.goto('/?stage=astrolabe');
-  await page.waitForFunction(() => document.body.dataset.stage === 'ready');
-  await expect(page.locator('#atelier-stage-host iframe[data-makoto-frame]')).toBeHidden();
 });

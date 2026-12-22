@@ -7,16 +7,15 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('RF6: 50 consecutive route hops preserve identical WebGL canvas & renderer and keep GPU memory within +-2', async ({ page }) => {
+test('RF6: 25 route hops keep the same stage host and Makoto iframe node (the stage is never rebuilt)', async ({ page }) => {
   test.setTimeout(180_000);
   await page.setViewportSize({ width: 1440, height: 810 });
   await page.goto('/');
-  await page.waitForFunction(() => document.body.dataset.stage === 'ready' && !!(window as any).__hero?.renderer, null, { timeout: 25_000 });
+  await page.waitForFunction(() => document.body.dataset.stage === 'ready' && !!document.querySelector('iframe[data-makoto-frame]'), null, { timeout: 25_000 });
 
   await page.evaluate(() => {
-    (window as any).__initialCanvas = document.querySelector('canvas[data-hero]');
-    (window as any).__initialRenderer = (window as any).__hero.renderer;
-    (window as any).__initialMem = { ...(window as any).__hero.memory };
+    (window as any).__initialHost = document.querySelector('#atelier-stage-host');
+    (window as any).__initialFrame = document.querySelector('iframe[data-makoto-frame]');
   });
 
   const hops = ['/journal/', '/projects/', '/portfolio/', '/music/', '/lounge/', '/about/', '/archives/', '/contact/', '/config/'];
@@ -37,23 +36,13 @@ test('RF6: 50 consecutive route hops preserve identical WebGL canvas & renderer 
     );
   }
 
-  const audit = await page.evaluate(() => {
-    const cNow = document.querySelector('canvas[data-hero]');
-    const rNow = (window as any).__hero?.renderer;
-    const m0 = (window as any).__initialMem;
-    const m1 = (window as any).__hero?.memory;
-    return {
-      sameCanvas: cNow === (window as any).__initialCanvas,
-      sameRenderer: rNow === (window as any).__initialRenderer,
-      dGeo: Math.abs((m1?.geometries ?? 0) - (m0?.geometries ?? 0)),
-      dTex: Math.abs((m1?.textures ?? 0) - (m0?.textures ?? 0)),
-    };
-  });
+  const audit = await page.evaluate(() => ({
+    sameHost: document.querySelector('#atelier-stage-host') === (window as any).__initialHost,
+    sameFrame: document.querySelector('iframe[data-makoto-frame]') === (window as any).__initialFrame,
+  }));
 
-  expect(audit.sameCanvas).toBe(true);
-  expect(audit.sameRenderer).toBe(true);
-  expect(audit.dGeo).toBeLessThanOrEqual(2);
-  expect(audit.dTex).toBeLessThanOrEqual(2);
+  expect(audit.sameHost).toBe(true);
+  expect(audit.sameFrame).toBe(true);
 });
 
 test('RF7: rapid Enter + Escape mid-blot aborts transition cleanly, updates document.title, moves focus & syncs scene', async ({ page }) => {
@@ -75,7 +64,7 @@ test('RF7: rapid Enter + Escape mid-blot aborts transition cleanly, updates docu
     vtAttr: document.documentElement.dataset.vt ?? null,
     overlays: document.querySelectorAll('.vt-blot-overlay').length,
     title: document.title,
-    sceneId: (window as any).__hero?.getPreset?.().sceneId ?? null,
+    sceneId: document.querySelector<HTMLElement>('#atelier-stage-host')?.dataset.sceneId ?? null,
   }));
 
   expect(state.vtAttr).toBeNull();

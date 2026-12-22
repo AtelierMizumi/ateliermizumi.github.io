@@ -1,15 +1,22 @@
 import { createWater } from './water';
 
-/** One water per page view: ClientRouter swaps the DOM, so create on astro:page-load and release the GL context on astro:before-swap. */
+/** Persisted water across Home <-> Journal: rebind UI controls when the persisted canvas survives swap, otherwise create/release. */
 export function initHomeWater() {
   const canvas = document.querySelector<HTMLCanvasElement>('[data-water]');
-  if (canvas && (canvas as any).__hasWater) return;                         // several page-load listeners may call this: one water per canvas (a lost context cannot be reused)
-  window.__water?.destroy();
-  if (!canvas) return;
-  (canvas as any).__hasWater = true;
+  if (!canvas) {
+    window.__water?.destroy();
+    return;
+  }
   const debug = document.querySelector<HTMLElement>('[data-debug]');
   const on = new URLSearchParams(location.search).has('debug');
   if (debug) debug.hidden = !on;
-  createWater(canvas, { pauseButton: document.querySelector<HTMLButtonElement>('[data-water-pause]'), debug: on ? debug : null });
+  const pauseButton = document.querySelector<HTMLButtonElement>('[data-water-pause]');
+  if ((canvas as any).__hasWater && window.__water) {
+    window.__water.rebindControls?.({ pauseButton, debug: on ? debug : null });
+    return;
+  }
+  window.__water?.destroy();
+  (canvas as any).__hasWater = true;
+  createWater(canvas, { pauseButton, debug: on ? debug : null });
 }
 export function destroyHomeWater() { window.__water?.destroy(); }

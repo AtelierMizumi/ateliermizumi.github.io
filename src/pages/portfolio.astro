@@ -1,8 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
 import SceneFrame from '../components/SceneFrame.astro';
+import SubMenu from '../components/SubMenu.astro';
 import portfolioPreset from '../data/presets/portfolio.json';
 import { portfolio } from '../data/portfolio';
+import { projects } from '../data/projects';
+
+const isWeb = (href: string) => href.startsWith('http');
+const hostOf = (href: string) => (isWeb(href) ? new URL(href).host : href.startsWith('mailto:') ? href.slice(7) : href);
+const blurbOf = (name?: string) => projects.find((p) => p.name === name)?.blurb;
+const items = [
+  { id: 'profile', title: 'Profile', titleKey: 'portfolio.profile' },
+  ...portfolio.links.map((l, i) => ({ id: `link-${i}`, title: l.label })),
+];
 ---
 <Base title="Portfolio" lang="vi">
   <SceneFrame
@@ -12,14 +22,38 @@ import { portfolio } from '../data/portfolio';
     preset={portfolioPreset}
     curvedText={{ label: 'PORTFOLIO · PROFILE ·', discRadiusPx: 300, cxPercent: 68, cyPercent: 46, darkInk: false }}
   >
-    <div class="portfolio" data-portfolio>
-      <h2>{portfolio.name}</h2>
-      <p>{portfolio.role}</p>
-      <ul>{portfolio.facts.map((f, idx) => <li data-portfolio-fact={idx}>{f}</li>)}</ul>
-      <p class="portfolio__links">{portfolio.links.map((l) => l.href.startsWith('http')
-        ? <a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>
-        : <a href={l.href} data-astro-reload={l.href.startsWith('/atelier-keypad') ? '' : undefined}>{l.label}</a>)}
-        {portfolio.cv && <a data-cv href={portfolio.cv} target="_blank" rel="noopener noreferrer">CV (PDF)</a>}</p>
-    </div>
+    <SubMenu items={items} label="Portfolio">
+      <Fragment slot="details">
+        <article class="submenu__panel" id="sub-profile" data-sub-panel="profile" hidden data-portfolio>
+          <header class="submenu__head">
+            <h2>{portfolio.name}</h2>
+            <span class="submenu__chip">{portfolio.role}</span>
+          </header>
+          <ul class="submenu__facts">{portfolio.facts.map((f, idx) => <li data-portfolio-fact={idx}>{f}</li>)}</ul>
+          {portfolio.cv && (
+            <div class="submenu__links"><a class="submenu__link" data-cv href={portfolio.cv} target="_blank" rel="noopener noreferrer">CV (PDF)</a></div>
+          )}
+        </article>
+        {portfolio.links.map((l, i) => (
+          <article class="submenu__panel" id={`sub-link-${i}`} data-sub-panel={`link-${i}`} hidden>
+            <header class="submenu__head">
+              <h2>{l.label}</h2>
+              <span class="submenu__chip">{hostOf(l.href)}</span>
+            </header>
+            {l.project && <p class="submenu__blurb" data-project-blurb={l.project}>{blurbOf(l.project)}</p>}
+            <div class="submenu__links">
+              <a
+                class="submenu__link"
+                href={l.href}
+                target={isWeb(l.href) ? '_blank' : undefined}
+                rel={isWeb(l.href) ? 'noopener noreferrer' : undefined}
+                data-astro-reload={l.href.startsWith('/atelier-keypad') ? '' : undefined}
+                data-i18n={l.href.startsWith('mailto:') ? 'submenu.mail' : 'submenu.open'}
+              >{l.href.startsWith('mailto:') ? 'Gửi email' : 'Mở'}</a>
+            </div>
+          </article>
+        ))}
+      </Fragment>
+    </SubMenu>
   </SceneFrame>
 </Base>

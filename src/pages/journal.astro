@@ -2,8 +2,8 @@
 import Base from '../layouts/Base.astro';
 import SceneFrame from '../components/SceneFrame.astro';
 import journalPreset from '../data/presets/journal.json';
+import PostSubMenu from '../components/PostSubMenu.astro';
 import { publishedPosts } from '../lib/posts';
-import { monthDay, yearOf } from '../lib/dates';
 const posts = await publishedPosts();
 ---
 <Base title="Journal" lang="vi">
@@ -15,16 +15,7 @@ const posts = await publishedPosts();
         <a class="series-filter__link" data-i18n="journal.allPosts" href="/journal/">Tất cả bài viết</a>
       </span>
     </div>
-    <ol class="posts" data-posts>
-      {posts.map((p) => (
-        <li data-series={p.data.series ?? ''}>
-          <a href={`/posts/${p.id}/`}>
-            <time datetime={p.data.date.toISOString()}>{yearOf(p.data.date)} · {monthDay(p.data.date)}</time>
-            <span><strong>{p.data.title}</strong>{p.data.description && <small>{p.data.description}</small>}</span>
-          </a>
-        </li>
-      ))}
-    </ol>
+    <PostSubMenu posts={posts} label="Journal" />
   </SceneFrame>
   <script>
     import { formatSeriesBanner } from '../lib/i18n';
@@ -35,19 +26,20 @@ const posts = await publishedPosts();
     };
 
     const syncSeriesFilter = () => {
-      const list = document.querySelector<HTMLElement>('[data-posts]');
+      const list = document.querySelector<HTMLElement>('[data-submenu]');
       const banner = document.querySelector<HTMLElement>('[data-series-banner]');
       if (!list || !banner) return;
 
       const labelEl = banner.querySelector<HTMLElement>('[data-series-label]');
       const spokeEl = banner.querySelector<HTMLAnchorElement>('[data-series-spoke]');
       const rawSeries = new URLSearchParams(location.search).get('series')?.trim().toLowerCase() ?? '';
-      const items = [...list.querySelectorAll<HTMLLIElement>('li[data-series]')];
+      const items = [...list.querySelectorAll<HTMLLIElement>('li.submenu__li')];
 
       if (!rawSeries) {
         items.forEach((li) => { li.hidden = false; });
         banner.hidden = true;
         if (spokeEl) spokeEl.hidden = true;
+        list.dispatchEvent(new CustomEvent('atelier:submenu-refresh'));
         return;
       }
 
@@ -64,10 +56,11 @@ const posts = await publishedPosts();
       }
       if (spokeEl) spokeEl.hidden = rawSeries !== 'atelier6k';
       banner.hidden = false;
+      list.dispatchEvent(new CustomEvent('atelier:submenu-refresh'));
     };
 
     document.addEventListener('astro:page-load', syncSeriesFilter);
     window.addEventListener('atelier:lang-change', syncSeriesFilter);
-    if (document.querySelector('[data-posts]')) syncSeriesFilter();
+    if (document.querySelector('[data-submenu]')) syncSeriesFilter();
   </script>
 </Base>

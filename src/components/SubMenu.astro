@@ -1,0 +1,42 @@
+---
+// P3R-style submenu: a cursor list on the left, a detail plate on the right that follows the selected row.
+// Detail panels are supplied through the `details` slot, one element per item carrying data-sub-panel={id}.
+export interface SubMenuItem {
+  id: string;
+  title: string;
+  meta?: string;
+  tag?: string;
+  titleKey?: string;
+  group?: string;
+  data?: Record<string, string>;
+}
+interface Props {
+  items: SubMenuItem[];
+  label: string;
+}
+const { items, label } = Astro.props;
+---
+<div class="submenu" data-submenu>
+  <div class="submenu__side">
+  <ul class="submenu__list" data-sub-list aria-label={label}>
+    {items.map((it, i) => (
+      <>
+        {it.group && (i === 0 || items[i - 1].group !== it.group) && (
+          <li class="submenu__group" aria-hidden="true">{it.group}</li>
+        )}
+        <li class="submenu__li" {...Object.fromEntries(Object.entries(it.data ?? {}).map(([k, v]) => [`data-${k}`, v]))}>
+          <button class="submenu__row" type="button" data-sub-row={it.id} aria-controls={`sub-${it.id}`}>
+            <span class="submenu__cursor" aria-hidden="true"></span>
+            <span class="submenu__title" data-i18n={it.titleKey}>{it.title}</span>
+            {it.tag && <span class="submenu__tag">{it.tag}</span>}
+          </button>
+        </li>
+      </>
+    ))}
+  </ul>
+  <p class="submenu__count" data-sub-count aria-hidden="true"></p>
+  </div>
+  <section class="submenu__detail" data-sub-detail aria-live="polite">
+    <slot name="details" />
+  </section>
+</div>

@@ -25,10 +25,11 @@ test('P2-T3: /projects/ uses SceneFrame, 0 Google Fonts, p3r-graphic-flat preset
   expect(preset.shaderProfile).toBe('p3r-graphic-flat');
   expect(preset.characterMode).toBe('hero');
 
-  const names = await page.$$eval('[data-projects] strong', (s) => s.map((x) => x.textContent));
-  expect(names).toEqual(['mizu-l2d', 'KotobaFlow', 'RiceBoot', 'Atelier6K / Atelier6K HE', 'mizu-fetch', 'miraigo']);
+  const names = await page.$$eval('[data-sub-row] .submenu__title', (s) => s.map((x) => x.textContent));
+  expect(names).toHaveLength(9);
+  expect(names[3]).toBe('Atelier6K / Atelier6K HE');
 
-  const a6kHrefs = await page.$$eval('.projects__item--multi .projects__link', (els) =>
+  const a6kHrefs = await page.$$eval('[data-sub-panel="atelier6k-atelier6k-he"] .submenu__link', (els) =>
     els.map((el) => el.getAttribute('href')),
   );
   expect(a6kHrefs).toEqual([

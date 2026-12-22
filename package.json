@@ -8,6 +8,7 @@
     "build": "astro build",
     "sync:ds": "node scripts/sync-ds.mjs",
     "blog:lint": "node scripts/blog-lint.mjs",
+    "sfx:audit": "python3 scripts/audit-sfx-loudness.py",
     "test": "vitest run"
   },
   "dependencies": {

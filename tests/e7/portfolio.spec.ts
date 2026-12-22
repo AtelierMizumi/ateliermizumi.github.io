@@ -7,6 +7,7 @@ test('portfolio shows the name and facts inside the frame', async ({ page }) => 
   await expect(page.locator('.scene__slab')).toHaveText('PORTFOLIO');
   await expect(page.locator('[data-portfolio] h2')).toHaveText(portfolio.name);
   await expect(page.locator('[data-portfolio] li')).toHaveCount(portfolio.facts.length);
+  await expect(page.locator('[data-sub-row]')).toHaveCount(1 + portfolio.links.length);
 });
 test('no CV link while cv is unset', async ({ page }) => {
   expect(portfolio.cv).toBeUndefined();
@@ -14,7 +15,7 @@ test('no CV link while cv is unset', async ({ page }) => {
 });
 test('external links are safe', async ({ page }) => {
   await page.goto('/portfolio/');
-  const links = await page.$$eval('[data-portfolio] a[href^="http"]', (a) => a.map((x) => [x.getAttribute('target'), x.getAttribute('rel')]));
+  const links = await page.$$eval('.submenu__link[href^="http"]', (a) => a.map((x) => [x.getAttribute('target'), x.getAttribute('rel')]));
   expect(links.length).toBeGreaterThan(0);
   for (const [t, r] of links) { expect(t).toBe('_blank'); expect(r).toContain('noopener'); }
 });

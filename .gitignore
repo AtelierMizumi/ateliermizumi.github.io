@@ -25,3 +25,7 @@ public/tone.wav
 !package-lock.json
 !src/vendor/
 !src/vendor/**
+
+# Third-party game audio: local only, never committed
+public/sfx/p3r/
+public/fx/p3r-suiteki/

@@ -44,7 +44,7 @@ test('P2-T5 NFR: 5 viewports x 7 routes = 35 checks have zero overflow-x, 0 Goog
   expect(errors).toEqual([]);
 });
 
-test('P2-T5 NFR: runtime reducedMotion toggles animations & water cleanly, and webglcontextlost/restored shows fallback & recovers', async ({ page }) => {
+test('P2-T5 NFR: runtime reducedMotion toggles animations & water cleanly', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 810 });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.body.dataset.stage === 'ready' && !!(window as any).__water, null, { timeout: 25_000 });
@@ -56,33 +56,19 @@ test('P2-T5 NFR: runtime reducedMotion toggles animations & water cleanly, and w
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.waitForTimeout(100);
   await expect(page.locator('[data-water-pause]')).toBeVisible();
-
-  await page.evaluate(() => {
-    const c = document.querySelector<HTMLCanvasElement>('canvas[data-hero]')!;
-    c.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
-  });
-  expect(await page.evaluate(() => document.body.dataset.stage)).toBe('fallback');
-  await expect(page.locator('.stage-fallback')).toBeVisible();
-
-  await page.evaluate(() => {
-    const c = document.querySelector<HTMLCanvasElement>('canvas[data-hero]')!;
-    c.dispatchEvent(new Event('webglcontextrestored'));
-  });
-  expect(await page.evaluate(() => document.body.dataset.stage)).toBe('ready');
-  await expect(page.locator('.stage-fallback')).toBeHidden();
 });
 
 test('P2-T5 NFR: WCAG contrast >= 4.5:1 on text plates across all 9 submenus', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 810 });
   const targets = [
-    { route: '/journal/', sel: '.scene__body' },
-    { route: '/portfolio/', sel: '.scene__body' },
-    { route: '/projects/', sel: '.projects :is(a,.projects__item)' },
+    { route: '/journal/', sel: '.submenu__row:not([data-list-selected])' },
+    { route: '/portfolio/', sel: '.submenu__row:not([data-list-selected])' },
+    { route: '/projects/', sel: '.submenu__row:not([data-list-selected])' },
     { route: '/music/', sel: '.scene__body' },
     { route: '/lounge/', sel: '.scene__body' },
-    { route: '/about/', sel: '.scene__body' },
-    { route: '/archives/', sel: '.scene__body' },
-    { route: '/contact/', sel: '.scene__body' },
+    { route: '/about/', sel: '.submenu__row:not([data-list-selected])' },
+    { route: '/archives/', sel: '.submenu__row:not([data-list-selected])' },
+    { route: '/contact/', sel: '.submenu__row:not([data-list-selected])' },
     { route: '/config/', sel: '.scene__body' },
   ];
 

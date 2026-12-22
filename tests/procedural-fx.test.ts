@@ -28,7 +28,7 @@ describe('PR-T2: Procedural FX & Audio Seam', () => {
     expect(() => audio.play('select')).not.toThrow();
     expect(audio.toggle()).toBe(false);
     expect(audio.muted).toBe(false);
-    for (const cue of ['select', 'confirm', 'back', 'wipe', 'mp3Click', 'layoutSwitch'] as const) {
+    for (const cue of ['select', 'cursor', 'confirm', 'back', 'wipe', 'page', 'error', 'toggle', 'mp3Click', 'layoutSwitch'] as const) {
       expect(() => audio.play(cue)).not.toThrow();
     }
     expect(audio.setMuted(true)).toBe(true);
@@ -36,9 +36,9 @@ describe('PR-T2: Procedural FX & Audio Seam', () => {
 });
 
 describe('PR-T2: Calibrated P3R Transition Constants & State', () => {
-  it('uses calibrated 240ms forward blot and 340ms reverse droplet timing', () => {
-    expect(BLOB_MS).toBe(240);
-    expect(DROP_MS).toBe(340);
+  it('uses calibrated 250ms forward blot and 250ms reverse 2-bubble timing', () => {
+    expect(BLOB_MS).toBe(250);
+    expect(DROP_MS).toBe(250);
   });
 
   it('produces 72-vertex organic blob polygons and valid initial FSM state', () => {

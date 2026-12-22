@@ -53,7 +53,64 @@ export function generateConfettiPolygons(seed = 777, count = 28): ConfettiPolygo
   return out;
 }
 
-export type AudioCue = 'select' | 'confirm' | 'back' | 'wipe' | 'mp3Click' | 'layoutSwitch';
+export type AudioCue = 'select' | 'cursor' | 'confirm' | 'back' | 'wipe' | 'page' | 'error' | 'toggle' | 'mp3Click' | 'layoutSwitch';
+
+/**
+ * Real game cue samples (CriWare system.acb, verified by NCC against footage 4d6x1CIgLSc).
+ * Files live in public/sfx/p3r/ which is git-ignored: they are never committed. When a file is
+ * missing the clean-room synth below is used instead.
+ */
+export const SAMPLE_BASE = '/sfx/p3r/';
+export const SAMPLE_FOR_CUE: Record<AudioCue, string | null> = {
+  cursor: '0000_Sys_Cursor.ogg',
+  select: '0000_Sys_Cursor.ogg',
+  confirm: '0001_ok_1.ogg',
+  back: '0002_cancel.ogg',
+  page: '0005_page.ogg',
+  error: '0008_error.ogg',
+  toggle: '0028_Sys_Configue_Switch.ogg',
+  wipe: null,
+  mp3Click: null,
+  layoutSwitch: null,
+};
+
+/** Role-tiered target K_50ms loudness (LUFS) before user volume scaling (ITU-R BS.1770-4 short-window / Sony ASWG-R001). */
+export const SAMPLE_ROLE_TARGET_LUFS: Record<AudioCue, number> = {
+  cursor: -26.0,
+  select: -26.0,
+  confirm: -23.0,
+  back: -23.0,
+  page: -23.0,
+  toggle: -23.0,
+  error: -22.5,
+  wipe: -23.0,
+  mp3Click: -23.0,
+  layoutSwitch: -23.0,
+};
+/** Nominal scale factor applied after role-tiered K_50ms normalization. */
+export const SAMPLE_SE_SCALE = 1.0;
+/**
+ * Short-transient max 50 ms K-weighted loudness (LUFS) measured directly on decoded 48 kHz .ogg files
+ * (avoids 16x-loop silence-tail dilution that boosted 0000_Sys_Cursor.ogg +10 dB too loud).
+ */
+export const SAMPLE_MEASURED_K50_LUFS: Record<string, number> = {
+  '0000_Sys_Cursor.ogg': -11.9,
+  '0001_ok_1.ogg': -14.2,
+  '0002_cancel.ogg': -9.5,
+  '0005_page.ogg': -9.8,
+  '0008_error.ogg': -7.5,
+  '0028_Sys_Configue_Switch.ogg': -11.9,
+};
+
+const CURSOR_CHOKE_MS = 40;
+const CURSOR_FADE_SEC = 0.008;
+
+/** Linear gain for a sample: normalize K_50ms to role target loudness, then apply nominal scale. */
+export function sampleGain(file: string, cue: AudioCue = 'confirm'): number {
+  const measured = SAMPLE_MEASURED_K50_LUFS[file];
+  const target = SAMPLE_ROLE_TARGET_LUFS[cue] ?? -23.0;
+  return SAMPLE_SE_SCALE * 10 ** ((target - measured) / 20);
+}
 
 export interface ProceduralAudioController {
   readonly muted: boolean;
@@ -135,6 +192,21 @@ export function createProceduralAudio(): ProceduralAudioController {
   let muted = true;
   let volume = 0.7;
   let ctx: AudioContext | null = null;
+  let lastCursorPlayMs = -1;
+  let activeCursorVoice: { src: AudioBufferSourceNode; gainNode: GainNode } | null = null;
+
+  const buffers = new Map<string, AudioBuffer | 'missing'>();
+  const loadSamples = (ac: AudioContext) => {
+    for (const file of new Set(Object.values(SAMPLE_FOR_CUE))) {
+      if (!file || buffers.has(file) || typeof fetch !== 'function') continue;
+      buffers.set(file, 'missing');
+      fetch(SAMPLE_BASE + file)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+        .then((ab) => ac.decodeAudioData(ab))
+        .then((buf) => { buffers.set(file, buf); })
+        .catch(() => { /* stays 'missing' -> synth fallback */ });
+    }
+  };
 
   const ensureCtx = (): AudioContext | null => {
     if (muted || typeof window === 'undefined') return null;
@@ -144,6 +216,7 @@ export function createProceduralAudio(): ProceduralAudioController {
     if (ctx && ctx.state === 'suspended') {
       ctx.resume().catch(() => {});
     }
+    if (ctx) loadSamples(ctx);
     return ctx;
   };
 
@@ -152,6 +225,7 @@ export function createProceduralAudio(): ProceduralAudioController {
     get volume() { return volume; },
     setMuted(m: boolean) {
       muted = Boolean(m);
+      if (!muted) ensureCtx(); // preload samples so the first cue is already the real one
       return muted;
     },
     setVolume(v: number) {
@@ -170,18 +244,60 @@ export function createProceduralAudio(): ProceduralAudioController {
       const now = ac.currentTime;
       const v = volume;
 
+      const file = SAMPLE_FOR_CUE[cue];
+      const buf = file ? buffers.get(file) : undefined;
+      const isCursor = cue === 'cursor' || cue === 'select';
+      if (isCursor) {
+        const nowMs = typeof performance !== 'undefined' ? performance.now() : 0;
+        if (lastCursorPlayMs >= 0 && nowMs - lastCursorPlayMs < CURSOR_CHOKE_MS) return;
+        lastCursorPlayMs = nowMs;
+      }
+      if (buf && buf !== 'missing') {
+        if (isCursor && activeCursorVoice) {
+          const prev = activeCursorVoice;
+          activeCursorVoice = null;
+          try {
+            prev.gainNode.gain.cancelScheduledValues?.(now);
+            prev.gainNode.gain.setValueAtTime?.(prev.gainNode.gain.value, now);
+            prev.gainNode.gain.linearRampToValueAtTime?.(0, now + CURSOR_FADE_SEC);
+            prev.src.stop(now + CURSOR_FADE_SEC);
+          } catch {
+            /* already stopped */
+          }
+        }
+        const src = ac.createBufferSource();
+        const g = ac.createGain();
+        src.buffer = buf;
+        g.gain.value = v * sampleGain(file!, cue);
+        src.connect(g);
+        g.connect(ac.destination);
+        if (isCursor) {
+          activeCursorVoice = { src, gainNode: g };
+          src.onended = () => {
+            if (activeCursorVoice?.src === src) activeCursorVoice = null;
+          };
+        }
+        src.start(now);
+        return;
+      }
+      if (cue === 'wipe') return;
       if (cue === 'select') {
         playTone(ac, now, 'triangle', 587.33, 880.0, 0.14, 0.045 * v);
         playTone(ac, now, 'sine', 1760.0, 2349.32, 0.11, 0.018 * v, 0.008);
+      } else if (cue === 'cursor') {
+        // Short, dry tick for moving the cursor between submenu rows (the game's Sys_Cursor is a brief blip).
+        playTone(ac, now, 'triangle', 1174.66, 1318.51, 0.06, 0.04 * v);
+        playTone(ac, now, 'sine', 2349.32, 2637.02, 0.04, 0.012 * v, 0.004);
       } else if (cue === 'confirm') {
         playTone(ac, now, 'sine', 659.25, 987.77, 0.24, 0.055 * v);
         playTone(ac, now, 'triangle', 1318.51, 1975.53, 0.22, 0.024 * v, 0.028);
       } else if (cue === 'back') {
         playTone(ac, now, 'triangle', 493.88, 293.66, 0.13, 0.045 * v);
         playTone(ac, now, 'sine', 246.94, 164.81, 0.14, 0.025 * v, 0, 900);
-      } else if (cue === 'wipe') {
-        playWaterNoiseSweep(ac, now, 0.30, 0.04 * v);
-        playTone(ac, now, 'sine', 329.63, 659.25, 0.28, 0.028 * v, 0.02);
+      } else if (cue === 'error') {
+        playTone(ac, now, 'square', 220, 180, 0.1, 0.03 * v, 0, 1200);
+      } else if (cue === 'page' || cue === 'toggle') {
+        playTone(ac, now, 'triangle', 880, 1175, 0.1, 0.035 * v);
       } else if (cue === 'mp3Click') {
         playTone(ac, now, 'square', 920.0, 440.0, 0.055, 0.028 * v, 0, 1800);
         playTone(ac, now, 'sine', 1480.0, 1480.0, 0.07, 0.018 * v);
