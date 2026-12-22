@@ -1,4 +1,11 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+
+// Counted from the content folder, so publishing a post does not break these tests.
+const POSTS_DIR = new URL('../../src/content/posts/', import.meta.url);
+const PUBLISHED = readdirSync(POSTS_DIR)
+  .filter((f) => /\.mdx?$/.test(f))
+  .filter((f) => !/^draft:\s*true\s*$/m.test(readFileSync(new URL(f, POSTS_DIR), 'utf8').split(/^---\s*$/m)[1] ?? '')).length;
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -14,7 +21,7 @@ test('i18n: switches VI/EN/JA across menu, post count, reload persistence, and /
 
   await page.locator('[data-lang-btn="en"]').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('[data-post-count]')).toHaveText('11 posts');
+  await expect(page.locator('[data-post-count]')).toHaveText(`${PUBLISHED} posts`);
   await expect(page.locator('[data-q]')).toHaveText('What would you like to read?');
 
   await page.reload();
@@ -24,7 +31,7 @@ test('i18n: switches VI/EN/JA across menu, post count, reload persistence, and /
 
   await page.locator('[data-lang-btn="ja"]').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
-  await expect(page.locator('[data-post-count]')).toHaveText('11件');
+  await expect(page.locator('[data-post-count]')).toHaveText(`${PUBLISHED}件`);
 
   await page.goto('/projects/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
@@ -36,7 +43,7 @@ test('i18n: ?lang=ja query parameter resolves Japanese immediately', async ({ pa
   await page.goto('/?lang=ja');
   await page.waitForFunction(() => !!(window as any).__menu);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
-  await expect(page.locator('[data-post-count]')).toHaveText('11件');
+  await expect(page.locator('[data-post-count]')).toHaveText(`${PUBLISHED}件`);
 });
 
 test('Makoto 3D stage attaches real p3r-menu ?embed=hero iframe', async ({ page }) => {
