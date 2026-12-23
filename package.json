@@ -14,10 +14,7 @@
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",
     "@astrojs/rss": "^4.0.19",
-    "@pixiv/three-vrm": "^3.5.5",
-    "@pixiv/three-vrm-animation": "^3.5.5",
-    "astro": "^7.4.13",
-    "three": "^0.180.0"
+    "astro": "^7.4.13"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",

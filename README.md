@@ -7,7 +7,7 @@ Personal portfolio, technical blog, and interactive WebGL2 stage unified as a si
 
 ## Structure
 
-- `src/` — Astro pages (`/`, `/projects/`, `/journal/`, `/portfolio/`, `/lounge/`, `/archives/`, `/about/`, `/posts/<slug>/`), layouts, styles, Three.js WebGL2 hero (`src/scripts/hero/gl-astrolabe.ts`), and canonical Markdown posts (`src/content/posts/`).
+- `src/` — Astro pages (`/`, `/projects/`, `/journal/`, `/portfolio/`, `/lounge/`, `/archives/`, `/about/`, `/posts/<slug>/`), layouts, styles, the Makoto stage host (`src/scripts/stage-host.ts`, an iframe of `p3r-menu.minhthuan.dev/?embed=hero`), and canonical Markdown posts (`src/content/posts/`).
 - `worker/index.ts` & `wrangler.jsonc` — Cloudflare Worker handling domain canonicalization (`www.minhthuan.dev` & `blog.minhthuan.dev/*` -> `301` `minhthuan.dev`), legacy Service Worker cleanup, and `/atelier-keypad/*` proxying.
 - `public/` — Self-hosted fonts and post images (no legacy `CNAME`).
 - `docs/` — Blog writing guides (`docs/blog/`) and rebuild specifications (`docs/rebuild/`).
