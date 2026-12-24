@@ -1,9 +1,12 @@
-# Midnight Atelier (`minhthuan.dev`)
+# minhthuan.dev
 
-Personal portfolio, technical blog, and interactive WebGL2 stage unified as a single **Astro** + **Cloudflare Worker** (`minhthuan-dev`) project.
+My portfolio and engineering blog, with a home page you navigate like a game menu. Built with Astro and served by a Cloudflare Worker.
 
-- **Live site:** https://minhthuan.dev/
-- **Spoke project routing:** `https://minhthuan.dev/atelier-keypad/` reverse-proxies `https://ateliermizumi.github.io/atelier-keypad/` while preserving deep links. All `https://blog.minhthuan.dev/*` URLs redirect (`301`) to `https://minhthuan.dev/*` (except `/sw.min.js` & `/sw.js`, which serve a self-destructing Service Worker to purge legacy Chirpy caches).
+[![Home page of minhthuan.dev, styled after the Persona 3 Reload menu](docs/images/home.jpg)](https://minhthuan.dev/)
+
+**[Visit the site](https://minhthuan.dev/)**, in Vietnamese, English or Japanese.
+
+The character on the home page is the [P3R Camp Menu](https://github.com/AtelierMizumi/p3r-reload-menu) project, embedded. The [Atelier6K keypad](https://github.com/AtelierMizumi/atelier-keypad) demo at `/atelier-keypad/` is proxied from its own repository, and old `blog.minhthuan.dev` links redirect here.
 
 ## Structure
 
